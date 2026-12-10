@@ -9,7 +9,13 @@ export default defineConfig({
   webServer: [
     {
       command: "pnpm --filter @bytecraft/api start",
-      env: { BYTECRAFT_API_HOST: "127.0.0.1", BYTECRAFT_API_PORT: "43101" },
+      env: {
+        BYTECRAFT_MODE: "development",
+        CHIRPSTACK_GRPC_HOST: "127.0.0.1:8080",
+        CHIRPSTACK_GRPC_TLS: "false",
+        BYTECRAFT_API_HOST: "127.0.0.1",
+        BYTECRAFT_API_PORT: "43101",
+      },
       url: `${apiOrigin}/api`,
     },
     {

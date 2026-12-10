@@ -1,0 +1,29 @@
+{
+  "name": "@bytecraft/chirpstack-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "pnpm generate && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@grpc/grpc-js": "1.14.7"
+  },
+  "devDependencies": {
+    "protoc": "36.2.0",
+    "ts-proto": "2.24.3"
+  },
+  "files": [
+    "dist",
+    "proto/LICENSE*",
+    "proto/NOTICE.md"
+  ]
+}

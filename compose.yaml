@@ -1,0 +1,119 @@
+services:
+  web:
+    extends:
+      file: infra/bytecraft-services.yaml
+      service: web
+    depends_on: [api]
+    networks: [web]
+  api:
+    extends:
+      file: infra/bytecraft-services.yaml
+      service: api
+    environment:
+      BYTECRAFT_MODE: bundled
+      CHIRPSTACK_GRPC_HOST: chirpstack:8080
+      CHIRPSTACK_GRPC_TLS: "false"
+    depends_on: [chirpstack]
+    networks: [web, management]
+  chirpstack:
+    image: chirpstack/chirpstack:4.20.2@sha256:8dc272e14f323c1cbc437a3fda2eff6a130bea060db9eb906d3a5bbdba772f74
+    entrypoint: [/bin/sh, /bytecraft/start.sh]
+    user: "0:0"
+    init: true
+    restart: unless-stopped
+    environment:
+      LORAWAN_REGION: "${LORAWAN_REGION:?Select a region configuration ID}"
+    volumes:
+      - ./infra/chirpstack/start.sh:/bytecraft/start.sh:ro
+      - type: bind
+        source: "${BYTECRAFT_REGION_DIR:-./infra/chirpstack/regions}"
+        target: /bytecraft/regions
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs: [/run/chirpstack]
+    secrets: [postgres_password, chirpstack_api_secret, mqtt_password]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      mosquitto: { condition: service_healthy }
+    networks: [management, backend]
+  postgres:
+    image: postgres:18.7-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411
+    environment:
+      POSTGRES_USER: chirpstack
+      POSTGRES_DB: chirpstack
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infra/chirpstack-baseline/init.sql:/docker-entrypoint-initdb.d/01-extension.sql:ro
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, chirpstack, -d, chirpstack]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [backend]
+  redis:
+    image: redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177
+    volumes: [redis-data:/data]
+    command: [redis-server, --appendonly, "yes"]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [backend]
+  mosquitto:
+    image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    user: "0:0"
+    entrypoint: [/bin/sh, /bytecraft/start.sh]
+    secrets: [mqtt_password, gateway_bridge_password]
+    volumes:
+      - mosquitto-data:/mosquitto/data
+      - ./infra/mosquitto/start.sh:/bytecraft/start.sh:ro
+    tmpfs: [/run/bytecraft]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "nc -z 127.0.0.1 1883"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    networks: [backend]
+  gateway-bridge:
+    profiles: [gateway-udp]
+    image: chirpstack/chirpstack-gateway-bridge:4.1.2@sha256:cc820a195e739fa653c6d7fd403abe73b9b0c79b5dd4ab0f4bf9c6443470121b
+    user: "0:0"
+    entrypoint: [/bin/sh, /bytecraft/start.sh]
+    environment:
+      LORAWAN_REGION: "${LORAWAN_REGION:?Select a region configuration ID}"
+    secrets: [gateway_bridge_password]
+    volumes:
+      - ./infra/gateway-bridge/start.sh:/bytecraft/start.sh:ro
+    tmpfs: [/run/bytecraft]
+    ports:
+      - "${BYTECRAFT_GATEWAY_UDP_BIND:-127.0.0.1:1700}:1700/udp"
+    restart: unless-stopped
+    depends_on:
+      mosquitto: { condition: service_healthy }
+    networks: [backend, gateway]
+networks:
+  web:
+  management: { internal: true }
+  backend: { internal: true }
+  gateway:
+volumes:
+  postgres-data:
+  redis-data:
+  mosquitto-data:
+secrets:
+  postgres_password:
+    file: "${BYTECRAFT_SECRETS_DIR:-./secrets}/postgres_password"
+  chirpstack_api_secret:
+    file: "${BYTECRAFT_SECRETS_DIR:-./secrets}/chirpstack_api_secret"
+  mqtt_password:
+    file: "${BYTECRAFT_SECRETS_DIR:-./secrets}/mqtt_password"
+  gateway_bridge_password:
+    file: "${BYTECRAFT_SECRETS_DIR:-./secrets}/gateway_bridge_password"

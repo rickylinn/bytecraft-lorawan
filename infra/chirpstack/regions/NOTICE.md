@@ -1,0 +1,1 @@
+The EU868 example is copied unmodified from the [approved ChirpStack v4.20.2 commit](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/configuration/region_eu868.toml). [ChirpStack upstream license](../../../packages/chirpstack-client/proto/LICENSE-CHIRPSTACK)

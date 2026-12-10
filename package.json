@@ -10,10 +10,12 @@
   "scripts": {
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "pnpm -r typecheck && tsc --noEmit",
-    "test": "vitest run",
+    "typecheck": "pnpm build:client && pnpm -r typecheck && tsc --noEmit",
+    "test": "pnpm build:client && vitest run",
     "test:e2e": "playwright test",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "build:client": "pnpm --filter @bytecraft/chirpstack-client build",
+    "test:integration": "pnpm build:client && vitest run --config vitest.integration.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

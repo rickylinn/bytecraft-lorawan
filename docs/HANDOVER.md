@@ -1,39 +1,47 @@
 # Bytecraft LoRaWAN — Agent Handover
 
-Last updated 2026-12-10.
+Last updated 2026-12-10 by Claude Code.
 
-## Current milestone and approval
+## Current state
 
-**M0, Discovery and project foundation, is awaiting owner approval.** The local acceptance checks ran against the pinned development toolchain and disposable ChirpStack stack. M1 is gated on approval of the baseline and inventory.
+- M1 (Docker foundation and gRPC proof): **Approved.** Merged into `main` by squash through PR #2 at the owner's choice, so author metadata stays on the GitHub noreply identity. The individual M1 commits (`123cc69`, `5c51b63`, `6e9afac`, `b04c565`, `0310d9e`, `04c9b7c` and this documentation commit) remain viewable on PR #2.
+- M2 (auth, application shell and navigation): authorized by the owner and starts on `milestone/m2-auth-shell` from the updated `main`. Do not merge M2 or start M3 without explicit owner approval.
+- Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
+- Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
-## Git and GitHub synchronization
+## M1 delivered
 
-- Active branch `milestone/m0-discovery`. The public remote is [rickylinn/bytecraft-lorawan](https://github.com/rickylinn/bytecraft-lorawan).
-- `5a82c4d` initialized `main` with the reviewed specification archive. `ddb795a` introduced the M0 workspace. Both commits were independently verified on their remote refs.
-- The tip checkpoint `docs: record verified ChirpStack baseline and M0 parity` contains this handover and the acceptance evidence. Use `git log -1 --oneline` for the tip and `gh pr view milestone/m0-discovery` for the review and synchronization state.
+- `packages/chirpstack-client`: typed client generated from checksummed v4.20.2 protos (fingerprint enforced), one channel per upstream, the user's own JWT as per-call metadata (ADR 017, approved), 5 s read and 10 s write deadlines (ADR 030), cancellation, a single read retry and no write retry, sanitized errors, `InternalService` isolated in `src/internal/service.ts`, and the version-specific auth mapping isolated in `src/compat/v4_20_2.ts` (ADR 029).
+- `apps/api`: validated config, `/health/live`, `/health/ready`, operator probe.
+- `compose.yaml` (bundled) and `compose.standalone.yaml` on shared images; `infra/scripts/test-m1.sh` runtime suite.
 
-## Delivered and modified files
+## 401/403 contract (ADR 029)
 
-- Root Node/pnpm, frozen workspace lockfile, strict TypeScript, ESLint, Prettier, Vitest and Playwright configuration.
-- `apps/web`, `apps/api` and `tests/e2e` for the minimal React/Vite/Tailwind page, Fastify foundation endpoint and same-origin smoke coverage.
-- `Dockerfile.dev`, `compose.dev.yaml`, `compose.baseline.yaml` and `infra/chirpstack-baseline` for separate Bytecraft development and upstream verification.
-- `.github/workflows/foundation.yml` for pull-request checks. The GitHub check status is available in the pull request.
-- `docs/CHIRPSTACK_API.md`, `docs/CHIRPSTACK_PROTO.sha256`, and `docs/CHIRPSTACK_PARITY.md` contain exact provenance, 90 route entries, 153 UI-linked RPC mappings and two explicitly required API-only actions. Decisions, API/security plans and README reflect the new evidence.
+Missing, forged and expired credentials and the Profile session check of a deactivated user return 401 `AUTH_REQUIRED`. A valid user without permission or with a foreign or missing resource gets 403 `ACCESS_DENIED`. Resource calls by a deactivated user also return 403, so the session layer must re-check Profile after a 403 and end the session if Profile returns 401.
 
-## Test evidence
+## Test commands and actual results
 
-| Command or verification | Observed result |
-|---|---|
-| `pnpm install`; container `pnpm install --frozen-lockfile` | Passed on the exact Node.js 24.24.0/pnpm 11.29.0 toolchain. |
-| `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Passed. Vitest passed one check after restricting unit collection to unit tests. |
-| `pnpm exec playwright install chromium`, `pnpm test:e2e` | Passed. Chromium verified the built web heading and proxied API response. |
-| `pnpm audit --audit-level high` | Completed with no known vulnerabilities reported. |
-| `docker compose -f compose.dev.yaml config --quiet` and isolated `up -d --build` | Passed on Linux arm64. Loopback HTTP returned the expected HTML title and `/api` JSON. |
-| Baseline Compose `config --quiet`, `up -d --wait` and `exec -T chirpstack /usr/bin/chirpstack --version` | Passed. ChirpStack reported 4.20.2; Chromium showed its login form. |
-| `shasum -a 256 -c`, `protoc`, `cmp`, `diff -qr` and `tsc` as recorded in the baseline | 20 upstream files matched. The descriptor and 17 generated files reproduced byte-for-byte. Strict client compile succeeded. Only the upstream FUOTA unused-import warning was emitted. |
-| Generated native gRPC probe | Public Settings succeeded. Protected anonymous requests and invalid login were rejected. The disposable administrator's own user JWT worked for Profile, GetVersion and Tenant.List. |
-| Public commit review and `git diff --cached --check` | Reviewed file lists and tracked text for credentials/private material. Used GitHub noreply metadata. Historical checkpoint commits from the archive are reference material only. |
+Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
-## Remaining work and exact next action
+| Command | macOS arm64 (local) | GitHub `ubuntu-24.04` x86_64 |
+|---|---|---|
+| format, lint, typecheck, build | Passed | Passed |
+| `pnpm test` | 17 passed | 17 passed |
+| `pnpm test:e2e` | 1 passed | 1 passed |
+| `pnpm audit --audit-level high` | No known vulnerabilities | not run in CI |
+| `sh infra/scripts/test-m1.sh` | 11 integration tests and Docker checks passed (linux/arm64 images) | 11 integration tests and Docker checks passed (linux/amd64 images), run 48511254013 |
 
-After explicit approval, begin M1 by integrating the generated client behind a typed transport with deadlines, TLS and per-user metadata. Prove both deployment modes and the positive and negative role matrix with two tenants before feature UI work. Linux amd64 baseline startup, federated login, streams, gateway hardware and on-air operations remain unverified. The fixture uses disposable state and no live gateway.
+## Repository audit (M1 close)
+
+No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. Bytecraft's own licence awaits the owner (ADR 019).
+
+## Known limitations
+
+- Enabled OIDC/OAuth2 login untested (needs a test identity provider).
+- Missing and foreign resources both surface as 403; the UI must not present this as "not found".
+- Upstream JWTs last one day and cannot be revoked (no Logout RPC); Bytecraft sessions must bound lifetime and drop the token on logout.
+- No physical gateway, RF, Basics Station or backup/restore evidence.
+
+## Exact next steps
+
+Continue M2 on `milestone/m2-auth-shell` following [MVP_PLAN](MVP_PLAN.md) M2 and [SECURITY](SECURITY.md); this file is updated on that branch as M2 progresses.

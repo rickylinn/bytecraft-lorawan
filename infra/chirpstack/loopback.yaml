@@ -1,0 +1,5 @@
+# Optional operator-only access to rotate the initial upstream admin credential.
+services:
+  chirpstack:
+    ports:
+      - "127.0.0.1:${BYTECRAFT_CHIRPSTACK_LOOPBACK_PORT:-8080}:8080"

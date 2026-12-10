@@ -4,9 +4,9 @@ The fresh checkout contained the specification archive. No previous implementati
 
 | Milestone | State | Evidence / next action |
 |---|---|---|
-| M0 Discovery/foundation | Awaiting approval | Local acceptance checks passed. Review the pinned baseline and action inventory before M1. |
-| M1 Docker + gRPC proof | Pending M0 approval | Verify real upstream and user token |
-| M2 Auth + UI shell | Pending | Session and role tests |
+| M0 Discovery/foundation | Approved | Owner accepted baseline and evidence. PR #1 merged at `cbed540` after the Foundation check passed. |
+| M1 Docker + gRPC proof | Approved | Owner approved ADR 017 and authorized the merge once checks passed. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #2. |
+| M2 Auth + UI shell | In progress | Owner authorized after M1. Session, login/logout, expiry, protected routes, tenant selection, permission-aware navigation, light/dark shell. |
 | M3 Administration | Pending | Tenant/user/key workflows |
 | M4 Gateways | Pending | Real CRUD and metrics |
 | M5 Device profiles | Pending | Templates and radio parameters |
@@ -77,4 +77,26 @@ Read AGENTS.md and all docs. Inspect existing repo, then carry out M0 only accor
 | Real baseline runtime sample | Disposable stack starts; bundled UI login loads and native gRPC returns the expected anonymous, invalid credential and authorized administrative outcomes. |
 | Open validation for later milestones | Role and tenant isolation with scoped credentials, TLS, federation, streams and full deployment modes are M1 or later. Gateways, RF effects, Linux amd64 runtime and unsupported configurations have no runtime evidence yet. |
 
-M0 is **Awaiting approval**. See [HANDOVER](HANDOVER.md) for exact checks and [CHIRPSTACK_API](CHIRPSTACK_API.md) for compatibility evidence. M1 may begin only after the owner approves this baseline and inventory.
+M0 was approved and merged in [PR #1](https://github.com/rickylinn/bytecraft-lorawan/pull/1). See [HANDOVER](HANDOVER.md) for exact checks and [CHIRPSTACK_API](CHIRPSTACK_API.md) for compatibility evidence. The owner explicitly approved this baseline, inventory and M1.
+
+## M1 implementation checkpoint
+
+- Owner approved M0 and M1. Verified M0 tip `effc48d` and the passing Foundation check, marked PR #1 ready, merged it at `cbed540`, synchronized local main, and opened `milestone/m1-grpc` with checkpoint `123cc69`.
+- Integrated the exact M0 generated client, anonymous readiness and server-only user proof. Added shared web/API Docker targets, protected bundled services and standalone TLS configuration.
+- Passed source build/checks, API and transport unit cases and local browser smoke. Docker built both targets and the bundled services started. Full authorization, TLS and deployment recovery evidence remains in progress. [M1 verification](M1_VERIFICATION.md)
+
+## M1 acceptance report (2026-12-10)
+
+| Criterion | Evidence |
+|---|---|
+| Linux amd64 runtime | GitHub `ubuntu-24.04` runs `test-m1.sh` with the real digest-pinned stack on every PR, not just source checks. |
+| Both modes build and run | Same `bytecraft-api`/`bytecraft-web` image IDs in bundled and standalone projects; health, readiness and probe pass in both. |
+| Real gRPC read (T02) | User-token Profile, GetVersion, ListGateways, Get on gateway/application/device/profile against digest-pinned v4.20.2. |
+| Valid/invalid credentials | Successful login per role. Wrong password, missing, forged and expired tokens and a deactivated user's session check give 401 `AUTH_REQUIRED`; a valid user without permission gets 403 `ACCESS_DENIED` (ADR 029). |
+| Role and tenant proof (T04) | Global admin, tenant admin, device admin, gateway admin, regular user, application read/write links and a device-profile link across two tenants, including direct foreign IDs and EUIs, and concurrent identities on one channel. |
+| Timeout and TLS (T12) | 5 s read and 10 s write deadlines (ADR 030), cancellation, one bounded read retry and no write retry (unit); private-CA TLS success, unknown CA and hostname mismatch (runtime); real outage gives 503 and recovers. |
+| Pinned generated client | protoc 36.2 / ts-proto 2.24.3 output fingerprint checked on every build. 64-bit fields are decimal strings; precision tested above 2^53. |
+| Explicit auth decision | ADR 017 (per-user JWT, no fallback) approved by the owner; ADR 029 records the version-isolated denial mapping. Federation assessed and deferred. |
+| No credential leakage | Upstream messages dropped from errors; probe prints status only; service logs scanned for operator password, JWTs and bearer headers. |
+
+Exact commands and results are in [M1 verification](M1_VERIFICATION.md). Repository audit: no credentials, keys, tokens or private addresses in tracked content or history; upstream licence notices ship with the protos, region file and API image. Not covered: enabled OIDC/OAuth2 login, physical gateways and RF, Basics Station, backup/restore.

@@ -1,0 +1,30 @@
+services:
+  web:
+    image: bytecraft-web:local
+    build:
+      context: ..
+      target: web
+    ports:
+      - "${BYTECRAFT_WEB_BIND:-127.0.0.1:3000}:8080"
+    init: true
+    restart: unless-stopped
+  api:
+    image: bytecraft-api:local
+    build:
+      context: ..
+      target: api
+    environment:
+      BYTECRAFT_API_HOST: 0.0.0.0
+      CHIRPSTACK_RPC_TIMEOUT_MS: "${CHIRPSTACK_RPC_TIMEOUT_MS:-5000}"
+      CHIRPSTACK_RPC_WRITE_TIMEOUT_MS: "${CHIRPSTACK_RPC_WRITE_TIMEOUT_MS:-10000}"
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/health/ready', { signal: AbortSignal.timeout(16000) }).then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"
+      interval: 5s
+      timeout: 17s
+      retries: 12

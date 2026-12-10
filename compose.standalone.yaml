@@ -1,0 +1,27 @@
+services:
+  web:
+    extends:
+      file: infra/bytecraft-services.yaml
+      service: web
+    depends_on: [api]
+    networks: [web]
+  api:
+    extends:
+      file: infra/bytecraft-services.yaml
+      service: api
+    environment:
+      BYTECRAFT_MODE: standalone
+      CHIRPSTACK_GRPC_HOST: "${CHIRPSTACK_GRPC_HOST:?Provide the existing TLS gRPC host and port}"
+      CHIRPSTACK_GRPC_TLS: "true"
+      CHIRPSTACK_GRPC_CA_FILE: "${CHIRPSTACK_GRPC_CA_FILE:-}"
+    volumes:
+      - type: bind
+        source: "${BYTECRAFT_STANDALONE_CA_DIR:-./infra/standalone-ca}"
+        target: /run/bytecraft/ca
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [web, upstream]
+networks:
+  web:
+  upstream:

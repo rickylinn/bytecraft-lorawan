@@ -5,6 +5,51 @@ Deliver two Compose files, both operating with the same Bytecraft images. The so
 
 The M0 development image uses `compose.dev.yaml`. The [disposable ChirpStack fixture](../infra/chirpstack-baseline/README.md) is separate from the M1 deployment modes and has its own temporary project, upstream inputs and generated test-only credentials.
 
+## M1 deployment
+
+Both modes use the same locally built `bytecraft-web:local` and `bytecraft-api:local` images. Run from the repository root with Docker Engine and the Compose plugin. The HTTP web entrance defaults to loopback. Put a trusted HTTPS reverse proxy in front of Bytecraft for remote browser access.
+
+### All-in-one
+
+Generate the mounted secret files and explicitly select the LoRaWAN region. This example selects the checked upstream EU868 configuration for a lab. Choose the release-matched region file for an actual site and set `BYTECRAFT_REGION_DIR` to the directory containing `region_<id>.toml` as needed.
+
+```sh
+sh infra/scripts/init-bundled.sh
+export LORAWAN_REGION=eu868
+docker compose config --quiet
+docker compose up -d --build --wait
+```
+
+The initialization script preserves existing secret files. Keep them backed up securely. PostgreSQL, Redis and authenticated MQTT are private to the backend network. ChirpStack listens on the management and backend networks. Bytecraft uses its private plaintext gRPC connection. Web traffic reaches only the Bytecraft web service.
+
+Rotate the upstream initial administrator password using its interactive prompt before enabling upstream access.
+
+```sh
+docker compose exec chirpstack /usr/bin/chirpstack -c /run/chirpstack set-password --email admin
+```
+
+For temporary local access to the upstream UI, add `-f compose.yaml -f infra/chirpstack/loopback.yaml` to the project commands after password rotation. That publishes only ChirpStack's loopback port. For a separately approved gateway setup, the optional `--profile gateway-udp` runs the pinned Semtech UDP bridge. Its default UDP port is loopback. Set `BYTECRAFT_GATEWAY_UDP_BIND` deliberately on a trusted private interface for a lab gateway. Basics Station and RF tests are separate work.
+
+### Standalone
+
+Set the verified TLS gRPC endpoint of an existing v4.20.2 deployment. The pinned upstream server speaks plaintext HTTP/2 on its API binding, so use a TLS-terminating gRPC ingress if necessary.
+
+```sh
+export CHIRPSTACK_GRPC_HOST=chirpstack.example.invalid:443
+docker compose -f compose.standalone.yaml config --quiet
+docker compose -f compose.standalone.yaml up -d --build --wait
+```
+
+For a private CA, set `BYTECRAFT_STANDALONE_CA_DIR` to a directory containing only public trust material. Set `CHIRPSTACK_GRPC_CA_FILE=/run/bytecraft/ca/upstream-ca.pem` for the corresponding file. The API validates the certificate chain and verifies the endpoint hostname against the certificate SAN. The default is standard root trust. The standalone Compose file manages only Bytecraft web and API.
+
+### Read-only diagnostics
+
+`/health/live` indicates an answering Bytecraft API. `/health/ready` uses a bounded anonymous upstream Settings RPC and returns 503 if that probe fails. It establishes reachability and TLS trust where configured. The version check requires the operator's own upstream administrator identity.
+
+`docker compose exec -T api node dist/probe.js` accepts a small JSON object with `email`, `password` and `tenantId` on stdin. Feed it from a secure local source. Avoid shell arguments and command history for credential values. The command proves upstream Login, Profile and ListGateways with that user, plus GetVersion for an administrator. Output contains only authentication status, gateway count and version when authorized.
+
+Use `docker compose down` to stop a normal bundled installation while keeping its volumes. Config and SQL/Redis/MQTT state requires planned backups. [Testing and recovery evidence](M1_VERIFICATION.md)
+
 ## 2. Services
 
 | Service | Bundled | Standalone | Responsibility |
@@ -37,7 +82,8 @@ Use official image families chirpstack/chirpstack, chirpstack/chirpstack-gateway
 | CHIRPSTACK_GRPC_HOST | chirpstack:8080 | host:port, fixed operator config |
 | CHIRPSTACK_GRPC_TLS | false | bundled internal only; true remote default |
 | CHIRPSTACK_GRPC_CA_FILE | /run/secrets/upstream_ca.pem | optional custom CA |
-| CHIRPSTACK_RPC_TIMEOUT_MS | 5000 | bounded default read budget |
+| CHIRPSTACK_RPC_TIMEOUT_MS | 5000 | bounded read and login budget (100–15000) |
+| CHIRPSTACK_RPC_WRITE_TIMEOUT_MS | 10000 | bounded single-attempt write budget (100–30000), never retried |
 | SESSION_IDLE_SECONDS | 1800 | bounded session idle TTL |
 | SESSION_MAX_SECONDS | 28800 | absolute lifetime |
 | LOG_LEVEL | info | no secret logging |

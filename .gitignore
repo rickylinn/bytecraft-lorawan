@@ -16,3 +16,5 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 *.log
+
+/packages/chirpstack-client/src/generated/

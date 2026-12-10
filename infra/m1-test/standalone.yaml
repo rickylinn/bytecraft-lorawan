@@ -1,0 +1,7 @@
+services:
+  api:
+    networks: [test-upstream]
+networks:
+  test-upstream:
+    external: true
+    name: "${BYTECRAFT_M1_LAB_NETWORK:?Provide the disposable test network}"
