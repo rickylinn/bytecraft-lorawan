@@ -12,7 +12,6 @@ import {
   apiKeyCreate,
   apiKeyCreated,
   createdResponse,
-  listQuery,
   pageQuery,
   passwordReset,
   tenantInput,
@@ -35,7 +34,6 @@ import type { RouteContext } from "./support.ts";
 export type { AsUser, RouteContext } from "./support.ts";
 import {
   toApiKeyList,
-  toOptionList,
   toTenantDetail,
   toTenantUserDetail,
   toTenantUserList,
@@ -449,20 +447,5 @@ export function registerAdminRoutes(
       const { tenantId, keyId } = params.tenantKey.parse(request.params);
       return { scope: { tenantId }, keyId };
     }),
-  );
-
-  // --- Selection options for membership links -------------------------------
-
-  app.get(
-    "/api/v1/tenants/:tenantId/applications",
-    session,
-    async (request, reply) => {
-      const { tenantId } = params.tenant.parse(request.params);
-      const query = listQuery.parse(request.query);
-      const response = await asUser(request, reply, (user, options) =>
-        user.listApplications(tenantId, query, options),
-      );
-      return toOptionList(response, query);
-    },
   );
 }

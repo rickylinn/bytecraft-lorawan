@@ -3,8 +3,6 @@ import type {
   GetTenantUserResponse,
   GetUserResponse,
   ListApiKeysResponse,
-  ListApplicationsResponse,
-  ListDeviceProfilesResponse,
   ListTenantsResponse,
   ListTenantUsersResponse,
   ListUsersResponse,
@@ -21,7 +19,6 @@ import {
   gatewayDetail,
   gatewayList,
   meResponse,
-  resourceOptionList,
   tenantDetail,
   tenantList,
   tenantUserDetail,
@@ -37,7 +34,6 @@ import type {
   GatewaySummary,
   MeResponse,
   Metric,
-  ResourceOptionList,
   TenantDetail,
   TenantList,
   TenantUserDetail,
@@ -213,17 +209,6 @@ export function toApiKeyList(
       name: key.name,
       isReadOnly: key.isReadOnly,
     })),
-    totalCount: response.totalCount,
-    ...page,
-  });
-}
-
-export function toOptionList(
-  response: ListApplicationsResponse | ListDeviceProfilesResponse,
-  page: Page,
-): ResourceOptionList {
-  return resourceOptionList.parse({
-    items: response.result.map((item) => ({ id: item.id, name: item.name })),
     totalCount: response.totalCount,
     ...page,
   });

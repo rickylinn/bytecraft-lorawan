@@ -822,3 +822,279 @@ export const adrAlgorithms = z.object({
   items: z.array(z.object({ id: z.string(), name: z.string() })),
 });
 export type AdrAlgorithms = z.infer<typeof adrAlgorithms>;
+
+// --- Applications and integrations (ApplicationService, M6) -----------------
+// Fields follow the pinned v4.20.2 `api/application.proto`. Integration
+// credentials are write-only (ADR 055): reads report whether each is set.
+
+const applicationFields = {
+  name,
+  description: z.string().max(2000, "Use at most 2000 characters."),
+  tags,
+};
+export const applicationInput = z.object(applicationFields).strict();
+export type ApplicationInput = z.infer<typeof applicationInput>;
+export const applicationPatch = z
+  .object(applicationFields)
+  .partial()
+  .strict()
+  .refine(nonEmpty, "Change at least one field.");
+export type ApplicationPatch = z.infer<typeof applicationPatch>;
+export const applicationCreated = z.object({ id: uuid });
+
+export const applicationSummary = z.object({
+  id: uuid,
+  name: z.string(),
+  description: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export type ApplicationSummary = z.infer<typeof applicationSummary>;
+export const applicationList = z.object({
+  items: z.array(applicationSummary),
+  totalCount: z.number().int(),
+  limit: z.number().int(),
+  offset: z.number().int(),
+});
+export type ApplicationList = z.infer<typeof applicationList>;
+
+export const applicationDetail = applicationSummary.extend({
+  tenantId: uuid,
+  tags: z.record(z.string(), z.string()),
+  /** Measurement keys of the device profiles its devices use. */
+  measurementKeys: z.array(z.string()),
+});
+export type ApplicationDetail = z.infer<typeof applicationDetail>;
+
+/** Device profiles and device tag keys in use by an application's devices. */
+export const applicationUsage = z.object({
+  deviceProfiles: z.array(z.object({ id: uuid, name: z.string() })),
+  deviceTags: z.array(
+    z.object({ key: z.string(), values: z.array(z.string()) }),
+  ),
+});
+export type ApplicationUsage = z.infer<typeof applicationUsage>;
+
+/** URL names of the per-application integrations ChirpStack v4.20.2 offers. */
+export const integrationKinds = [
+  "http",
+  "influxdb",
+  "thingsboard",
+  "mydevices",
+  "gcp-pub-sub",
+  "aws-sns",
+  "azure-service-bus",
+  "pilot-things",
+  "ifttt",
+  "blynk",
+] as const;
+export const integrationKind = z.enum(integrationKinds);
+export type IntegrationKind = z.infer<typeof integrationKind>;
+
+export const integrationList = z.object({
+  /** Kinds configured for this application. */
+  configured: z.array(integrationKind),
+  /** The server-wide MQTT integration ChirpStack always lists. */
+  mqtt: z.object({
+    /** Whether this deployment issues MQTT client certificates (ADR 056). */
+    certificates: z.boolean(),
+  }),
+});
+export type IntegrationList = z.infer<typeof integrationList>;
+
+export const payloadEncoding = z.enum(["JSON", "PROTOBUF"]);
+const webUrl = z
+  .string()
+  .trim()
+  .max(2000, "Use at most 2000 characters.")
+  .pipe(
+    z.url({
+      protocol: /^https?$/,
+      message: "Enter an http(s) URL.",
+    }),
+  )
+  // Credentials belong in the credential fields, never in a URL.
+  .refine(
+    (value) => !/^[a-z]+:\/\/[^/?#]*@/i.test(value),
+    "Remove the user name or password from the URL.",
+  );
+const text = (max = 255) => z.string().trim().max(max);
+const required = (label: string, max = 255) =>
+  z.string().trim().min(1, `Enter ${label}.`).max(max);
+/** A write-only credential; never returned by Bytecraft. */
+const secret = (label: string, max = 4096) =>
+  z.string().min(1, `Enter ${label}.`).max(max);
+/** An optional credential: "" removes it. */
+const optionalSecret = z.string().max(4096);
+
+export const httpHeaderName = z
+  .string()
+  .trim()
+  .regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,100}$/, "Use a valid header name.");
+const headerValue = z
+  .string()
+  .max(4096)
+  .refine((value) => !/[\r\n\0]/.test(value), "Use a single-line value.");
+
+export const influxDbVersions = [
+  "INFLUXDB_1",
+  "INFLUXDB_2",
+  "INFLUXDB_3",
+] as const;
+export const influxDbPrecisions = ["NS", "U", "MS", "S", "M", "H"] as const;
+
+/**
+ * Per kind: `config` holds fields Bytecraft returns; `secrets` holds
+ * write-only credentials. HTTP header values are all treated as secrets.
+ */
+export const integrationConfig = {
+  http: z
+    .object({ encoding: payloadEncoding, eventEndpointUrl: webUrl })
+    .strict(),
+  influxdb: z
+    .object({
+      version: z.enum(influxDbVersions),
+      endpoint: webUrl,
+      db: text(),
+      username: text(),
+      retentionPolicyName: text(),
+      precision: z.enum(influxDbPrecisions),
+      organization: text(),
+      bucket: text(),
+    })
+    .strict(),
+  thingsboard: z.object({ server: webUrl }).strict(),
+  mydevices: z.object({ endpoint: webUrl }).strict(),
+  "gcp-pub-sub": z
+    .object({
+      encoding: payloadEncoding,
+      projectId: required("a GCP project ID"),
+      topicName: required("a Pub/Sub topic name"),
+    })
+    .strict(),
+  "aws-sns": z
+    .object({
+      encoding: payloadEncoding,
+      region: required("an AWS region", 64),
+      topicArn: required("an SNS topic ARN", 512),
+    })
+    .strict(),
+  "azure-service-bus": z
+    .object({
+      encoding: payloadEncoding,
+      publishName: required("a topic or queue name"),
+    })
+    .strict(),
+  "pilot-things": z.object({ server: webUrl }).strict(),
+  ifttt: z
+    .object({
+      arbitraryJson: z.boolean(),
+      // Only A-Z, a-z and 0-9 (proto comment); empty means no prefix.
+      eventPrefix: z
+        .string()
+        .trim()
+        .regex(/^[A-Za-z0-9]{0,64}$/, "Use only A-Z, a-z and 0-9."),
+      // Up to 2 decoded-payload keys (proto comment).
+      uplinkValues: z.array(z.string().trim().max(255)).max(2),
+    })
+    .strict(),
+  blynk: z.object({}).strict(),
+} satisfies Record<IntegrationKind, z.ZodType>;
+
+const gcpCredentials = secret(
+  "the service-account credentials file",
+  16_384,
+).refine((value) => {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return (
+      typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+    );
+  } catch {
+    return false;
+  }
+}, "Paste the service-account JSON file.");
+
+/** Write-only credentials per kind. Required ones must be set on create. */
+export const integrationSecrets = {
+  http: z
+    .object({
+      headers: z
+        .record(httpHeaderName, headerValue.nullable())
+        .refine(
+          (value) => Object.keys(value).length <= 32,
+          "At most 32 headers.",
+        ),
+    })
+    .strict(),
+  influxdb: z
+    .object({ password: optionalSecret, token: optionalSecret })
+    .partial()
+    .strict(),
+  thingsboard: z.object({}).strict(),
+  mydevices: z.object({}).strict(),
+  "gcp-pub-sub": z.object({ credentialsFile: gcpCredentials }).strict(),
+  "aws-sns": z
+    .object({
+      accessKeyId: secret("an access key ID", 256),
+      secretAccessKey: secret("a secret access key", 256),
+    })
+    .strict(),
+  "azure-service-bus": z
+    .object({ connectionString: secret("a connection string", 2048) })
+    .strict(),
+  "pilot-things": z
+    .object({ token: secret("an authentication token") })
+    .strict(),
+  ifttt: z.object({ key: secret("a webhook key", 256) }).strict(),
+  blynk: z.object({ token: secret("an API token", 256) }).strict(),
+} satisfies Record<IntegrationKind, z.ZodType>;
+
+export type IntegrationConfig<K extends IntegrationKind> = z.infer<
+  (typeof integrationConfig)[K]
+>;
+
+/** Create body: full config and every required secret. */
+export function integrationCreate<K extends IntegrationKind>(kind: K) {
+  return z
+    .object({
+      config: integrationConfig[kind],
+      secrets: integrationSecrets[kind],
+    })
+    .strict();
+}
+
+/**
+ * PATCH body: any config fields; secrets sent replace stored ones, omitted
+ * ones are kept. HTTP `headers`, when sent, is the complete header set and a
+ * `null` value keeps that header's stored value.
+ */
+export function integrationPatch<K extends IntegrationKind>(kind: K) {
+  const config = integrationConfig[kind] as unknown as z.ZodObject;
+  const secrets = integrationSecrets[kind] as unknown as z.ZodObject;
+  return z
+    .object({
+      config: config.partial().strict().optional(),
+      secrets: secrets.partial().strict().optional(),
+    })
+    .strict()
+    .refine(
+      (value) =>
+        Object.keys(value.config ?? {}).length +
+          Object.keys(value.secrets ?? {}).length >
+        0,
+      "Change at least one field.",
+    );
+}
+
+/** What Bytecraft returns: config plus which credentials are set. */
+export const integrationDetail = z.object({
+  kind: integrationKind,
+  config: z.record(z.string(), z.unknown()),
+  /** Credential name (or HTTP header name) → whether a value is stored. */
+  secrets: z.record(z.string(), z.boolean()),
+});
+export type IntegrationDetail = z.infer<typeof integrationDetail>;
+
+export const mqttCertificate = gatewayCertificate;
+export type MqttCertificate = GatewayCertificate;

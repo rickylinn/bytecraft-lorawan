@@ -25,6 +25,7 @@ services:
       LOG_LEVEL: "${LOG_LEVEL:-info}"
       # true only when the upstream [gateway] CA is configured (ADR 046).
       BYTECRAFT_GATEWAY_CERTIFICATES: "${BYTECRAFT_GATEWAY_CERTIFICATES:-false}"
+      BYTECRAFT_MQTT_CERTIFICATES: "${BYTECRAFT_MQTT_CERTIFICATES:-false}"
     init: true
     restart: unless-stopped
     healthcheck:

@@ -14,6 +14,7 @@ export CHIRPSTACK_GRPC_HOST=tls-fixture:8443
 export CHIRPSTACK_GRPC_CA_FILE=/run/bytecraft/ca/test-ca.pem
 # The lab ChirpStack gets a disposable gateway CA (ADR 046).
 export BYTECRAFT_GATEWAY_CERTIFICATES=true
+export BYTECRAFT_MQTT_CERTIFICATES=true
 
 # Fixed loopback ports so each deployment knows its browser origin up front.
 free_port() {

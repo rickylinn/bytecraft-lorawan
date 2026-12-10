@@ -60,6 +60,20 @@ ca_key = "/run/chirpstack/gateway-ca.key"
 TOML
 fi
 
+# Optional MQTT integration client-certificate CA (ADR 056). Mount a
+# directory with ca.pem and ca.key at /bytecraft/integration-mqtt-ca to let
+# ChirpStack issue per-application MQTT client certificates.
+if [ -r /bytecraft/integration-mqtt-ca/ca.pem ] && [ -r /bytecraft/integration-mqtt-ca/ca.key ]; then
+    cp /bytecraft/integration-mqtt-ca/ca.pem /run/chirpstack/integration-mqtt-ca.pem
+    cp /bytecraft/integration-mqtt-ca/ca.key /run/chirpstack/integration-mqtt-ca.key
+    cat >> /run/chirpstack/chirpstack.toml <<'TOML'
+
+[integration.mqtt.client]
+ca_cert = "/run/chirpstack/integration-mqtt-ca.pem"
+ca_key = "/run/chirpstack/integration-mqtt-ca.key"
+TOML
+fi
+
 awk '
     BEGIN { getline password < "/run/secrets/mqtt_password" }
     /^[[:space:]]*\[/ {

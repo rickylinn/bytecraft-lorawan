@@ -22,7 +22,7 @@ export type ConnectionOptions = {
 
 export type RequestOptions = { signal?: AbortSignal };
 
-type Unary<Request, Response> = (
+export type Unary<Request, Response> = (
   request: Request,
   metadata: Metadata,
   options: Partial<CallOptions>,
