@@ -6,8 +6,8 @@ The fresh checkout contained the specification archive. No previous implementati
 |---|---|---|
 | M0 Discovery/foundation | Approved | Owner accepted baseline and evidence. PR #1 merged at `cbed540` after the Foundation check passed. |
 | M1 Docker + gRPC proof | Approved | Owner approved ADR 017 and authorized the merge once checks passed. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #2. |
-| M2 Auth + UI shell | Awaiting approval | Sessions, CSRF, throttling, login/logout, expiry, password change, protected routes, tenant selection, role-aware navigation and the light/dark shell, verified against the real stack in both modes. Draft PR open; do not merge or start M3 without approval. [M2 verification](M2_VERIFICATION.md) |
-| M3 Administration | Pending | Tenant/user/key workflows |
+| M2 Auth + UI shell | Approved | Owner reviewed the running bundled deployment and approved. Local arm64 and GitHub amd64 runtime suites pass (run 48516787453). Squash-merged via PR #3. [M2 verification](M2_VERIFICATION.md) |
+| M3 Administration | In progress | Owner authorized after M2. Tenant, user, membership and API key workflows. |
 | M4 Gateways | Pending | Real CRUD and metrics |
 | M5 Device profiles | Pending | Templates and radio parameters |
 | M6 Applications | Pending | Integrations |
@@ -110,4 +110,4 @@ Exact commands and results are in [M1 verification](M1_VERIFICATION.md). Reposit
 | Tests | 52 unit tests; source smoke; real-upstream browser suite in both modes; restart invalidation; log and response secret scans. |
 | Docs | ADRs 011, 012 and 031–035; [M2 verification](M2_VERIFICATION.md); API and Docker spec updates; runtime script renamed to `infra/scripts/test-stack.sh`. |
 
-Not covered: federated sign-in, global search, multi-replica sessions. State: **Awaiting approval.**
+Not covered: federated sign-in, global search, multi-replica sessions. State: **Approved** (owner, 2026-12-10; GitHub amd64 run 48516787453 passed).

@@ -5,7 +5,8 @@ Last updated 2026-12-10 by Claude Code.
 ## Current state
 
 - M1 (Docker foundation and gRPC proof): **Approved.** Merged into `main` by squash through PR #2 at the owner's choice, so author metadata stays on the GitHub noreply identity. The individual M1 commits (`123cc69`, `5c51b63`, `6e9afac`, `b04c565`, `0310d9e`, `04c9b7c` and this documentation commit) remain viewable on PR #2.
-- M2 (auth, application shell and navigation): **Awaiting approval** on `milestone/m2-auth-shell` (draft PR to `main`). Do not merge M2 or start M3 without explicit owner approval. Evidence: [M2 verification](M2_VERIFICATION.md).
+- M2 (auth, application shell and navigation): **Approved** after the owner's manual review; squash-merged into `main` through PR #3. Evidence: [M2 verification](M2_VERIFICATION.md).
+- M3 (administration): authorized by the owner; starts on `milestone/m3-administration` from the updated `main`. Do not merge M3 or start M4 without explicit owner approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -33,11 +34,11 @@ Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
 | Command | macOS arm64 (local, M2) | GitHub `ubuntu-24.04` x86_64 |
 |---|---|---|
-| format, lint, typecheck, build | Passed | see the M2 PR run |
-| `pnpm test` | 52 passed | see the M2 PR run |
-| `pnpm test:e2e` | 2 passed | see the M2 PR run |
+| format, lint, typecheck, build | Passed | Passed (run 48516787453) |
+| `pnpm test` | 52 passed | Passed |
+| `pnpm test:e2e` | 2 passed | 2 passed |
 | `pnpm audit --audit-level high` | No known vulnerabilities | not run in CI |
-| `sh infra/scripts/test-stack.sh` | 11 integration + 8 bundled + 7 standalone browser tests, restart and Docker checks passed (linux/arm64) | M1: run 48511254013 passed; M2: see the PR run |
+| `sh infra/scripts/test-stack.sh` | 11 integration + 8 bundled + 7 standalone browser tests, restart and Docker checks passed (linux/arm64) | M2: 11 integration + 8 + 7 browser tests passed on linux/amd64, run 48516787453 |
 
 ## Repository audit (M1 close)
 
@@ -54,4 +55,8 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-M2 awaits owner review. On approval: squash-merge the M2 PR, sync `main`, create `milestone/m3-administration` and start M3 (tenants, users, API keys) per [MVP_PLAN](MVP_PLAN.md). Do nothing beyond review fixes before that approval.
+Implement M3 (tenants, users, memberships, API keys) on `milestone/m3-administration` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M3 progresses.
+
+## Local demo deployment
+
+The owner reviews milestones on a bundled stack run as Compose project `bytecraft-demo` with git-ignored settings and credentials in `secrets/` (`demo.env`, `demo-credentials.txt`, `demo-seed.mjs`). Use `docker compose -p bytecraft-demo --env-file secrets/demo.env --profile gateway-udp …`. Browse to http://127.0.0.1:3000 (not `localhost`; the origin check is exact). Never commit anything from `secrets/`.

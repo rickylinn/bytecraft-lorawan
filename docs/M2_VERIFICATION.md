@@ -1,5 +1,7 @@
 # M2 auth, shell and navigation verification
 
+Status: **Approved** by the owner on 2026-12-10 after a manual review of the running bundled deployment.
+
 Scope: [MVP_PLAN](MVP_PLAN.md) M2 against ChirpStack v4.20.2 (`fbdd5bf`, digest-pinned in `compose.yaml`). Every runtime result below comes from a disposable stack started by `sh infra/scripts/test-stack.sh`; fixture identities are random per run and deleted with the lab directory.
 
 ## Acceptance mapping
@@ -23,15 +25,13 @@ Scope: [MVP_PLAN](MVP_PLAN.md) M2 against ChirpStack v4.20.2 (`fbdd5bf`, digest-
 
 ## Commands and results (2026-12-10)
 
-| Command | macOS arm64 (local) |
-|---|---|
-| `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` | Passed |
-| `pnpm test` | 52 passed (5 files) |
-| `pnpm test:e2e` | 2 passed (source smoke without upstream) |
-| `pnpm audit --audit-level high` | No known vulnerabilities |
-| `sh infra/scripts/test-stack.sh` | 11 integration tests, 8 browser tests (bundled), 7 browser tests (standalone over TLS), restart invalidation, Docker and log checks passed (linux/arm64 images) |
-
-The GitHub `ubuntu-24.04` (linux/amd64) result for the same script is recorded in [PROGRESS](PROGRESS.md) once the PR run completes.
+| Command | macOS arm64 (local) | GitHub `ubuntu-24.04` x86_64 |
+|---|---|---|
+| `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` | Passed | Passed |
+| `pnpm test` | 52 passed (5 files) | Passed |
+| `pnpm test:e2e` | 2 passed (source smoke without upstream) | 2 passed |
+| `pnpm audit --audit-level high` | No known vulnerabilities | not run in CI |
+| `sh infra/scripts/test-stack.sh` | 11 integration tests, 8 browser tests (bundled), 7 browser tests (standalone over TLS), restart invalidation, Docker and log checks passed (linux/arm64 images) | Same suite passed on linux/amd64 images: 8 + 7 browser tests, run 48516787453 on `0cac25f` |
 
 A `curl: (22) … 502` line in the script output is expected: NGINX answers 502 while the API restarts, and the readiness retry then succeeds.
 
