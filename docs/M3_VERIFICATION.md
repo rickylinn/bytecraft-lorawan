@@ -1,6 +1,6 @@
 # M3 administration verification
 
-Status: **Awaiting approval.** Not merged; M4 not started.
+Status: **Approved** by the owner on 2026-12-10, including ADR 042 and its fail-closed workaround, after a manual review of the running bundled deployment. GitHub CI (ubuntu-24.04, linux/amd64) run 48557170755 on `02298be` passed the full suite.
 
 Scope: [MVP_PLAN](MVP_PLAN.md) M3 (F02 tenants, F03 users and memberships, F04 API keys) against ChirpStack v4.20.2 (`fbdd5bf`, digest-pinned in `compose.yaml`). Every runtime result below comes from a disposable stack started by `sh infra/scripts/test-stack.sh`; fixture identities are random per run and deleted with the lab directory.
 

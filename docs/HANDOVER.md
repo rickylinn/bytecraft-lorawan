@@ -6,7 +6,8 @@ Last updated 2026-12-10 by Claude Code.
 
 - M1 (Docker foundation and gRPC proof): **Approved.** Merged into `main` by squash through PR #2 at the owner's choice, so author metadata stays on the GitHub noreply identity. The individual M1 commits (`123cc69`, `5c51b63`, `6e9afac`, `b04c565`, `0310d9e`, `04c9b7c` and this documentation commit) remain viewable on PR #2.
 - M2 (auth, application shell and navigation): **Approved** after the owner's manual review; squash-merged into `main` through PR #3. Evidence: [M2 verification](M2_VERIFICATION.md).
-- M3 (administration): **Awaiting approval.** Implemented on `milestone/m3-administration` with a draft PR to `main`. Evidence: [M3 verification](M3_VERIFICATION.md). Do not merge M3 or start M4 without explicit owner approval.
+- M3 (administration): **Approved** with ADR 042; squash-merged into `main` through PR #4. Evidence: [M3 verification](M3_VERIFICATION.md).
+- M4 (gateway management): authorized by the owner; implemented on `milestone/m4-gateways`. Do not merge M4 or start M5 without explicit owner approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -66,7 +67,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Wait for the owner's review of M3 on the demo deployment and the draft PR. On approval: mark ADRs 036–041 and M3 approved, squash-merge with the owner's noreply identity, sync `main` and start M4 (gateways) only when the owner authorizes it.
+Implement M4 (gateway management) on `milestone/m4-gateways` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M4 progresses.
 
 ## Local demo deployment
 
