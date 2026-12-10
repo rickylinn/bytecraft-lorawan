@@ -188,6 +188,9 @@ test("a device administrator creates, edits and deletes a profile with condition
     await page.getByRole("button", { name: "Delete" }).click();
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText("every device that uses it");
+    await expect(dialog).toContainText(
+      "Bytecraft cannot show how many devices will be deleted",
+    );
     await dialog.getByRole("textbox").fill(`${name}-renamed`);
     await dialog
       .getByRole("button", { name: "Delete profile and its devices" })

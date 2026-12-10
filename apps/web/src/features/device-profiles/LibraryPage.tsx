@@ -501,6 +501,11 @@ function DeleteCatalogEntry({
               </strong>{" "}
               Tenant copies are not affected.
             </p>
+            <p role="note">
+              Bytecraft cannot show how many devices will be deleted: ChirpStack
+              only lists devices per application, and devices in other tenants
+              are not visible here.
+            </p>
             <p>
               This cannot be undone. A new import restores only the catalog.
             </p>

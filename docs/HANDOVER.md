@@ -8,7 +8,8 @@ Last updated 2026-12-10 by Claude Code.
 - M2 (auth, application shell and navigation): **Approved** after the owner's manual review; squash-merged into `main` through PR #3. Evidence: [M2 verification](M2_VERIFICATION.md).
 - M3 (administration): **Approved** with ADR 042; squash-merged into `main` through PR #4. Evidence: [M3 verification](M3_VERIFICATION.md).
 - M4 (gateway management): **Approved** with ADRs 043–047; squash-merged into `main` through PR #5. Physical gateway and radio traffic verification remain pending hardware testing. Evidence: [M4 verification](M4_VERIFICATION.md).
-- M5 (device profiles): authorized by the owner; implemented on `milestone/m5-device-profiles` and **Awaiting approval** (draft PR). Evidence: [M5 verification](M5_VERIFICATION.md). Do not merge M5 or start M6 without explicit owner approval.
+- M5 (device profiles): **Approved** with ADRs 048–053; squash-merged into `main` through PR #6. Evidence: [M5 verification](M5_VERIFICATION.md).
+- M6 (applications and integrations): authorized by the owner; in progress on `milestone/m6-applications`. Do not merge M6 or start M7 without explicit owner approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -76,6 +77,10 @@ Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
 No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. Bytecraft's own licence awaits the owner (ADR 019).
 
+## Technical debt
+
+- **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.
+
 ## Known limitations
 
 - Enabled OIDC/OAuth2 login unsupported and untested (needs a test identity provider).
@@ -87,8 +92,10 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-M5 awaits the owner's review on the draft PR. After approval: record it, squash-merge with the owner's noreply identity, sync `main`, and start M6 (applications) only when the owner authorizes it.
+Implement M6 (applications and integrations) on `milestone/m6-applications` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M6 progresses.
 
 ## Local demo deployment
+
+Demo logins for `admin` and `harbour.admin` were rotated on 2026-12-10 after an accidental display in agent tool output. Scripts that read `secrets/demo-credentials.txt` must never print its values.
 
 The owner reviews milestones on a bundled stack run as Compose project `bytecraft-demo` with git-ignored settings and credentials in `secrets/` (`demo.env`, `demo-credentials.txt`, `demo-seed.mjs`). Use `docker compose -p bytecraft-demo --env-file secrets/demo.env --profile gateway-udp …`. Browse to http://127.0.0.1:3000 (not `localhost`; the origin check is exact). Never commit anything from `secrets/`.

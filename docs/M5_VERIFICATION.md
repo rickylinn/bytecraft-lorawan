@@ -1,6 +1,6 @@
 # M5 device profile management verification
 
-Status: **Awaiting approval.** A local demo (`bytecraft-demo`) holds six realistic tenant profiles and the fictional catalog for manual review. ADRs 048–053 are proposed for the owner's review.
+Status: **Approved** by the owner on 2026-12-10, including ADRs 048–053, after the pre-merge checks below. A local demo (`bytecraft-demo`) holds six realistic tenant profiles and the fictional catalog for manual review.
 
 Scope: [MVP_PLAN](MVP_PLAN.md) M5 (F07 device profiles, F08 profile library and vendor catalog, the region and ADR metadata of F18) against ChirpStack v4.20.2 (`fbdd5bf`, digest-pinned in `compose.yaml`). Every runtime result below comes from a disposable stack started by `sh infra/scripts/test-stack.sh`: real ChirpStack, PostgreSQL, Redis, Mosquitto and Gateway Bridge containers, random fixture identities and a fictional vendor catalog imported with ChirpStack's own CLI (ADR 051), all removed on exit. Bytecraft never touches ChirpStack's database and never runs codec scripts. Applications and devices are M6 and M7.
 
@@ -34,6 +34,16 @@ Every `DeviceProfile` field in `api/device_profile.proto` is editable and round-
 | `pnpm audit --audit-level high` | No known vulnerabilities |
 | `sh infra/scripts/test-stack.sh` | 35 integration tests (23 earlier + 12 M5), 24 bundled browser tests (6 admin, 8 auth, 5 gateways, 5 device profiles) and 15 standalone (TLS) `@both` browser tests, restart invalidation, identical images, readiness recovery and log secret scan passed |
 | GitHub CI | Run 48583158300 on `c9ccaf8` (ubuntu-24.04, linux/amd64): full suite including `test-stack.sh` passed with the same totals (24 bundled + 15 standalone browser tests) |
+
+## Pre-merge checks requested with the approval
+
+| Check | Result |
+|---|---|
+| Delete warnings | Profile and catalog delete dialogs state that devices using the profile are deleted too, and now also state that Bytecraft cannot show how many (ChirpStack lists devices only per application; ADR 052). The browser test asserts both sentences. |
+| Exposed demo credentials | During M5 a command printed part of the git-ignored demo credentials file into the agent's tool output (nothing was committed or sent anywhere). The two affected disposable logins (the demo global administrator and the Harbour tenant administrator) were rotated through Bytecraft's own password routes; each new password was proven by signing in, and the old ones now get 401. The API was restarted, which ends every in-memory Bytecraft session; ChirpStack JWTs held by those sessions never left the server. |
+| Credentials in Git | All 13 current demo secrets were searched for in every commit and message on all local and remote branches: no match. No `secrets/` path has ever been tracked, and no demo login address appears in tracked files. The two old values were not searched for directly (their temporary copy was deleted first); they existed only in the git-ignored `secrets/` folder. |
+| Frontend bundle size | Recorded as technical debt in [HANDOVER](HANDOVER.md). |
+| GitHub CI | Re-run on the final M5 commit before merging. |
 
 ## Not covered in M5
 

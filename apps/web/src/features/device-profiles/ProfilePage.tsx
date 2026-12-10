@@ -288,6 +288,12 @@ function DeleteProfile({
               {owner === null ? ", in every tenant" : ""}, with their keys and
               queued downlinks.
             </p>
+            <p role="note">
+              Bytecraft cannot show how many devices will be deleted: ChirpStack
+              only lists devices per application, so a count could miss devices
+              you cannot see. Check the applications that use this profile
+              first.
+            </p>
             <p>This cannot be undone.</p>
           </>
         }
