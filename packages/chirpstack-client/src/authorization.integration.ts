@@ -349,6 +349,12 @@ test("Login, Profile, GetVersion, gateway list and anonymous capability discover
   ).rejects.toMatchObject({
     grpcStatus: status.UNAUTHENTICATED,
   });
+  // A forged credential must stay an authentication failure, distinct from
+  // a valid user's permission denial (see fromServiceError).
+  const forged = `${randomBytes(12).toString("hex")}.${randomBytes(12).toString("hex")}.x`;
+  await expect(
+    lab.unary(internal.profile.bind(internal), {}, "read", {}, forged),
+  ).rejects.toMatchObject({ code: "AUTH_REQUIRED" });
 });
 
 test.each(roles)(
@@ -361,7 +367,12 @@ test.each(roles)(
       tenantA.tenantId,
     ]);
     if (role.name === "app-read" || role.name === "app-write") {
-      expect(profile.applications).toEqual([
+      expect(
+        profile.applications.map(({ applicationId, isReadOnly }) => ({
+          applicationId,
+          isReadOnly,
+        })),
+      ).toEqual([
         { applicationId: tenantA.app.id, isReadOnly: role.name === "app-read" },
       ]);
     }

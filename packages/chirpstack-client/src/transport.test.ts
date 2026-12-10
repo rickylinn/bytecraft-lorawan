@@ -3,13 +3,19 @@ import { randomBytes } from "node:crypto";
 import { expect, test, vi } from "vitest";
 import { createChirpStackClient } from "./index.js";
 import {
+  GlobalSearchRequest,
+  GlobalSearchResponse,
+  InternalServiceClient,
   InternalServiceService,
   SettingsResponse,
 } from "./generated/api/internal.js";
 import type { InternalServiceServer } from "./generated/api/internal.js";
+import { Transport } from "./transport.js";
 
 async function localServer(
-  handlers: Partial<Pick<InternalServiceServer, "login" | "settings">>,
+  handlers: Partial<
+    Pick<InternalServiceServer, "login" | "settings" | "globalSearch">
+  >,
 ) {
   const server = new Server();
   server.addService(InternalServiceService, handlers);
@@ -58,6 +64,76 @@ test("only read operations retry a transient failure and errors are sanitized", 
     expect(readAttempts).toBe(2);
   } finally {
     client.close();
+    server.forceShutdown();
+  }
+});
+
+test("pinned-release denial and credential failures map to distinct errors", async () => {
+  const replies = [
+    { code: status.UNAUTHENTICATED, details: "" },
+    { code: status.UNAUTHENTICATED, details: "ExpiredSignature" },
+    { code: status.UNAUTHENTICATED, details: "" },
+  ];
+  const { server, endpoint } = await localServer({
+    settings: (_call, callback) => {
+      callback(replies.shift()!);
+    },
+  });
+  const transport = new Transport({
+    endpoint,
+    security: { tls: false },
+    timeoutMs: 2000,
+  });
+  const internal = transport.client(InternalServiceClient);
+  const settings = (token?: string) =>
+    transport.unary(internal.settings.bind(internal), {}, "read", {}, token);
+  try {
+    await expect(settings("user-token")).rejects.toMatchObject({
+      grpcStatus: status.PERMISSION_DENIED,
+      code: "ACCESS_DENIED",
+      statusCode: 403,
+    });
+    await expect(settings("user-token")).rejects.toMatchObject({
+      code: "AUTH_REQUIRED",
+      statusCode: 401,
+      message: "ChirpStack authentication is required.",
+    });
+    await expect(settings()).rejects.toMatchObject({ code: "AUTH_REQUIRED" });
+  } finally {
+    transport.channel.close();
+    server.forceShutdown();
+  }
+});
+
+test("64-bit fields keep exact decimal values across the wire", async () => {
+  const beyondDouble = "9007199254740993"; // 2^53 + 1 cannot be a JS number.
+  let received: { limit: string; offset: string } | undefined;
+  const { server, endpoint } = await localServer({
+    globalSearch: (call, callback) => {
+      received = { limit: call.request.limit, offset: call.request.offset };
+      callback(null, GlobalSearchResponse.create());
+    },
+  });
+  const transport = new Transport({
+    endpoint,
+    security: { tls: false },
+    timeoutMs: 2000,
+  });
+  const internal = transport.client(InternalServiceClient);
+  try {
+    await transport.unary(
+      internal.globalSearch.bind(internal),
+      GlobalSearchRequest.create({
+        search: "x",
+        limit: "1",
+        offset: beyondDouble,
+      }),
+      "read",
+      {},
+    );
+    expect(received).toEqual({ limit: "1", offset: beyondDouble });
+  } finally {
+    transport.channel.close();
     server.forceShutdown();
   }
 });

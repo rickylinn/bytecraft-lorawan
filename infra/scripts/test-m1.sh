@@ -108,4 +108,14 @@ for web in "$bundled_web" "$standalone_web"; do
     curl -fsS --retry 10 --retry-delay 1 --retry-all-errors "http://$web/health/ready" >/dev/null
 done
 test "$(probe standalone)" = "$expected"
-printf '%s\n' 'Bundled and standalone smoke, identical images, Gateway Bridge listener, readiness recovery and persistent fixture all passed.'
+
+# No credential material may reach the Bytecraft service logs.
+for mode in bundled standalone; do
+    "$mode" logs --no-color api web > "$BYTECRAFT_M1_LAB_DIR/$mode.log" 2>&1
+    if grep -qF -f "$BYTECRAFT_M1_LAB_DIR/operator" "$BYTECRAFT_M1_LAB_DIR/$mode.log" ||
+        grep -qE 'eyJ[A-Za-z0-9_-]{10,}\.|[Bb]earer ' "$BYTECRAFT_M1_LAB_DIR/$mode.log"; then
+        printf '%s\n' "Credential material found in $mode service logs." >&2
+        exit 1
+    fi
+done
+printf '%s\n' 'Bundled and standalone smoke, identical images, Gateway Bridge listener, readiness recovery, persistent fixture and log secret scan all passed.'

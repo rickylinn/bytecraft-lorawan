@@ -7,7 +7,7 @@ import type {
   ClientUnaryCall,
   ServiceError,
 } from "@grpc/grpc-js";
-import { ChirpStackError } from "./errors.js";
+import { ChirpStackError, fromServiceError } from "./errors.js";
 
 export type ConnectionOptions = {
   endpoint: string;
@@ -103,7 +103,7 @@ export class Transport {
       try {
         active = call(request, metadata, { deadline }, (error, response) => {
           signal?.removeEventListener("abort", cancel);
-          if (error) reject(new ChirpStackError(error.code));
+          if (error) reject(fromServiceError(error, token !== undefined));
           else if (response === undefined)
             reject(new ChirpStackError(status.DATA_LOSS));
           else resolve(response);
