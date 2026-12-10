@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { newPassword as passwordRule } from "@bytecraft/shared";
 import { z } from "zod";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +27,7 @@ const passwordForm = z
       .string()
       .min(1, "Enter your current password.")
       .max(1024),
-    newPassword: z.string().min(1, "Enter a new password.").max(1024),
+    newPassword: passwordRule,
     confirmPassword: z.string(),
   })
   .refine((value) => value.newPassword === value.confirmPassword, {

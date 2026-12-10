@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createdResponse } from "@bytecraft/shared";
+import { createdResponse, newPassword } from "@bytecraft/shared";
 import { LoaderCircle } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -22,7 +22,7 @@ import { AccessDenied } from "@/features/status/states";
 const createForm = z
   .object({
     email: z.email("Enter a valid email address.").max(320),
-    password: z.string().min(1, "Enter a password.").max(1024),
+    password: newPassword,
     confirmPassword: z.string(),
     note: z.string().max(2000, "Use at most 2000 characters."),
     isAdmin: z.boolean(),
@@ -110,7 +110,7 @@ export function UserCreatePage() {
               label="Initial password"
               required
               error={errors.password?.message}
-              help="Share it with the user through a secure channel. Bytecraft does not keep it."
+              help="8 to 128 characters. Share it with the user through a secure channel. Bytecraft does not keep it."
             >
               <Input
                 id="password"

@@ -267,15 +267,17 @@ test("only tenant admins can try to add members, so emails cannot be probed", as
       "No ChirpStack user has this email address.",
     );
 
-    admin.user.addTenantUser.mockRejectedValueOnce(
-      new ChirpStackError(grpc.ALREADY_EXISTS),
-    );
+    // v4.20.2 reports a duplicate as INTERNAL, so the BFF checks first.
     const duplicate = await admin.call(
       "POST",
       `/api/v1/tenants/${TENANT}/users`,
-      body,
+      { ...body, email: "member@example.invalid" },
     );
     expect(duplicate.statusCode).toBe(409);
+    expect(duplicate.json().error.message).toBe(
+      "This user is already a member of the tenant.",
+    );
+    expect(admin.user.addTenantUser).toHaveBeenCalledTimes(1);
 
     const added = await admin.call(
       "POST",
@@ -304,19 +306,43 @@ test("membership links must belong to the tenant", async () => {
     );
     expect(user.updateTenantUser).not.toHaveBeenCalled();
 
+    // Upstream cannot report a member's own application links (ADR 042), so
+    // an update must state them and never echoes what Get returned.
+    const missing = await call(
+      "PATCH",
+      `/api/v1/tenants/${TENANT}/users/${OTHER}`,
+      { isGatewayAdmin: true },
+    );
+    expect(missing.statusCode).toBe(400);
+    const duplicated = await call(
+      "PATCH",
+      `/api/v1/tenants/${TENANT}/users/${OTHER}`,
+      {
+        applications: [
+          { applicationId: APP_IN_TENANT, isReadOnly: true },
+          { applicationId: APP_IN_TENANT, isReadOnly: false },
+        ],
+      },
+    );
+    expect(duplicated.statusCode).toBe(400);
+    expect(user.updateTenantUser).not.toHaveBeenCalled();
+
     const ok = await call("PATCH", `/api/v1/tenants/${TENANT}/users/${OTHER}`, {
       isGatewayAdmin: true,
+      applications: [],
     });
     expect(ok.statusCode).toBe(200);
-    // Unchanged links and flags are carried over from the current membership.
+    // Flags and device profile links carry over; application links are
+    // exactly what the caller sent, not the tenant-wide list Get returned.
     expect(user.updateTenantUser).toHaveBeenCalledWith(
       expect.objectContaining({
         isGatewayAdmin: true,
         isDeviceAdmin: true,
-        applications: [{ applicationId: APP_IN_TENANT, isReadOnly: true }],
+        applications: [],
       }),
       expect.anything(),
     );
+    expect(ok.json()).not.toHaveProperty("applications");
   } finally {
     await app.close();
   }
@@ -368,7 +394,7 @@ test("administrators cannot lock themselves out and user edits merge", async () 
       ["DELETE", `/api/v1/users/${SELF}`, undefined],
       ["PATCH", `/api/v1/users/${SELF}`, { isAdmin: false }],
       ["PATCH", `/api/v1/users/${SELF}`, { isActive: false }],
-      ["POST", `/api/v1/users/${SELF}/password`, { password: "x" }],
+      ["POST", `/api/v1/users/${SELF}/password`, { password: "long enough" }],
     ] as const) {
       const response = await call(method, url, body);
       expect(response.statusCode).toBe(400);
@@ -392,9 +418,20 @@ test("administrators cannot lock themselves out and user edits merge", async () 
       expect.anything(),
     );
 
-    user.createUser.mockRejectedValueOnce(
-      new ChirpStackError(grpc.ALREADY_EXISTS),
-    );
+    user.listUsers.mockResolvedValueOnce({
+      totalCount: 1,
+      result: [
+        {
+          id: OTHER,
+          email: "member@example.invalid",
+          isAdmin: false,
+          isActive: true,
+          createdAt: undefined,
+          updatedAt: undefined,
+        },
+      ],
+    } as never);
+    const createCalls = user.createUser.mock.calls.length;
     const duplicate = await call("POST", "/api/v1/users", {
       email: "member@example.invalid",
       password: "secret-value",
@@ -404,6 +441,16 @@ test("administrators cannot lock themselves out and user edits merge", async () 
     });
     expect(duplicate.statusCode).toBe(409);
     expect(duplicate.body).not.toContain("secret-value");
+    expect(user.createUser.mock.calls.length).toBe(createCalls);
+
+    const short = await call("POST", "/api/v1/users", {
+      email: "new@example.invalid",
+      password: "seven77",
+      note: "",
+      isAdmin: false,
+      isActive: true,
+    });
+    expect(short.statusCode).toBe(400);
 
     const invalid = await call("POST", "/api/v1/users", {
       email: "not-an-email",

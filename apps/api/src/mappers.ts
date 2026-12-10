@@ -181,10 +181,6 @@ export function toTenantUserDetail(
     isAdmin: member.isAdmin,
     isDeviceAdmin: member.isDeviceAdmin,
     isGatewayAdmin: member.isGatewayAdmin,
-    applications: member.applications.map((link) => ({
-      applicationId: link.applicationId,
-      isReadOnly: link.isReadOnly,
-    })),
     deviceProfiles: member.deviceProfiles.map((link) => ({
       deviceProfileId: link.deviceProfileId,
     })),

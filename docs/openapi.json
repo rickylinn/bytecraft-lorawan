@@ -559,8 +559,7 @@
                   },
                   "newPassword": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1024
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -2027,27 +2026,6 @@
                         }
                       ]
                     },
-                    "applications": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "applicationId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                          },
-                          "isReadOnly": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "applicationId",
-                          "isReadOnly"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
                     "deviceProfiles": {
                       "type": "array",
                       "items": {
@@ -2074,7 +2052,6 @@
                     "isGatewayAdmin",
                     "createdAt",
                     "updatedAt",
-                    "applications",
                     "deviceProfiles"
                   ],
                   "additionalProperties": false
@@ -2237,6 +2214,9 @@
                     }
                   }
                 },
+                "required": [
+                  "applications"
+                ],
                 "additionalProperties": false
               }
             }
@@ -2292,27 +2272,6 @@
                         }
                       ]
                     },
-                    "applications": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "applicationId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                          },
-                          "isReadOnly": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "applicationId",
-                          "isReadOnly"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
                     "deviceProfiles": {
                       "type": "array",
                       "items": {
@@ -2339,7 +2298,6 @@
                     "isGatewayAdmin",
                     "createdAt",
                     "updatedAt",
-                    "applications",
                     "deviceProfiles"
                   ],
                   "additionalProperties": false
@@ -2751,8 +2709,7 @@
                   },
                   "password": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1024
+                    "minLength": 1
                   },
                   "note": {
                     "type": "string",
@@ -3356,8 +3313,7 @@
                 "properties": {
                   "password": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1024
+                    "minLength": 1
                   }
                 },
                 "required": [

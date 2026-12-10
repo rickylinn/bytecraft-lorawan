@@ -106,6 +106,15 @@ function changes<T extends object>(
 const notFound = (what: string) =>
   new AppError(404, "NOT_FOUND", `The ${what} was not found.`);
 
+/**
+ * ChirpStack v4.20.2 reports unique-key conflicts (a duplicate email or
+ * membership) as INTERNAL, which reads as a server failure. Bytecraft looks
+ * first with the caller's own permissions and answers 409 (ADR 037). A race
+ * between the check and the write still surfaces as the upstream error.
+ */
+const conflict = (message: string) => new AppError(409, "CONFLICT", message);
+const EMAIL_TAKEN = "A user with this email address already exists.";
+
 const selfProtection = (message: string) =>
   new AppError(400, "VALIDATION_ERROR", message);
 
@@ -117,8 +126,9 @@ export function registerAdminRoutes(
 
   /**
    * Membership links may only point at this tenant's own applications and
-   * device profiles. ChirpStack v4.20.2 stores the IDs it is given without
-   * checking their tenant, so Bytecraft verifies each one (ADR 036).
+   * device profiles. ChirpStack v4.20.2 rejects a foreign link with NOT_FOUND,
+   * which AddUser callers cannot tell apart from an unknown email, so
+   * Bytecraft checks each link first and names the problem (ADR 036).
    */
   async function checkLinks(
     user: ChirpStackUser,
@@ -235,10 +245,15 @@ export function registerAdminRoutes(
           profile.tenants.some((t) => t.tenantId === tenantId && t.isAdmin);
         if (!allowed) throw new ChirpStackError(7);
         await checkLinks(user, tenantId, body, options);
+        const member = await findInPages(
+          (page) => user.listTenantUsers(tenantId, page, options),
+          (item) => item.email === body.email,
+        );
+        if (member)
+          throw conflict("This user is already a member of the tenant.");
         const tenantUser: TenantUser = { tenantId, userId: "", ...body };
         return explain(user.addTenantUser(tenantUser, options), {
           404: "No ChirpStack user has this email address.",
-          409: "This user is already a member of the tenant.",
         });
       });
       request.log.info({ event: "tenant-user-add", tenantId }, "admin");
@@ -268,6 +283,8 @@ export function registerAdminRoutes(
         const current = await user.getTenantUser(tenantId, userId, options);
         if (!current.tenantUser) throw notFound("membership");
         await checkLinks(user, tenantId, body, options);
+        // body.applications is required and always replaces what Get
+        // returned: v4.20.2 lists every member's links there (ADR 042).
         await user.updateTenantUser(
           { ...current.tenantUser, ...changes(body), tenantId, userId },
           options,
@@ -310,11 +327,14 @@ export function registerAdminRoutes(
 
   app.post("/api/v1/users", session, async (request, reply) => {
     const { password, ...fields } = userCreate.parse(request.body);
-    const { id } = await asUser(request, reply, (user, options) =>
-      explain(user.createUser({ id: "", ...fields }, password, options), {
-        409: "A user with this email address already exists.",
-      }),
-    );
+    const { id } = await asUser(request, reply, async (user, options) => {
+      const taken = await findInPages(
+        (page) => user.listUsers(page, options),
+        (item) => item.email === fields.email,
+      );
+      if (taken) throw conflict(EMAIL_TAKEN);
+      return user.createUser({ id: "", ...fields }, password, options);
+    });
     request.log.info({ event: "user-create", userId: id }, "admin");
     return reply.code(201).send(createdResponse.parse({ id }));
   });
@@ -341,14 +361,16 @@ export function registerAdminRoutes(
     const result = await asUser(request, reply, async (user, options) => {
       const current = await user.getUser(userId, options);
       if (!current.user) throw notFound("user");
-      await explain(
-        user.updateUser(
-          { ...current.user, ...changes(body), id: userId },
-          options,
-        ),
-        {
-          409: "A user with this email address already exists.",
-        },
+      if (body.email !== undefined && body.email !== current.user.email) {
+        const taken = await findInPages(
+          (page) => user.listUsers(page, options),
+          (item) => item.email === body.email && item.id !== userId,
+        );
+        if (taken) throw conflict(EMAIL_TAKEN);
+      }
+      await user.updateUser(
+        { ...current.user, ...changes(body), id: userId },
+        options,
       );
       return user.getUser(userId, options);
     });

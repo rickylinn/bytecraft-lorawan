@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { userDetail } from "@bytecraft/shared";
+import { newPassword, userDetail } from "@bytecraft/shared";
 import type { UserDetail } from "@bytecraft/shared";
 import { CircleCheck, LoaderCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -48,7 +48,7 @@ type ProfileForm = z.infer<typeof profileForm>;
 
 const passwordForm = z
   .object({
-    password: z.string().min(1, "Enter a password.").max(1024),
+    password: newPassword,
     confirm: z.string(),
   })
   .refine((value) => value.password === value.confirm, {

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import type { TenantUserDetail } from "@bytecraft/shared";
 import { Plus, Search, X } from "lucide-react";
 import { useDeferredValue, useState } from "react";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,14 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { optionsQuery } from "@/lib/queries";
 
-export type Permissions = Pick<
-  TenantUserDetail,
-  | "isAdmin"
-  | "isDeviceAdmin"
-  | "isGatewayAdmin"
-  | "applications"
-  | "deviceProfiles"
->;
+export type Permissions = {
+  isAdmin: boolean;
+  isDeviceAdmin: boolean;
+  isGatewayAdmin: boolean;
+  applications: { applicationId: string; isReadOnly: boolean }[];
+  deviceProfiles: { deviceProfileId: string }[];
+};
 
 export const noPermissions: Permissions = {
   isAdmin: false,
@@ -138,11 +137,14 @@ export function PermissionsEditor({
   value,
   onChange,
   disabled = false,
+  applicationNotice,
 }: {
   tenantId: string;
   value: Permissions;
   onChange: (value: Permissions) => void;
   disabled?: boolean;
+  /** Shown above the application links, e.g. the ADR 042 replacement warning. */
+  applicationNotice?: ReactNode;
 }) {
   const appNames = useNames(tenantId, "applications");
   const profileNames = useNames(tenantId, "device-profiles");
@@ -191,6 +193,7 @@ export function PermissionsEditor({
           Grants access to individual applications without device administrator
           rights.
         </p>
+        {applicationNotice}
         {value.applications.length > 0 && (
           <ul className="space-y-1.5">
             {value.applications.map((link) => (

@@ -2,13 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tenantUserDetail } from "@bytecraft/shared";
 import {
   CircleCheck,
+  Info,
   LoaderCircle,
   TriangleAlert,
   UserMinus,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -29,11 +30,18 @@ import { PageSkeleton, QueryFailure } from "@/features/status/states";
 import { PermissionsEditor } from "./PermissionsEditor";
 import type { Permissions } from "./PermissionsEditor";
 
-const pick = (value: Permissions): Permissions => ({
+type Member = Omit<Permissions, "applications">;
+
+// Application links start empty and are write-only: ChirpStack v4.20.2
+// cannot report which applications this member is linked to (ADR 042).
+const pick = (
+  value: Member,
+  applications: Permissions["applications"] = [],
+) => ({
   isAdmin: value.isAdmin,
   isDeviceAdmin: value.isDeviceAdmin,
   isGatewayAdmin: value.isGatewayAdmin,
-  applications: value.applications,
+  applications,
   deviceProfiles: value.deviceProfiles,
 });
 
@@ -72,7 +80,7 @@ function MemberEditor({
 }: {
   tenantId: string;
   tenantName: string;
-  member: Permissions & {
+  member: Member & {
     userId: string;
     email: string;
     createdAt: string | null;
@@ -80,7 +88,7 @@ function MemberEditor({
   canEdit: boolean;
   isSelf: boolean;
 }) {
-  const initial = pick(member);
+  const [initial, setInitial] = useState<Permissions>(() => pick(member));
   const [value, setValue] = useState(initial);
   const [removing, setRemoving] = useState(false);
   const navigate = useNavigate();
@@ -92,6 +100,10 @@ function MemberEditor({
     mutationFn: () =>
       api(base, { method: "PATCH", body: value, schema: tenantUserDetail }),
     onSuccess: (updated) => {
+      // What was just written is the only known state of the links.
+      const saved = pick(updated, value.applications);
+      setInitial(saved);
+      setValue(saved);
       queryClient.setQueryData(
         tenantUserQuery(tenantId, member.userId).queryKey,
         updated,
@@ -179,6 +191,21 @@ function MemberEditor({
               setValue(next);
             }}
             disabled={!canEdit || save.isPending}
+            applicationNotice={
+              canEdit && (
+                <Alert>
+                  <Info />
+                  <AlertTitle>
+                    ChirpStack v4.20.2 cannot report which applications this
+                    member is linked to.
+                  </AlertTitle>
+                  <AlertDescription>
+                    Saving replaces the member&apos;s application links with the
+                    list below. Add every application they should keep.
+                  </AlertDescription>
+                </Alert>
+              )
+            }
           />
           {canEdit && (
             <div className="flex gap-2">

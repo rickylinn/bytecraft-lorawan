@@ -47,10 +47,33 @@ export const loginRequest = z
   .strict();
 export type LoginRequest = z.infer<typeof loginRequest>;
 
+/**
+ * ChirpStack v4.20.2 accepts 8 to 128 bytes (validate_password_strength);
+ * checking here gives a field error instead of an upstream round trip.
+ */
+function utf8Length(value: string) {
+  let bytes = 0;
+  for (const char of value) {
+    const code = char.codePointAt(0)!;
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
+export const newPassword = z
+  .string()
+  .min(1, "Enter a password.")
+  .refine((value) => utf8Length(value) >= 8, {
+    message: "Use at least 8 characters.",
+  })
+  .refine((value) => utf8Length(value) <= 128, {
+    message: "Use at most 128 bytes.",
+  });
+
 export const passwordChangeRequest = z
   .object({
     currentPassword: z.string().min(1).max(1024),
-    newPassword: z.string().min(1).max(1024),
+    newPassword,
   })
   .strict()
   .refine((value) => value.currentPassword !== value.newPassword, {
@@ -220,7 +243,7 @@ export type UserDetail = z.infer<typeof userDetail>;
 export const userCreate = z
   .object({
     email: z.email("Enter a valid email address.").max(320),
-    password: z.string().min(1, "Enter a password.").max(1024),
+    password: newPassword,
     note,
     isAdmin: z.boolean(),
     isActive: z.boolean(),
@@ -240,9 +263,7 @@ export const userPatch = z
   .refine(nonEmpty, "Change at least one field.");
 export type UserPatch = z.infer<typeof userPatch>;
 
-export const passwordReset = z
-  .object({ password: z.string().min(1, "Enter a password.").max(1024) })
-  .strict();
+export const passwordReset = z.object({ password: newPassword }).strict();
 export type PasswordReset = z.infer<typeof passwordReset>;
 
 // --- Tenant memberships (TenantService users) ------------------------------
@@ -266,18 +287,41 @@ const applicationLink = z.object({
 });
 const deviceProfileLink = z.object({ deviceProfileId: uuid });
 
+/**
+ * ChirpStack v4.20.2 GetTenantUser returns the application links of every
+ * member of the tenant without saying whose they are, so a member's own
+ * application links cannot be read and are not part of this contract
+ * (ADR 042). Device profile links are filtered correctly upstream.
+ */
 export const tenantUserDetail = tenantUserSummary.extend({
-  applications: z.array(applicationLink),
   deviceProfiles: z.array(deviceProfileLink),
 });
 export type TenantUserDetail = z.infer<typeof tenantUserDetail>;
 
+const distinct =
+  <T>(key: (item: T) => string) =>
+  (items: T[]) =>
+    new Set(items.map(key)).size === items.length;
+const applicationLinks = z
+  .array(applicationLink)
+  .max(100)
+  .refine(
+    distinct((link: { applicationId: string }) => link.applicationId),
+    "Link each application once.",
+  );
+const deviceProfileLinks = z
+  .array(deviceProfileLink)
+  .max(100)
+  .refine(
+    distinct((link: { deviceProfileId: string }) => link.deviceProfileId),
+    "Link each device profile once.",
+  );
 const permissions = {
   isAdmin: z.boolean(),
   isDeviceAdmin: z.boolean(),
   isGatewayAdmin: z.boolean(),
-  applications: z.array(applicationLink).max(100),
-  deviceProfiles: z.array(deviceProfileLink).max(100),
+  applications: applicationLinks,
+  deviceProfiles: deviceProfileLinks,
 };
 
 /** Adds an existing ChirpStack user, found by email, to the tenant. */
@@ -286,11 +330,20 @@ export const tenantUserAdd = z
   .strict();
 export type TenantUserAdd = z.infer<typeof tenantUserAdd>;
 
+/**
+ * `applications` is required: upstream cannot report a member's current
+ * application links (ADR 042), so every update states them and Bytecraft
+ * never writes back links it read.
+ */
 export const tenantUserPatch = z
-  .object(permissions)
-  .partial()
-  .strict()
-  .refine(nonEmpty, "Change at least one field.");
+  .object({
+    isAdmin: permissions.isAdmin.optional(),
+    isDeviceAdmin: permissions.isDeviceAdmin.optional(),
+    isGatewayAdmin: permissions.isGatewayAdmin.optional(),
+    applications: applicationLinks,
+    deviceProfiles: deviceProfileLinks.optional(),
+  })
+  .strict();
 export type TenantUserPatch = z.infer<typeof tenantUserPatch>;
 
 // --- API keys (InternalService) --------------------------------------------
