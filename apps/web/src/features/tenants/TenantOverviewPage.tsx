@@ -1,8 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, Minus } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, Copy, Minus, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { api } from "@/lib/api";
+import { keys } from "@/lib/queries";
+import { MutationError } from "@/features/forms/MutationError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,6 +67,58 @@ function CopyId({ value }: { value: string }) {
   );
 }
 
+function DeleteTenant({ id, name }: { id: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: () => api(`/api/v1/tenants/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      setOpen(false);
+      queryClient.removeQueries({ queryKey: keys.tenant(id) });
+      void queryClient.invalidateQueries({ queryKey: keys.tenants });
+      void queryClient.invalidateQueries({ queryKey: ["me"] });
+      void navigate("/tenants", { replace: true });
+    },
+  });
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        className="text-destructive"
+        onClick={() => {
+          remove.reset();
+          setOpen(true);
+        }}
+      >
+        <Trash2 /> Delete
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Delete this tenant?"
+        description={
+          <>
+            <p>
+              ChirpStack deletes{" "}
+              <strong className="text-foreground">{name}</strong> with all of
+              its gateways, applications, devices, device profiles, members and
+              API keys.
+            </p>
+            <p>This cannot be undone.</p>
+          </>
+        }
+        confirmText={name}
+        confirmLabel="Delete tenant"
+        pending={remove.isPending}
+        error={<MutationError error={remove.error} />}
+        onConfirm={() => remove.mutate()}
+      />
+    </>
+  );
+}
+
 export function TenantOverviewPage() {
   const { tenantId = "" } = useParams();
   const { data: me } = useMe();
@@ -89,9 +145,23 @@ export function TenantOverviewPage() {
         crumbs={[{ label: "Tenants", to: "/tenants" }, { label: data.name }]}
         title={data.name}
         description={<CopyId value={data.id} />}
-        actions={roles.map((role) => (
-          <Badge key={role}>{role}</Badge>
-        ))}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {roles.map((role) => (
+              <Badge key={role}>{role}</Badge>
+            ))}
+            {access.globalAdmin && (
+              <>
+                <Button asChild variant="outline" size="sm">
+                  <Link to={`/tenants/${data.id}/edit`}>
+                    <Pencil /> Edit
+                  </Link>
+                </Button>
+                <DeleteTenant id={data.id} name={data.name} />
+              </>
+            )}
+          </div>
+        }
       />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -113,6 +183,28 @@ export function TenantOverviewPage() {
               </Field>
               <Field label="Gateway limit">{limit(data.maxGatewayCount)}</Field>
               <Field label="Device limit">{limit(data.maxDeviceCount)}</Field>
+              <Field label="DevAddr prefixes">
+                {data.devAddrPrefixes.length ? (
+                  <span className="font-mono text-xs">
+                    {data.devAddrPrefixes.join(", ")}
+                  </span>
+                ) : (
+                  "—"
+                )}
+              </Field>
+              <Field label="Tags">
+                {Object.keys(data.tags).length ? (
+                  <span className="flex flex-wrap gap-1">
+                    {Object.entries(data.tags).map(([key, value]) => (
+                      <Badge key={key} variant="outline" className="font-mono">
+                        {key}={value}
+                      </Badge>
+                    ))}
+                  </span>
+                ) : (
+                  "—"
+                )}
+              </Field>
               <Field label="Created">
                 <Timestamp value={data.createdAt} />
               </Field>

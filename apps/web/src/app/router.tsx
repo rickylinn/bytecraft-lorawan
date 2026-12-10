@@ -9,6 +9,13 @@ import { NotFound } from "@/features/status/states";
 import { HomeRedirect } from "@/features/tenants/HomeRedirect";
 import { TenantOverviewPage } from "@/features/tenants/TenantOverviewPage";
 import { TenantsPage } from "@/features/tenants/TenantsPage";
+import { TenantFormPage } from "@/features/tenants/TenantFormPage";
+import { TenantUsersPage } from "@/features/tenant-users/TenantUsersPage";
+import { TenantUserPage } from "@/features/tenant-users/TenantUserPage";
+import { ApiKeysPage } from "@/features/api-keys/ApiKeysPage";
+import { UsersPage } from "@/features/users/UsersPage";
+import { UserCreatePage } from "@/features/users/UserCreatePage";
+import { UserPage } from "@/features/users/UserPage";
 
 /** A 401 anywhere means the session is gone: drop all identity data. */
 function onApiError(error: unknown) {
@@ -49,7 +56,19 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomeRedirect /> },
           { path: "tenants", element: <TenantsPage /> },
+          { path: "tenants/new", element: <TenantFormPage /> },
           { path: "tenants/:tenantId", element: <TenantOverviewPage /> },
+          { path: "tenants/:tenantId/edit", element: <TenantFormPage /> },
+          { path: "tenants/:tenantId/users", element: <TenantUsersPage /> },
+          {
+            path: "tenants/:tenantId/users/:userId",
+            element: <TenantUserPage />,
+          },
+          { path: "tenants/:tenantId/api-keys", element: <ApiKeysPage /> },
+          { path: "admin/users", element: <UsersPage /> },
+          { path: "admin/users/new", element: <UserCreatePage /> },
+          { path: "admin/users/:userId", element: <UserPage /> },
+          { path: "admin/api-keys", element: <ApiKeysPage global /> },
           { path: "account", element: <AccountPage /> },
           { path: "*", element: <NotFound /> },
         ],

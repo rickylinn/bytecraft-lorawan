@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ChevronLeft,
   ChevronRight,
+  Plus,
   RefreshCw,
   Search,
   TriangleAlert,
@@ -64,6 +65,15 @@ export function TenantsPage() {
           me.user.isAdmin
             ? "All tenants on this ChirpStack server."
             : "Tenants your ChirpStack account is a member of."
+        }
+        actions={
+          me.user.isAdmin && (
+            <Button asChild>
+              <Link to="/tenants/new">
+                <Plus /> Create tenant
+              </Link>
+            </Button>
+          )
         }
       />
       <form
