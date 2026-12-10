@@ -12,6 +12,8 @@ export BYTECRAFT_STANDALONE_CA_DIR="$BYTECRAFT_M1_LAB_DIR/trust"
 export LORAWAN_REGION=eu868
 export CHIRPSTACK_GRPC_HOST=tls-fixture:8443
 export CHIRPSTACK_GRPC_CA_FILE=/run/bytecraft/ca/test-ca.pem
+# The lab ChirpStack gets a disposable gateway CA (ADR 046).
+export BYTECRAFT_GATEWAY_CERTIFICATES=true
 
 # Fixed loopback ports so each deployment knows its browser origin up front.
 free_port() {
@@ -51,6 +53,13 @@ openssl req -new -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Bytecraft M1 f
 openssl req -new -newkey rsa:2048 -nodes -subj '/CN=tls-fixture'     -keyout "$BYTECRAFT_M1_LAB_DIR/tls/server.key" -out "$BYTECRAFT_M1_LAB_DIR/server.csr" 2>/dev/null
 printf 'subjectAltName=DNS:localhost,DNS:tls-fixture\nextendedKeyUsage=serverAuth\n' > "$BYTECRAFT_M1_LAB_DIR/extensions"
 openssl x509 -req -in "$BYTECRAFT_M1_LAB_DIR/server.csr"     -CA "$BYTECRAFT_M1_LAB_DIR/test-ca.pem" -CAkey "$BYTECRAFT_M1_LAB_DIR/ca.key"     -CAcreateserial -days 1 -extfile "$BYTECRAFT_M1_LAB_DIR/extensions"     -out "$BYTECRAFT_M1_LAB_DIR/tls/server.pem" 2>/dev/null
+mkdir "$BYTECRAFT_M1_LAB_DIR/gateway-ca"
+openssl req -new -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 \
+    -subj '/CN=Bytecraft lab gateway CA' -addext 'basicConstraints=critical,CA:TRUE' \
+    -addext 'keyUsage=critical,keyCertSign,cRLSign' \
+    -keyout "$BYTECRAFT_M1_LAB_DIR/gateway-ca/ca.key" -out "$BYTECRAFT_M1_LAB_DIR/gateway-ca/ca.pem" 2>/dev/null
+chmod 755 "$BYTECRAFT_M1_LAB_DIR/gateway-ca"
+chmod 644 "$BYTECRAFT_M1_LAB_DIR/gateway-ca/ca.pem"
 cp "$BYTECRAFT_M1_LAB_DIR/test-ca.pem" "$BYTECRAFT_STANDALONE_CA_DIR/test-ca.pem"
 chmod 444 "$BYTECRAFT_STANDALONE_CA_DIR/test-ca.pem"
 
@@ -156,6 +165,9 @@ node -e '
     const { users } = JSON.parse(fs.readFileSync(directory + "/e2e.json", "utf8"));
     const secrets = [fs.readFileSync(directory + "/operator", "utf8").trim()];
     for (const user of Object.values(users)) secrets.push(user.password, user.password + "-rotated");
+    // Gateway private keys issued through the BFF by the browser suite.
+    const issued = directory + "/issued-keys";
+    if (fs.existsSync(issued)) secrets.push(...fs.readFileSync(issued, "utf8").split("\n").filter(Boolean));
     fs.writeFileSync(directory + "/known-secrets", secrets.join("\n") + "\n", { mode: 0o600 });
 '
 for mode in bundled standalone; do

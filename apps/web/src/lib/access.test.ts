@@ -90,6 +90,7 @@ test("navigation follows roles and hides undelivered pages", () => {
   expect(ids(visibleNavigation(me(false, [{}]), A))).toEqual([
     "tenants",
     "overview",
+    "gateways",
   ]);
   expect(ids(visibleNavigation(me(false, [{}]), undefined))).toEqual([
     "tenants",
@@ -140,11 +141,12 @@ test.each([
   expect(safeNext(value)).toBe(expected);
 });
 
-test("this build delivers M3 administration pages to the roles that use them", () => {
-  // Default DELIVERED set: M2 and M3 pages only.
+test("this build delivers M3 administration and M4 gateway pages", () => {
+  // Default DELIVERED set: M2, M3 and M4 pages.
   expect(ids(visibleNavigation(me(true), A))).toEqual([
     "tenants",
     "overview",
+    "gateways",
     "tenant-users",
     "tenant-api-keys",
     "admin-users",
@@ -153,10 +155,19 @@ test("this build delivers M3 administration pages to the roles that use them", (
   expect(ids(visibleNavigation(me(false, [{ isAdmin: true }]), A))).toEqual([
     "tenants",
     "overview",
+    "gateways",
     "tenant-users",
     "tenant-api-keys",
   ]);
   expect(
     ids(visibleNavigation(me(false, [{ isGatewayAdmin: true }]), A)),
-  ).toEqual(["tenants", "overview"]);
+  ).toEqual(["tenants", "overview", "gateways"]);
+  // Every member may read gateways; ChirpStack still decides each request.
+  expect(ids(visibleNavigation(me(false, [{}]), A))).toEqual([
+    "tenants",
+    "overview",
+    "gateways",
+  ]);
+  // Not a member of this tenant: no tenant pages.
+  expect(ids(visibleNavigation(me(false, []), A))).toEqual(["tenants"]);
 });

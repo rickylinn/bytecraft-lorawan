@@ -371,3 +371,18 @@ Sources: `packages/chirpstack-client/src/admin.integration.ts` (RPC level, as re
 | InternalService ListApiKeys, CreateApiKey, DeleteApiKey | `/api-keys…`, `T/api-keys…` | Members list tenant keys without tokens; tenant admin creates/revokes in own tenant only; other tenant's admin cannot revoke; global keys admin only; the token reads its own tenant only and is refused after revocation |
 | TenantService GetUser application links | none (write-only, confirmed replacement) | Returns every member's links without an owner; UpdateUser always replaces them; only the member's own Profile reports them (ADR 042). Bytecraft refuses unconfirmed updates and never writes back links it read; an existing scoped user keeps access across a cancelled save, refused API calls and a confirmed save |
 | TenantService List with `user_id` | none | Ignored for user tokens (ADR 041): "a user's tenants" is not offered |
+
+## M4 runtime evidence
+
+Sources: `packages/chirpstack-client/src/gateways.integration.ts` (RPC level, as real users), `tests/e2e-stack/gateways.spec.ts` (browser, bundled; `@both` cases also standalone over TLS) and `apps/api/src/gateways.test.ts`. See [M4 verification](M4_VERIFICATION.md). `T` = `/tenants/:tenantId`, `G` = `T/gateways/:gatewayId`.
+
+| RPC | Bytecraft route | Verified on v4.20.2 |
+|---|---|---|
+| GatewayService Create | `POST T/gateways` | Global admin (any tenant), tenant admin and tenant gateway admin create; regular member and device admin denied; admins of other tenants denied. Duplicate ID in the same or another tenant is INTERNAL upstream, reported as 409 by the BFF (ADR 043). A malformed ID is refused, but an empty ID is parsed as `0000000000000000` and registered, so the BFF requires 16 hex digits. Upper case is stored in lower case. A missing name, a tenant without gateways and a full gateway quota are INVALID_ARGUMENT, named by BFF pre-checks |
+| GatewayService Get | `GET G` | Members read their tenant's gateways; foreign and missing gateways are both denied; a global admin can read any gateway by ID, so the BFF refuses a gateway of another tenant under this tenant's path (404). No state field |
+| GatewayService Update | `PATCH G` | Writers as for Create; regular member and device admin denied; reported metadata is not writable (ignored upstream); the BFF merges with Get |
+| GatewayService Delete | `DELETE G` | Writers as for Create; the deleted gateway is NOT_FOUND for an admin and denied for others |
+| GatewayService List | `GET T/gateways` | Members list only their tenant; other tenant and the empty tenant filter are denied for non-admins; search is a case-insensitive name match (not the ID); paging, ordering by name, ID and last seen, descending; state NEVER_SEEN with no last-seen time for a gateway that never reported |
+| GatewayService GenerateClientCertificate | `POST G/certificate` | With the lab's disposable `[gateway]` CA: gateway and tenant admins receive a certificate with `CN=<gateway ID>` signed by that CA, its matching private key, the CA certificate and a future expiry; each call issues a new key; Get never returns key or certificate; regular members denied. Off by default (ADR 046) |
+| GatewayService GetMetrics | `G/metrics` | Members read; other tenants denied; a gateway that never reported has only zero values |
+| GatewayService GetDutyCycleMetrics | `G/duty-cycle-metrics` | Members read; no datasets for a gateway that never reported |

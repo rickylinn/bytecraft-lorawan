@@ -7,7 +7,8 @@ Last updated 2026-12-10 by Claude Code.
 - M1 (Docker foundation and gRPC proof): **Approved.** Merged into `main` by squash through PR #2 at the owner's choice, so author metadata stays on the GitHub noreply identity. The individual M1 commits (`123cc69`, `5c51b63`, `6e9afac`, `b04c565`, `0310d9e`, `04c9b7c` and this documentation commit) remain viewable on PR #2.
 - M2 (auth, application shell and navigation): **Approved** after the owner's manual review; squash-merged into `main` through PR #3. Evidence: [M2 verification](M2_VERIFICATION.md).
 - M3 (administration): **Approved** with ADR 042; squash-merged into `main` through PR #4. Evidence: [M3 verification](M3_VERIFICATION.md).
-- M4 (gateway management): authorized by the owner; implemented on `milestone/m4-gateways`. Do not merge M4 or start M5 without explicit owner approval.
+- M4 (gateway management): **Approved** with ADRs 043–047; squash-merged into `main` through PR #5. Physical gateway and radio traffic verification remain pending hardware testing. Evidence: [M4 verification](M4_VERIFICATION.md).
+- M5 (device profiles): authorized by the owner; implemented on `milestone/m5-device-profiles`. Do not merge M5 or start M6 without explicit owner approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -35,6 +36,15 @@ Last updated 2026-12-10 by Claude Code.
 - Upstream defect (ADR 042): GetTenantUser returns every member's application links and every UpdateTenantUser replaces them; no RPC lets an admin read a member's own assignments. Bytecraft fails closed: membership updates need the complete list plus `replaceApplications: true` (else 428), and the editor requires typing `replace` in a confirmation that lists the resulting assignments.
 - `infra/scripts/test-stack.sh` runs each bundled browser spec file against a freshly restarted API: all identities sign in from one lab address, and the in-memory login throttle (ADR 032) stays at its approved limit instead of being relaxed for tests.
 - Gaps (ADR 041): no "tenants of a user" view, no search in user or API key lists, no key creation time or last use.
+
+## M4 delivered
+
+- `packages/chirpstack-client`: GatewayService Create/Update/Delete, GenerateClientCertificate, GetMetrics, GetDutyCycleMetrics; gateway enums exported.
+- `apps/api/src/routes/gateways.ts` (shared helpers moved to `routes/support.ts`): 8 tenant-scoped routes (see [API_SPEC](API_SPEC.md)). A gateway of another tenant under this tenant's path is 404 (ADR 043); duplicates and tenant gateway rules are named before writing; state comes only from ChirpStack's List (ADR 045); no location is `null`, stored upstream as 0, 0, 0 (ADR 044).
+- Certificates (ADR 046): `BYTECRAFT_GATEWAY_CERTIFICATES=true` only when ChirpStack's `[gateway]` CA is configured; the bundled start script adds it when a CA is mounted at `/bytecraft/gateway-ca` (the lab mounts a throwaway one). Keys are returned once with `no-store`, never logged, stored or cached.
+- `apps/web/src/features/gateways`: list (search, sortable headers, pager, 60 s refresh), add/edit form, detail (status, last seen, tags, metadata, setup guidance), metrics and duty cycle as inline SVG with value tables (ADR 047), certificate dialog, typed-ID delete. `M4` added to `DELIVERED`.
+- Tests: `apps/api/src/gateways.test.ts`, `packages/chirpstack-client/src/gateways.integration.ts`, `tests/e2e-stack/gateways.spec.ts`; the fixture now exports the gateway admin. Browser specs must delete every gateway they create: the stack probe expects the seeded tenant to hold exactly one.
+- Upstream gap: v4.20.2 registers an empty gateway ID as `0000000000000000`; the BFF requires 16 hex digits.
 
 ## 401/403 contract (ADR 029)
 
@@ -67,7 +77,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Implement M4 (gateway management) on `milestone/m4-gateways` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M4 progresses.
+Implement M5 (device profiles) on `milestone/m5-device-profiles` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M5 progresses.
 
 ## Local demo deployment
 

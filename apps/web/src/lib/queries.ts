@@ -1,6 +1,10 @@
 import {
   apiKeyList,
   authSettings,
+  gatewayDetail,
+  gatewayDutyCycle,
+  gatewayList,
+  gatewayMetrics,
   meResponse,
   resourceOptionList,
   tenantDetail,
@@ -76,6 +80,7 @@ export const keys = {
   users: ["users"] as const,
   user: (id: string) => ["user", id] as const,
   apiKeys: (scope: string) => ["api-keys", scope] as const,
+  gateways: (tenantId: string) => ["gateways", tenantId] as const,
 };
 
 export function tenantUsersQuery(tenantId: string, offset: number) {
@@ -152,5 +157,75 @@ export function optionsQuery(
       ),
     placeholderData: (previous) => previous,
     staleTime: 30_000,
+  });
+}
+
+export type GatewayOrder = "name" | "gatewayId" | "lastSeenAt";
+
+export function gatewaysQuery(
+  tenantId: string,
+  list: {
+    search: string;
+    offset: number;
+    orderBy: GatewayOrder;
+    desc: boolean;
+  },
+) {
+  const params = paged(list.offset, {
+    orderBy: list.orderBy,
+    desc: String(list.desc),
+  });
+  if (list.search) params.set("search", list.search);
+  return queryOptions({
+    queryKey: [...keys.gateways(tenantId), "list", list],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/tenants/${enc(tenantId)}/gateways?${params}`, {
+        schema: gatewayList,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+    // State and last-seen change on their own; keep them reasonably fresh.
+    refetchInterval: 60_000,
+  });
+}
+
+export const gatewayPath = (tenantId: string, gatewayId: string) =>
+  `/api/v1/tenants/${enc(tenantId)}/gateways/${enc(gatewayId)}`;
+
+export function gatewayQuery(tenantId: string, gatewayId: string) {
+  return queryOptions({
+    queryKey: [...keys.gateways(tenantId), "detail", gatewayId],
+    queryFn: ({ signal }) =>
+      api(gatewayPath(tenantId, gatewayId), { schema: gatewayDetail, signal }),
+    refetchInterval: 60_000,
+  });
+}
+
+export function gatewayMetricsQuery(
+  tenantId: string,
+  gatewayId: string,
+  range: "24h" | "31d" | "1y",
+) {
+  return queryOptions({
+    queryKey: [...keys.gateways(tenantId), "metrics", gatewayId, range],
+    queryFn: ({ signal }) =>
+      api(`${gatewayPath(tenantId, gatewayId)}/metrics?range=${range}`, {
+        schema: gatewayMetrics,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+    staleTime: 60_000,
+  });
+}
+
+export function gatewayDutyCycleQuery(tenantId: string, gatewayId: string) {
+  return queryOptions({
+    queryKey: [...keys.gateways(tenantId), "duty-cycle", gatewayId],
+    queryFn: ({ signal }) =>
+      api(`${gatewayPath(tenantId, gatewayId)}/duty-cycle-metrics`, {
+        schema: gatewayDutyCycle,
+        signal,
+      }),
+    staleTime: 60_000,
   });
 }

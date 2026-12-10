@@ -23,6 +23,8 @@ services:
       SESSION_IDLE_SECONDS: "${SESSION_IDLE_SECONDS:-1800}"
       SESSION_MAX_SECONDS: "${SESSION_MAX_SECONDS:-28800}"
       LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # true only when the upstream [gateway] CA is configured (ADR 046).
+      BYTECRAFT_GATEWAY_CERTIFICATES: "${BYTECRAFT_GATEWAY_CERTIFICATES:-false}"
     init: true
     restart: unless-stopped
     healthcheck:

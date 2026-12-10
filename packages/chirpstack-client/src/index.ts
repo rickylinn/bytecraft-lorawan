@@ -10,7 +10,12 @@ import type {
 } from "./generated/api/tenant.js";
 import type { User } from "./generated/api/user.js";
 import { UserServiceClient } from "./generated/api/user.js";
-import type { ListGatewaysRequest } from "./generated/api/gateway.js";
+import type {
+  Gateway,
+  GetGatewayDutyCycleMetricsRequest,
+  GetGatewayMetricsRequest,
+  ListGatewaysRequest,
+} from "./generated/api/gateway.js";
 import type { LoginRequest } from "./internal/service.js";
 import { InternalService } from "./internal/service.js";
 import { Transport } from "./transport.js";
@@ -36,6 +41,21 @@ export type {
 export type { ListApiKeysResponse } from "./generated/api/internal.js";
 export type { ListApplicationsResponse } from "./generated/api/application.js";
 export type { ListDeviceProfilesResponse } from "./generated/api/device_profile.js";
+export type {
+  GenerateGatewayClientCertificateResponse,
+  Gateway,
+  GatewayListItem,
+  GetGatewayDutyCycleMetricsResponse,
+  GetGatewayMetricsResponse,
+  GetGatewayResponse,
+  ListGatewaysResponse,
+} from "./generated/api/gateway.js";
+export {
+  GatewayState,
+  ListGatewaysRequest_OrderBy,
+} from "./generated/api/gateway.js";
+export type { Location, Metric } from "./generated/common/common.js";
+export { Aggregation, MetricKind } from "./generated/common/common.js";
 
 type Page = { limit: number; offset: number };
 
@@ -310,6 +330,65 @@ export function createChirpStackClient(config: ConnectionOptions) {
           transport.unary(
             gateways.get.bind(gateways),
             { gatewayId },
+            "read",
+            options,
+            token,
+          ),
+        createGateway: (gateway: Gateway, options: RequestOptions = {}) =>
+          transport.unary(
+            gateways.create.bind(gateways),
+            { gateway },
+            "write",
+            options,
+            token,
+          ),
+        /** Replaces the editable fields; merge first (ADR 038). */
+        updateGateway: (gateway: Gateway, options: RequestOptions = {}) =>
+          transport.unary(
+            gateways.update.bind(gateways),
+            { gateway },
+            "write",
+            options,
+            token,
+          ),
+        deleteGateway: (gatewayId: string, options: RequestOptions = {}) =>
+          transport.unary(
+            gateways.delete.bind(gateways),
+            { gatewayId },
+            "write",
+            options,
+            token,
+          ),
+        /** Issues a new client certificate; the key is returned only here. */
+        generateGatewayClientCertificate: (
+          gatewayId: string,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            gateways.generateClientCertificate.bind(gateways),
+            { gatewayId },
+            "write",
+            options,
+            token,
+          ),
+        getGatewayMetrics: (
+          input: GetGatewayMetricsRequest,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            gateways.getMetrics.bind(gateways),
+            input,
+            "read",
+            options,
+            token,
+          ),
+        getGatewayDutyCycleMetrics: (
+          input: GetGatewayDutyCycleMetricsRequest,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            gateways.getDutyCycleMetrics.bind(gateways),
+            input,
             "read",
             options,
             token,

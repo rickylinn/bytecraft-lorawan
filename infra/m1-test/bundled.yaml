@@ -2,6 +2,9 @@ services:
   chirpstack:
     ports:
       - "127.0.0.1::8080"
+    # Disposable gateway CA so certificate issuance is tested for real.
+    volumes:
+      - "${BYTECRAFT_M1_LAB_DIR:?Provide disposable TLS files}/gateway-ca:/bytecraft/gateway-ca:ro"
     networks: [test-upstream]
   tls-fixture:
     image: nginxinc/nginx-unprivileged:1.28-alpine@sha256:7377697a821c131a924a7105fafbe7414db4e9fcc77a6f08f776f33f141ec3f8

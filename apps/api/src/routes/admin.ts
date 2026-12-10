@@ -1,11 +1,6 @@
 // M3 administration routes: tenants, global users, tenant memberships and API
 // keys. Every call runs as the signed-in user; ChirpStack decides (ADR 017).
-import type {
-  FastifyInstance,
-  FastifyReply,
-  FastifyRequest,
-  preHandlerAsyncHookHandler,
-} from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { ChirpStackError } from "@bytecraft/chirpstack-client";
 import type {
@@ -30,6 +25,15 @@ import {
 } from "@bytecraft/shared";
 import { AppError } from "../http/errors.ts";
 import {
+  changes,
+  conflict,
+  explain,
+  findInPages,
+  notFound,
+} from "./support.ts";
+import type { RouteContext } from "./support.ts";
+export type { AsUser, RouteContext } from "./support.ts";
+import {
   toApiKeyList,
   toOptionList,
   toTenantDetail,
@@ -39,17 +43,6 @@ import {
   toUserList,
 } from "../mappers.ts";
 
-export type AsUser = <T>(
-  request: FastifyRequest,
-  reply: FastifyReply,
-  call: (user: ChirpStackUser, options: RequestOptions) => Promise<T>,
-) => Promise<T>;
-
-export type RouteContext = {
-  requireSession: preHandlerAsyncHookHandler;
-  asUser: AsUser;
-};
-
 const params = {
   tenant: z.object({ tenantId: uuid }).strict(),
   user: z.object({ userId: uuid }).strict(),
@@ -58,61 +51,12 @@ const params = {
   tenantKey: z.object({ tenantId: uuid, keyId: uuid }).strict(),
 };
 
-/** Maps specific upstream outcomes to clearer, still generic, messages. */
-async function explain<T>(
-  operation: Promise<T>,
-  messages: Partial<Record<number, string>>,
-): Promise<T> {
-  try {
-    return await operation;
-  } catch (error) {
-    if (error instanceof ChirpStackError) {
-      const message = messages[error.statusCode];
-      if (message)
-        throw new AppError(error.statusCode, error.code as never, message);
-    }
-    throw error;
-  }
-}
-
-/** Walks an upstream list (bounded) looking for one item. */
-async function findInPages<T>(
-  load: (page: { limit: number; offset: number }) => Promise<{
-    totalCount: number;
-    result: T[];
-  }>,
-  match: (item: T) => boolean,
-): Promise<T | undefined> {
-  for (let offset = 0; offset < 10_000; offset += 100) {
-    const page = await load({ limit: 100, offset });
-    const found = page.result.find(match);
-    if (found) return found;
-    if (offset + page.result.length >= page.totalCount || !page.result.length) {
-      return undefined;
-    }
-  }
-  return undefined;
-}
-
-/** Patch fields that were actually sent, ready to merge over a fresh Get. */
-function changes<T extends object>(
-  patch: T,
-): { [K in keyof T]?: Exclude<T[K], undefined> } {
-  return Object.fromEntries(
-    Object.entries(patch).filter(([, value]) => value !== undefined),
-  ) as { [K in keyof T]?: Exclude<T[K], undefined> };
-}
-
-const notFound = (what: string) =>
-  new AppError(404, "NOT_FOUND", `The ${what} was not found.`);
-
 /**
  * ChirpStack v4.20.2 reports unique-key conflicts (a duplicate email or
  * membership) as INTERNAL, which reads as a server failure. Bytecraft looks
  * first with the caller's own permissions and answers 409 (ADR 037). A race
  * between the check and the write still surfaces as the upstream error.
  */
-const conflict = (message: string) => new AppError(409, "CONFLICT", message);
 const EMAIL_TAKEN = "A user with this email address already exists.";
 
 const selfProtection = (message: string) =>

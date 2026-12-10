@@ -7,6 +7,17 @@ import {
   authSettings,
   createdResponse,
   errorBody,
+  gatewayCertificate,
+  gatewayCreate,
+  gatewayCreated,
+  gatewayDetail,
+  gatewayDutyCycle,
+  gatewayId,
+  gatewayList,
+  gatewayListQuery,
+  gatewayMetrics,
+  gatewayMetricsQuery,
+  gatewayPatch,
   listQuery,
   loginRequest,
   meResponse,
@@ -108,7 +119,92 @@ export const apiRoutes: Route[] = [
     errors: [400, 401, 403, 404, 503, 504],
   },
   ...adminRoutes(),
+  ...gatewayRoutes(),
 ];
+
+function gatewayRoutes(): Route[] {
+  const tenant = z.object({ tenantId: uuid });
+  const gateway = z.object({ tenantId: uuid, gatewayId });
+  const read = [400, 401, 403, 404, 503, 504];
+  const write = [400, 401, 403, 404, 409, 503, 504];
+  const route = (r: Omit<Route, "session" | "csrf">): Route => ({
+    ...r,
+    session: true,
+    ...(r.method !== "get" && { csrf: true }),
+  });
+  const base = "/api/v1/tenants/{tenantId}/gateways";
+  return [
+    route({
+      method: "get",
+      path: base,
+      summary: "Tenant gateways with ChirpStack's own state and last-seen time",
+      params: tenant,
+      query: gatewayListQuery,
+      response: gatewayList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: base,
+      summary: "Register a gateway (global, tenant or gateway administrators)",
+      params: tenant,
+      body: gatewayCreate,
+      response: gatewayCreated,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: `${base}/{gatewayId}`,
+      summary: "Gateway detail; 404 when it belongs to another tenant",
+      params: gateway,
+      response: gatewayDetail,
+      errors: read,
+    }),
+    route({
+      method: "patch",
+      path: `${base}/{gatewayId}`,
+      summary: "Update gateway fields (merged with the current gateway)",
+      params: gateway,
+      body: gatewayPatch,
+      response: gatewayDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: `${base}/{gatewayId}`,
+      summary: "Delete a gateway",
+      params: gateway,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: `${base}/{gatewayId}/metrics`,
+      summary:
+        "Packet metrics for a bounded range (24h hourly, 31d daily, 1y monthly)",
+      params: gateway,
+      query: gatewayMetricsQuery,
+      response: gatewayMetrics,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: `${base}/{gatewayId}/duty-cycle-metrics`,
+      summary: "Duty-cycle load for the last hour, per minute",
+      params: gateway,
+      response: gatewayDutyCycle,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: `${base}/{gatewayId}/certificate`,
+      summary: "Issue a gateway client certificate; the key is returned once",
+      params: gateway,
+      response: gatewayCertificate,
+      errors: [...write, 501],
+    }),
+  ];
+}
 
 function adminRoutes(): Route[] {
   const tenant = z.object({ tenantId: uuid });
