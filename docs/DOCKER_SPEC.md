@@ -42,6 +42,10 @@ docker compose -f compose.standalone.yaml up -d --build --wait
 
 For a private CA, set `BYTECRAFT_STANDALONE_CA_DIR` to a directory containing only public trust material. Set `CHIRPSTACK_GRPC_CA_FILE=/run/bytecraft/ca/upstream-ca.pem` for the corresponding file. The API validates the certificate chain and verifies the endpoint hostname against the certificate SAN. The default is standard root trust. The standalone Compose file manages only Bytecraft web and API.
 
+### Device profile catalog (M5)
+
+ChirpStack fills its vendor/device profile catalog only through its own CLI. Bytecraft adds no import path of its own. `infra/scripts/import-fixture-catalog.sh <compose args>` copies the fictional `infra/chirpstack/fixture-catalog` into the ChirpStack container, runs `chirpstack -c /run/chirpstack import-device-profiles` and removes the copy. Use it only for disposable test stacks and local demos (ADR 051). For a real catalog, run the same upstream command against the vendor's published repository. The bundled web entrance accepts request bodies up to 1 MiB (`client_max_body_size`) so codec scripts up to 256 KiB fit (ADR 049).
+
 ### Read-only diagnostics
 
 `/health/live` indicates an answering Bytecraft API. `/health/ready` uses a bounded anonymous upstream Settings RPC and returns 503 if that probe fails. It establishes reachability and TLS trust where configured. The version check requires the operator's own upstream administrator identity.

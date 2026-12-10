@@ -36,6 +36,8 @@ RPC tests cover happy path, invalid data, permission denial, missing ID, duplica
 
 Streams test auth before creating upstream RPC, disconnect cancellation, logout, session expiry, permission revocation, backpressure/drop visibility, restart reconnect and no unauthorized event leak. If no real RF events, test connection/cancellation and a clearly identified authorized supported synthetic event path only if one exists; actual RF event behavior remains hardware pending.
 
+The device profile suites (M5) use the fictional vendor catalog in `infra/chirpstack/fixture-catalog`, imported by `test-stack.sh` with ChirpStack's own CLI. Browser specs must delete every profile they create and restore any seeded profile they edit. The stack fixture exports a device administrator and a member whose only right is a link to the seeded profile (`profileAdmin`). Codec scripts are never executed by Bytecraft; the browser suite saves a script that would set a global flag and checks it never runs.
+
 ## CI expectations
 
 The M0 Foundation workflow runs on pull requests with read-only repository permissions, a frozen lockfile, source checks, a Chromium smoke test and development Compose parsing. Real identity, upstream feature and deployment acceptance checks are added at their respective milestones.
