@@ -1,0 +1,59 @@
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import { createBrowserRouter } from "react-router";
+import { ApiError, setCsrfToken } from "@/lib/api";
+import { AccountPage } from "@/features/account/AccountPage";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { RequireAuth } from "@/features/auth/RequireAuth";
+import { AppShell } from "@/features/shell/AppShell";
+import { NotFound } from "@/features/status/states";
+import { HomeRedirect } from "@/features/tenants/HomeRedirect";
+import { TenantOverviewPage } from "@/features/tenants/TenantOverviewPage";
+import { TenantsPage } from "@/features/tenants/TenantsPage";
+
+/** A 401 anywhere means the session is gone: drop all identity data. */
+function onApiError(error: unknown) {
+  if (!(error instanceof ApiError) || error.status !== 401) return;
+  const { pathname, search } = window.location;
+  if (pathname === "/login") return;
+  setCsrfToken(undefined);
+  queryClient.clear();
+  void router.navigate(`/login?next=${encodeURIComponent(pathname + search)}`, {
+    replace: true,
+  });
+}
+
+export const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: onApiError }),
+  mutationCache: new MutationCache({ onError: onApiError }),
+  defaultOptions: {
+    queries: {
+      retry: (count, error) =>
+        !(
+          error instanceof ApiError &&
+          error.status >= 400 &&
+          error.status < 500
+        ) && count < 2,
+      refetchOnWindowFocus: true,
+    },
+    mutations: { retry: false },
+  },
+});
+
+export const router = createBrowserRouter([
+  { path: "/login", element: <LoginPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { index: true, element: <HomeRedirect /> },
+          { path: "tenants", element: <TenantsPage /> },
+          { path: "tenants/:tenantId", element: <TenantOverviewPage /> },
+          { path: "account", element: <AccountPage /> },
+          { path: "*", element: <NotFound /> },
+        ],
+      },
+    ],
+  },
+]);
