@@ -44,6 +44,15 @@ export class InternalService {
     );
   }
 
+  settings(options: RequestOptions) {
+    return this.transport.unary(
+      this.client.settings.bind(this.client),
+      {},
+      "read",
+      options,
+    );
+  }
+
   async check(options: RequestOptions): Promise<void> {
     await this.transport.unary(
       this.client.settings.bind(this.client),

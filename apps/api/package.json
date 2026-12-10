@@ -9,8 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@bytecraft/chirpstack-client": "workspace:*",
+    "@bytecraft/shared": "workspace:*",
     "fastify": "5.12.8",
-    "@bytecraft/chirpstack-client": "workspace:*"
+    "zod": "4.6.7"
   },
   "files": [
     "dist"
