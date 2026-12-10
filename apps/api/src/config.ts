@@ -217,6 +217,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     );
   }
 
+  // Operator declaration: the upstream [gateway] CA is configured, so
+  // GenerateClientCertificate can work (ADR 046). Upstream cannot report it.
+  const certificates = env.BYTECRAFT_GATEWAY_CERTIFICATES ?? "false";
+  if (certificates !== "true" && certificates !== "false") {
+    throw new ConfigurationError(
+      "BYTECRAFT_GATEWAY_CERTIFICATES must be true or false.",
+    );
+  }
+
   const host = env.BYTECRAFT_API_HOST ?? "127.0.0.1";
   if (!isIP(host))
     throw new ConfigurationError("BYTECRAFT_API_HOST must be an IP address.");
@@ -237,6 +246,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     },
     trustProxy: trustedProxies(env.BYTECRAFT_TRUST_PROXY ?? ""),
     logLevel: logLevel as LogLevel,
+    gatewayCertificates: certificates === "true",
     host,
     port: integer(
       env.BYTECRAFT_API_PORT ?? "3001",

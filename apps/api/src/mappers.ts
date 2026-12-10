@@ -9,9 +9,17 @@ import type {
   ListTenantUsersResponse,
   ListUsersResponse,
   ProfileResponse,
+  GatewayListItem,
+  GetGatewayResponse,
+  ListGatewaysResponse,
+  Location,
+  Metric as UpstreamMetric,
 } from "@bytecraft/chirpstack-client";
+import { GatewayState, MetricKind } from "@bytecraft/chirpstack-client";
 import {
   apiKeyList,
+  gatewayDetail,
+  gatewayList,
   meResponse,
   resourceOptionList,
   tenantDetail,
@@ -23,7 +31,12 @@ import {
 } from "@bytecraft/shared";
 import type {
   ApiKeyList,
+  GatewayDetail,
+  GatewayList,
+  GatewayLocation,
+  GatewaySummary,
   MeResponse,
+  Metric,
   ResourceOptionList,
   TenantDetail,
   TenantList,
@@ -214,4 +227,100 @@ export function toOptionList(
     totalCount: response.totalCount,
     ...page,
   });
+}
+
+// --- Gateways --------------------------------------------------------------
+
+/** ChirpStack has no "unset" location: 0, 0, 0 means none (ADR 044). */
+function toLocation(location: Location | undefined): GatewayLocation | null {
+  if (!location) return null;
+  const { latitude, longitude, altitude } = location;
+  if (latitude === 0 && longitude === 0 && altitude === 0) return null;
+  return { latitude, longitude, altitude };
+}
+
+const STATES: Record<number, GatewaySummary["state"]> = {
+  [GatewayState.NEVER_SEEN]: "neverSeen",
+  [GatewayState.ONLINE]: "online",
+  [GatewayState.OFFLINE]: "offline",
+};
+
+function toState(state: GatewayState): GatewaySummary["state"] {
+  const mapped = STATES[state];
+  if (!mapped) throw upstreamShape();
+  return mapped;
+}
+
+function toGatewaySummary(item: GatewayListItem): GatewaySummary {
+  return {
+    gatewayId: item.gatewayId,
+    name: item.name,
+    description: item.description,
+    state: toState(item.state),
+    lastSeenAt: iso(item.lastSeenAt),
+    location: toLocation(item.location),
+    createdAt: iso(item.createdAt),
+    updatedAt: iso(item.updatedAt),
+  };
+}
+
+export function toGatewayList(
+  response: ListGatewaysResponse,
+  query: { limit: number; offset: number },
+): GatewayList {
+  return gatewayList.parse({
+    items: response.result.map(toGatewaySummary),
+    totalCount: response.totalCount,
+    limit: query.limit,
+    offset: query.offset,
+  });
+}
+
+/**
+ * GetGateway carries no state; the list item (ChirpStack's own computation)
+ * does. Without it the state stays unknown rather than guessed.
+ */
+export function toGatewayDetail(
+  response: GetGatewayResponse,
+  listed: GatewayListItem,
+  certificates: boolean,
+): GatewayDetail {
+  const gateway = response.gateway;
+  if (!gateway) throw upstreamShape();
+  return gatewayDetail.parse({
+    gatewayId: gateway.gatewayId,
+    tenantId: gateway.tenantId,
+    name: gateway.name,
+    description: gateway.description,
+    state: toState(listed.state),
+    lastSeenAt: iso(response.lastSeenAt),
+    location: toLocation(gateway.location),
+    createdAt: iso(response.createdAt),
+    updatedAt: iso(response.updatedAt),
+    tags: gateway.tags,
+    metadata: gateway.metadata,
+    statsInterval: gateway.statsInterval,
+    downlinkPriority: gateway.downlinkPriority,
+    certificates,
+  });
+}
+
+const KINDS: Record<number, Metric["kind"]> = {
+  [MetricKind.COUNTER]: "counter",
+  [MetricKind.ABSOLUTE]: "absolute",
+  [MetricKind.GAUGE]: "gauge",
+};
+
+export function toMetric(metric: UpstreamMetric | undefined): Metric {
+  if (!metric) throw upstreamShape();
+  const kind = KINDS[metric.kind];
+  if (!kind) throw upstreamShape();
+  return {
+    name: metric.name,
+    kind,
+    timestamps: metric.timestamps.map((value) => value.toISOString()),
+    datasets: metric.datasets
+      .map((dataset) => ({ label: dataset.label, data: dataset.data }))
+      .sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true })),
+  };
 }

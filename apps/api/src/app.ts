@@ -26,6 +26,7 @@ import {
 import { AppError, authRequired } from "./http/errors.ts";
 import { toMe, toTenantDetail, toTenantList } from "./mappers.ts";
 import { registerAdminRoutes } from "./routes/admin.ts";
+import { registerGatewayRoutes } from "./routes/gateways.ts";
 import { SessionStore, csrfMatches } from "./session/store.ts";
 import type { Session } from "./session/store.ts";
 import { Throttle } from "./session/throttle.ts";
@@ -39,6 +40,10 @@ export type AppOptions = Pick<
   AppConfig,
   "publicOrigin" | "secureCookie" | "session" | "trustProxy" | "logLevel"
 > & {
+  /** Test hook: receives every log line (default stdout). */
+  logStream?: { write(line: string): void };
+  /** ADR 046: the upstream issues gateway client certificates. */
+  gatewayCertificates?: boolean;
   now?: () => number;
   /** Login throttles: attempts per source, failures per account. */
   throttle?: { perSource: number; perAccount: number };
@@ -70,6 +75,7 @@ export function createApp(upstream: Upstream, options: AppOptions) {
       level: options.logLevel,
       // Never log headers: they carry the session cookie and CSRF token.
       redact: ["req.headers", "res.headers"],
+      ...(options.logStream && { stream: options.logStream }),
     },
     trustProxy: options.trustProxy.length ? options.trustProxy : false,
     bodyLimit: 64 * 1024,
@@ -472,6 +478,11 @@ export function createApp(upstream: Upstream, options: AppOptions) {
   );
 
   registerAdminRoutes(app, { requireSession, asUser });
+  registerGatewayRoutes(app, {
+    requireSession,
+    asUser,
+    certificates: options.gatewayCertificates ?? false,
+  });
 
   return app;
 }
