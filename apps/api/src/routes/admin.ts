@@ -1,10 +1,6 @@
 // M3 administration routes: tenants, global users, tenant memberships and API
 // keys. Every call runs as the signed-in user; ChirpStack decides (ADR 017).
-import type {
-  FastifyInstance,
-  FastifyReply,
-  FastifyRequest,
-} from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { ChirpStackError } from "@bytecraft/chirpstack-client";
 import type {
