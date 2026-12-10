@@ -5,8 +5,8 @@ The fresh checkout contained the specification archive. No previous implementati
 | Milestone | State | Evidence / next action |
 |---|---|---|
 | M0 Discovery/foundation | Approved | Owner accepted baseline and evidence. PR #1 merged at `cbed540` after the Foundation check passed. |
-| M1 Docker + gRPC proof | Awaiting approval | Local source and Docker runtime suites pass; see the M1 acceptance report below and the draft PR. |
-| M2 Auth + UI shell | Pending | Session and role tests |
+| M1 Docker + gRPC proof | Approved | Owner approved ADR 017 and authorized the merge once checks passed. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #2. |
+| M2 Auth + UI shell | In progress | Owner authorized after M1. Session, login/logout, expiry, protected routes, tenant selection, permission-aware navigation, light/dark shell. |
 | M3 Administration | Pending | Tenant/user/key workflows |
 | M4 Gateways | Pending | Real CRUD and metrics |
 | M5 Device profiles | Pending | Templates and radio parameters |

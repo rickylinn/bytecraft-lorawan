@@ -39,7 +39,7 @@ Node.js 24.24.0, pnpm 11.29.0, Docker 29.10.1. The script prints `Host architect
 
 ### GitHub Actions: Linux amd64 runtime
 
-The `Foundation` workflow runs on `ubuntu-24.04` (x86-64) for every pull request. It runs the same source suite **and** `sh infra/scripts/test-m1.sh`, which pulls the digest-pinned images, starts both deployment modes and runs the real-ChirpStack integration tests. Run [48509954597](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48509954597) on `b04c565` passed with 10/10 integration tests. Later runs on PR #2 also print the host and image platform; see the PR checks for the final head.
+The `Foundation` workflow runs on `ubuntu-24.04` (x86-64) for every pull request. It runs the same source suite **and** `sh infra/scripts/test-m1.sh`, which pulls the digest-pinned images, starts both deployment modes and runs the real-ChirpStack integration tests. Run [48509954597](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48509954597) on `b04c565` passed with 10/10 integration tests. Run [48511254013](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48511254013) on `04c9b7c` passed with 17 unit and 11 integration tests and printed `Host architecture: x86_64; Docker server: linux/amd64` and `ChirpStack image platform: linux/amd64`.
 
 ### 401/403 contract (ADR 029), verified against the real server
 
