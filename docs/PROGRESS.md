@@ -8,7 +8,7 @@ The fresh checkout contained the specification archive. No previous implementati
 | M1 Docker + gRPC proof | Approved | Owner approved ADR 017 and authorized the merge once checks passed. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #2. |
 | M2 Auth + UI shell | Approved | Owner reviewed the running bundled deployment and approved. Local arm64 and GitHub amd64 runtime suites pass (run 48516787453). Squash-merged via PR #3. [M2 verification](M2_VERIFICATION.md) |
 | M3 Administration | Approved | Owner approved M3 and ADR 042 (fail-closed membership application assignments). Local arm64 and GitHub amd64 runtime suites pass (run 48557170755). Squash-merged via PR #4. [M3 verification](M3_VERIFICATION.md) |
-| M4 Gateways | In progress | Owner authorized after M3 on `milestone/m4-gateways`. |
+| M4 Gateways | Awaiting approval | Gateway list/search/paging, registration with EUI validation, detail with ChirpStack status and last seen, edit, delete, location, tags and read-only metadata, traffic and duty-cycle metrics, opt-in client certificates; ADRs 043–047. Local runtime suites pass; draft PR open. [M4 verification](M4_VERIFICATION.md) |
 | M5 Device profiles | Pending | Templates and radio parameters |
 | M6 Applications | Pending | Integrations |
 | M7 Devices | Pending | Activation and queue |

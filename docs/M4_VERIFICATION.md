@@ -27,9 +27,10 @@ Scope: [MVP_PLAN](MVP_PLAN.md) M4 (F05 gateway management, F06 gateway diagnosti
 |---|---|
 | `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` | Passed |
 | `pnpm test` | 70 passed (8 files) |
-| `pnpm test:e2e` | RESULT_E2E |
+| GitHub CI | RESULT_CI |
+| `pnpm test:e2e` | 2 passed (source smoke) |
 | `pnpm audit --audit-level high` | No known vulnerabilities |
-| `sh infra/scripts/test-stack.sh` | RESULT_STACK |
+| `sh infra/scripts/test-stack.sh` | 23 integration tests (11 M1/M2 + 6 M3 + 6 M4), 19 bundled browser tests (6 admin, 8 auth, 5 gateways) and 12 standalone (TLS) `@both` browser tests, restart invalidation, identical images, Gateway Bridge listener, readiness recovery and log secret scan (including the issued gateway key) passed |
 
 ## Not covered in M4
 
@@ -37,3 +38,7 @@ Scope: [MVP_PLAN](MVP_PLAN.md) M4 (F05 gateway management, F06 gateway diagnosti
 - Online status and non-zero metrics from a real gateway: no physical or simulated gateway was connected (owner approval required). The states and charts are tested with ChirpStack's real responses for a gateway that never reported.
 - Bundled deployments do not enable certificates: the bundled Mosquitto has no TLS listener (ADR 046).
 - The gateway list's search matches names only (upstream); there is no ID search.
+
+## Earlier runs
+
+The first stack run exposed the upstream empty-ID behaviour (the integration test expected a rejection; ADR 043 now records it). The second exposed a browser-test locator that matched the tenant breadcrumb (`lab-<tag>-a`) instead of the gateway (`lab-<tag>`); the match was made exact. Neither change touched product code.
