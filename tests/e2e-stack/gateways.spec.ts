@@ -51,7 +51,7 @@ test("a gateway administrator registers, edits, certifies and deletes a gateway"
     await nav(page).getByRole("link", { name: "Gateways" }).click();
     await expect(page).toHaveURL(base);
     await expect(
-      page.getByRole("link", { name: `lab-${fixture.tag}` }),
+      page.getByRole("link", { name: `lab-${fixture.tag}`, exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Add gateway" }).click();
 
@@ -146,9 +146,9 @@ test("a gateway administrator registers, edits, certifies and deletes a gateway"
     await page.getByRole("link", { name: "Gateways" }).first().click();
     await page.getByLabel("Search gateways").fill(name);
     await page.getByRole("button", { name: "Search" }).click();
-    await expect(page.getByRole("link", { name })).toBeVisible();
+    await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
     await expect(page.getByText(/Showing 1–1 of 1/)).toBeVisible();
-    await page.getByRole("link", { name }).click();
+    await page.getByRole("link", { name, exact: true }).click();
     await page.getByRole("button", { name: "Delete" }).click();
     const confirm = page.getByRole("button", { name: "Delete gateway" });
     await expect(confirm).toBeDisabled();
@@ -265,7 +265,7 @@ test("a read-only tenant user sees gateways but cannot change them @both", async
   const gateway = await seeded(page);
   await nav(page).getByRole("link", { name: "Gateways" }).click();
   await expect(page.getByRole("link", { name: "Add gateway" })).toHaveCount(0);
-  await page.getByRole("link", { name: gateway.name }).click();
+  await page.getByRole("link", { name: gateway.name, exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     gateway.name,
   );

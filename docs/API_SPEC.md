@@ -11,7 +11,7 @@ Expose private application JSON endpoints under /api/v1, same origin as SPA. The
 - Bodies use camelCase and explicit field schemas per feature; reject unknown mutation fields to prevent mass assignment. All tenant paths validate object relationships, not merely claimed tenantId.
 - API endpoints below are route families; expand exact endpoint schemas, request/response and status examples at each milestone before implementation.
 
-## Implemented endpoints (M2, M3)
+## Implemented endpoints (M2, M3, M4)
 
 The authoritative schema is [openapi.json](openapi.json), generated from `packages/shared` and checked against the registered routes in CI.
 
@@ -44,6 +44,23 @@ Every write needs the session and the CSRF header, runs once with the 10 s write
 | `GET/POST /api-keys`, `DELETE /api-keys/:keyId` | InternalService ListApiKeys, CreateApiKey, DeleteApiKey (global keys) | 200 page / 201 `{ id, token }` once / 204 | 403 non-admin, 404 key not in scope |
 | `GET/POST T/api-keys`, `DELETE T/api-keys/:keyId` | Same, tenant-scoped | as above | 403 not a tenant admin for writes, 404 key not in this tenant |
 | `GET T/applications`, `GET T/device-profiles` | ApplicationService List, DeviceProfileService List | 200 `{ items: [{ id, name }] }` with `search` | 403 |
+
+### Gateways (M4)
+
+`G` = `/tenants/:tenantId/gateways/:gatewayId`, where `gatewayId` is 16 hex digits (either case, normalised to lower case). Every route under `G` first loads the gateway as the user and answers 404 when it belongs to another tenant (ADR 043). Missing and foreign gateways are otherwise 403, as upstream reports them (ADR 029).
+
+| Route | Upstream RPCs | Success | Notable errors |
+|---|---|---|---|
+| `GET T/gateways` | GatewayService List | 200 page of `{ gatewayId, name, description, state, lastSeenAt, location, createdAt, updatedAt }`; `search` (name), `orderBy` `name`/`gatewayId`/`lastSeenAt`, `desc` | 400 query, 403 not a member |
+| `POST T/gateways` | TenantService Get, List (count), Get, Create | 201 `{ gatewayId }` | 400 ID/body, tenant cannot have gateways, `LIMIT_EXCEEDED` gateway limit; 403 not a global, tenant or gateway administrator; 409 ID already registered (ADR 043) |
+| `GET G` | Get, List (state) | 200 detail with `tenantId`, `tags`, read-only `metadata`, `statsInterval`, `downlinkPriority`, `certificates` | 403, 404 other tenant |
+| `PATCH G` | Get, Update, Get, List | 200 detail; fields merged (ADR 038); `location: null` clears it (ADR 044) | 400 empty or unknown field (`metadata`, `tenantId`), 403 |
+| `DELETE G` | Get, Delete | 204 | 403 |
+| `GET G/metrics?range=24h\|31d\|1y` | Get, GetMetrics | 200 `{ range, aggregation: hour\|day\|month, start, end, rxPackets, txPackets, rx/txPacketsPerFrequency, rx/txPacketsPerDataRate, txPacketsPerStatus }`, each `{ name, kind, timestamps, datasets: [{ label, data }] }` | 400 other range or parameter (ADR 045) |
+| `GET G/duty-cycle-metrics` | Get, GetDutyCycleMetrics | 200 `{ start, end, maxLoadPercentage, windowPercentage }`, last hour per minute | 403 |
+| `POST G/certificate` | Get, GenerateClientCertificate | 200 `{ tlsCert, tlsKey, caCert, expiresAt }`, `Cache-Control: no-store`, returned once and never logged (ADR 046) | 501 `UNSUPPORTED_CAPABILITY` unless `BYTECRAFT_GATEWAY_CERTIFICATES=true`; 403 not a gateway administrator |
+
+Live frames (`G/frames/stream`) are M8.
 
 All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
 

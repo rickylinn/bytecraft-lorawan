@@ -280,12 +280,21 @@ test("duplicate and invalid gateway IDs and tenant limits as v4.20.2 reports the
     await admin.deleteGateway(first.gatewayId);
   }
 
-  // Malformed IDs never create anything; the BFF refuses them first.
-  for (const gatewayId of ["0016c001f150081", "zz16c001f1500812", ""]) {
+  // Malformed IDs are refused upstream...
+  for (const gatewayId of ["0016c001f150081", "zz16c001f1500812"]) {
     await expect(
       admin.createGateway(gatewayFields(tenantA, "bad", { gatewayId })),
     ).rejects.toBeInstanceOf(ChirpStackError);
   }
+  // ...but v4.20.2 parses an empty ID as the all-zero EUI and registers it
+  // (lrwn EUI64::from_str). The BFF refuses empty IDs first (ADR 043).
+  await admin.createGateway(
+    gatewayFields(tenantA, "bad-empty", { gatewayId: "" }),
+  );
+  expect((await admin.getGateway("0000000000000000")).gateway?.name).toBe(
+    "bad-empty",
+  );
+  await admin.deleteGateway("0000000000000000");
   expect(
     (await admin.listGateways(list(tenantA, { search: "bad" }))).totalCount,
   ).toBe(0);
