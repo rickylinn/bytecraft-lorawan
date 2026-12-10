@@ -9,6 +9,7 @@ import { Transport } from "./transport.js";
 import type { ConnectionOptions, RequestOptions } from "./transport.js";
 
 export { ChirpStackError } from "./errors.js";
+export { VERIFIED_UPSTREAM_VERSION } from "./compat/v4_20_2.js";
 export type { ConnectionOptions, RequestOptions } from "./transport.js";
 
 export function createChirpStackClient(config: ConnectionOptions) {

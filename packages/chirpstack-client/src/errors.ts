@@ -1,5 +1,4 @@
 import { status } from "@grpc/grpc-js";
-import type { ServiceError } from "@grpc/grpc-js";
 
 const errors: Partial<Record<status, readonly [number, string, string]>> = {
   [status.CANCELLED]: [
@@ -72,26 +71,4 @@ export class ChirpStackError extends Error {
     this.statusCode = statusCode;
     this.code = code;
   }
-}
-
-/**
- * Version-dependent: ChirpStack v4.20.2 answers a *valid* user that lacks
- * permission with UNAUTHENTICATED and an empty message (auth/validator.rs),
- * while malformed, forged or expired credentials are rejected by the
- * interceptor with UNAUTHENTICATED and a non-empty reason (auth/mod.rs).
- * https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/api/auth/validator.rs#L67
- * The upstream message text itself is never retained.
- */
-export function fromServiceError(
-  error: Pick<ServiceError, "code" | "details">,
-  authenticated: boolean,
-): ChirpStackError {
-  if (
-    authenticated &&
-    error.code === status.UNAUTHENTICATED &&
-    error.details === ""
-  ) {
-    return new ChirpStackError(status.PERMISSION_DENIED);
-  }
-  return new ChirpStackError(error.code);
 }

@@ -16,6 +16,7 @@ services:
     environment:
       BYTECRAFT_API_HOST: 0.0.0.0
       CHIRPSTACK_RPC_TIMEOUT_MS: "${CHIRPSTACK_RPC_TIMEOUT_MS:-5000}"
+      CHIRPSTACK_RPC_WRITE_TIMEOUT_MS: "${CHIRPSTACK_RPC_WRITE_TIMEOUT_MS:-10000}"
     init: true
     restart: unless-stopped
     healthcheck:

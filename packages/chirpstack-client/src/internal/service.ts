@@ -16,7 +16,7 @@ export class InternalService {
     const result = await this.transport.unary(
       this.client.login.bind(this.client),
       input,
-      "once",
+      "login",
       options,
     );
     if (!result.jwt) throw new ChirpStackError(status.DATA_LOSS);
@@ -30,6 +30,7 @@ export class InternalService {
       "read",
       options,
       token,
+      "session",
     );
   }
 

@@ -116,6 +116,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
       100,
       15000,
     ),
+    writeTimeoutMs: integer(
+      env.CHIRPSTACK_RPC_WRITE_TIMEOUT_MS ?? "10000",
+      "CHIRPSTACK_RPC_WRITE_TIMEOUT_MS",
+      100,
+      30000,
+    ),
   };
 
   const host = env.BYTECRAFT_API_HOST ?? "127.0.0.1";

@@ -48,7 +48,9 @@ chmod 444 "$BYTECRAFT_STANDALONE_CA_DIR/test-ca.pem"
 
 bundled config --quiet
 standalone config --quiet
+printf 'Host architecture: %s; Docker server: %s\n' "$(uname -m)" "$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"
 bundled up -d --build --wait --wait-timeout 120
+printf 'ChirpStack image platform: %s\n' "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$(docker inspect --format '{{.Image}}' "$(bundled ps -q chirpstack)")")"
 bundled exec -T chirpstack /bin/sh -c '
     umask 077
     password_file=$(mktemp /run/chirpstack/operator.XXXXXX)

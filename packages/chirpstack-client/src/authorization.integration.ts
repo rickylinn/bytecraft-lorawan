@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { status } from "@grpc/grpc-js";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { ChirpStackError, createChirpStackClient } from "./index.js";
@@ -60,7 +60,11 @@ const applications = lab.client(ApplicationServiceClient);
 const profiles = lab.client(DeviceProfileServiceClient);
 const devices = lab.client(DeviceServiceClient);
 const internal = lab.client(InternalServiceClient);
-const denied = { grpcStatus: status.PERMISSION_DENIED, code: "ACCESS_DENIED" };
+const denied = {
+  grpcStatus: status.PERMISSION_DENIED,
+  code: "ACCESS_DENIED",
+  statusCode: 403,
+};
 const tag = randomBytes(5).toString("hex");
 const gatewayRequest = (tenantId: string) =>
   ListGatewaysRequest.create({ tenantId, limit: 25 });
@@ -86,7 +90,7 @@ async function seedResources(tenantId: string, token: string) {
   await lab.unary(
     gateways.create.bind(gateways),
     { gateway },
-    "once",
+    "write",
     {},
     token,
   );
@@ -95,7 +99,7 @@ async function seedResources(tenantId: string, token: string) {
     await lab.unary(
       applications.create.bind(applications),
       { application: app },
-      "once",
+      "write",
       {},
       token,
     )
@@ -114,7 +118,7 @@ async function seedResources(tenantId: string, token: string) {
     await lab.unary(
       profiles.create.bind(profiles),
       { deviceProfile: profile },
-      "once",
+      "write",
       {},
       token,
     )
@@ -126,7 +130,7 @@ async function seedResources(tenantId: string, token: string) {
     deviceProfileId: profile.id,
     isDisabled: true,
   });
-  await lab.unary(devices.create.bind(devices), { device }, "once", {}, token);
+  await lab.unary(devices.create.bind(devices), { device }, "write", {}, token);
   return { tenantId, gateway, app, profile, device };
 }
 
@@ -212,7 +216,7 @@ async function seedActor(
       password: credential.password,
       tenants: [],
     },
-    "once",
+    "write",
     {},
     createToken,
   );
@@ -224,7 +228,7 @@ async function seedActor(
   await lab.unary(
     tenants.addUser.bind(tenants),
     { tenantUser },
-    "once",
+    "write",
     {},
     createToken,
   );
@@ -246,7 +250,7 @@ beforeAll(async () => {
             canHaveGateways: true,
           }),
         },
-        "once",
+        "write",
         {},
         createToken,
       )
@@ -265,7 +269,7 @@ beforeAll(async () => {
     await lab.unary(
       applications.create.bind(applications),
       { application: alternateApp },
-      "once",
+      "write",
       {},
       createToken,
     )
@@ -279,7 +283,7 @@ beforeAll(async () => {
     await lab.unary(
       profiles.create.bind(profiles),
       { deviceProfile: alternateProfile },
-      "once",
+      "write",
       {},
       createToken,
     )
@@ -349,12 +353,107 @@ test("Login, Profile, GetVersion, gateway list and anonymous capability discover
   ).rejects.toMatchObject({
     grpcStatus: status.UNAUTHENTICATED,
   });
-  // A forged credential must stay an authentication failure, distinct from
-  // a valid user's permission denial (see fromServiceError).
+  // Credential failures stay 401, distinct from a valid user's denial (ADR 029).
+  const authRequired = { code: "AUTH_REQUIRED", statusCode: 401 };
   const forged = `${randomBytes(12).toString("hex")}.${randomBytes(12).toString("hex")}.x`;
   await expect(
     lab.unary(internal.profile.bind(internal), {}, "read", {}, forged),
-  ).rejects.toMatchObject({ code: "AUTH_REQUIRED" });
+  ).rejects.toMatchObject(authRequired);
+  await expect(
+    lab.unary(
+      gateways.get.bind(gateways),
+      { gatewayId: tenantA.gateway.gatewayId },
+      "read",
+      {},
+      forged,
+    ),
+  ).rejects.toMatchObject(authRequired);
+  await expect(
+    lab.unary(
+      gateways.get.bind(gateways),
+      { gatewayId: tenantA.gateway.gatewayId },
+      "read",
+      {},
+    ),
+  ).rejects.toMatchObject(authRequired);
+});
+
+/**
+ * Test-only: signs claims with the disposable fixture's own API secret to
+ * reach the upstream expiry check without waiting a day. The unexpired
+ * control proves the signature is accepted, so only `exp` differs.
+ */
+function fixtureToken(sub: string, exp: number) {
+  const secret = readFileSync(
+    `${fixtureDirectory}/secrets/chirpstack_api_secret`,
+    "utf8",
+  ).trim();
+  const part = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  const body = `${part({ alg: "HS256", typ: "JWT" })}.${part({
+    aud: "chirpstack",
+    exp,
+    iss: "chirpstack",
+    sub,
+    typ: "user",
+  })}`;
+  return `${body}.${createHmac("sha256", secret).update(body).digest("base64url")}`;
+}
+
+test("expired credentials are 401 and a deactivated user ends the session", async () => {
+  const authRequired = { code: "AUTH_REQUIRED", statusCode: 401 };
+  const actor = actors.get("tenant-admin")!;
+  const now = Math.floor(Date.now() / 1000);
+  const profile = (token: string) =>
+    lab.unary(
+      internal.profile.bind(internal),
+      {},
+      "read",
+      {},
+      token,
+      "session",
+    );
+  expect((await profile(fixtureToken(actor.id, now + 300))).user?.id).toBe(
+    actor.id,
+  );
+  const expired = fixtureToken(actor.id, now - 3600);
+  await expect(profile(expired)).rejects.toMatchObject(authRequired);
+  await expect(
+    lab.unary(
+      gateways.get.bind(gateways),
+      { gatewayId: tenantA.gateway.gatewayId },
+      "read",
+      {},
+      expired,
+    ),
+  ).rejects.toMatchObject(authRequired);
+
+  const createToken = await labLogin.login(operator, {});
+  const revoked = await seedActor(
+    "deactivated",
+    { tenantId: tenantA.tenantId, isAdmin: true },
+    createToken,
+  );
+  expect((await revoked.user.profile()).user?.id).toBe(revoked.id);
+  await lab.unary(
+    users.update.bind(users),
+    {
+      user: User.create({
+        id: revoked.id,
+        email: revoked.credential.email,
+        isActive: false,
+      }),
+    },
+    "write",
+    {},
+    createToken,
+  );
+  // Profile is the session check: an inactive user is no longer authenticated.
+  await expect(revoked.user.profile()).rejects.toMatchObject(authRequired);
+  // Resource calls cannot tell inactivity from denial upstream; they fail closed.
+  await expect(
+    revoked.user.getGateway(tenantA.gateway.gatewayId),
+  ).rejects.toMatchObject({ code: "ACCESS_DENIED", statusCode: 403 });
 });
 
 test.each(roles)(
@@ -439,7 +538,7 @@ test.each(roles)(
     const updateGateway = lab.unary(
       gateways.update.bind(gateways),
       { gateway: tenantA.gateway },
-      "once",
+      "write",
       {},
       token,
     );
@@ -448,7 +547,7 @@ test.each(roles)(
     const updateApp = lab.unary(
       applications.update.bind(applications),
       { application: tenantA.app },
-      "once",
+      "write",
       {},
       token,
     );
@@ -458,7 +557,7 @@ test.each(roles)(
       lab.unary(
         gateways.update.bind(gateways),
         { gateway: tenantB.gateway },
-        "once",
+        "write",
         {},
         token,
       ),
@@ -468,7 +567,7 @@ test.each(roles)(
         lab.unary(
           profiles.update.bind(profiles),
           { deviceProfile: tenantA.profile },
-          "once",
+          "write",
           {},
           token,
         ),
@@ -477,7 +576,7 @@ test.each(roles)(
         lab.unary(
           profiles.update.bind(profiles),
           { deviceProfile: alternateProfile },
-          "once",
+          "write",
           {},
           token,
         ),
@@ -486,7 +585,7 @@ test.each(roles)(
         lab.unary(
           profiles.update.bind(profiles),
           { deviceProfile: tenantB.profile },
-          "once",
+          "write",
           {},
           token,
         ),

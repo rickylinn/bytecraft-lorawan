@@ -1,7 +1,7 @@
 import { Server, ServerCredentials, status } from "@grpc/grpc-js";
 import { randomBytes } from "node:crypto";
 import { expect, test, vi } from "vitest";
-import { createChirpStackClient } from "./index.js";
+import { ChirpStackError, createChirpStackClient } from "./index.js";
 import {
   GlobalSearchRequest,
   GlobalSearchResponse,
@@ -68,37 +68,112 @@ test("only read operations retry a transient failure and errors are sanitized", 
   }
 });
 
-test("pinned-release denial and credential failures map to distinct errors", async () => {
-  const replies = [
-    { code: status.UNAUTHENTICATED, details: "" },
-    { code: status.UNAUTHENTICATED, details: "ExpiredSignature" },
-    { code: status.UNAUTHENTICATED, details: "" },
-  ];
+test.each([
+  // [auth context, upstream code, upstream details, expected code, HTTP]
+  [
+    "anonymous",
+    status.UNAUTHENTICATED,
+    "no authorization provided",
+    "AUTH_REQUIRED",
+    401,
+  ],
+  ["anonymous", status.UNAUTHENTICATED, "", "AUTH_REQUIRED", 401],
+  [
+    "resource",
+    status.UNAUTHENTICATED,
+    "InvalidSignature",
+    "AUTH_REQUIRED",
+    401,
+  ],
+  [
+    "resource",
+    status.UNAUTHENTICATED,
+    "ExpiredSignature",
+    "AUTH_REQUIRED",
+    401,
+  ],
+  ["resource", status.UNAUTHENTICATED, "", "ACCESS_DENIED", 403],
+  ["session", status.UNAUTHENTICATED, "", "AUTH_REQUIRED", 401],
+  ["resource", status.PERMISSION_DENIED, "", "ACCESS_DENIED", 403],
+  ["resource", status.INTERNAL, "", "UPSTREAM_ERROR", 502],
+  ["resource", status.UNKNOWN, "secret detail", "UPSTREAM_ERROR", 502],
+] as const)(
+  "%s call with upstream %i %j maps to %s",
+  async (auth, code, details, expected, httpStatus) => {
+    const secret = randomBytes(16).toString("hex");
+    const { server, endpoint } = await localServer({
+      settings: (_call, callback) => {
+        callback({ code, details: details && `${details} ${secret}` });
+      },
+    });
+    const transport = new Transport({
+      endpoint,
+      security: { tls: false },
+      timeoutMs: 2000,
+    });
+    const internal = transport.client(InternalServiceClient);
+    try {
+      const error: unknown = await transport
+        .unary(
+          internal.settings.bind(internal),
+          {},
+          "read",
+          {},
+          auth === "anonymous" ? undefined : "user-token",
+          auth === "anonymous" ? undefined : auth,
+        )
+        .catch((reason: unknown) => reason);
+      expect(error).toBeInstanceOf(ChirpStackError);
+      expect(error).toMatchObject({ code: expected, statusCode: httpStatus });
+      expect(JSON.stringify(error)).not.toContain(secret);
+      expect(String(error)).not.toContain(secret);
+    } finally {
+      transport.channel.close();
+      server.forceShutdown();
+    }
+  },
+);
+
+test("writes use their own deadline and are never retried", async () => {
+  let loginCalls = 0;
   const { server, endpoint } = await localServer({
-    settings: (_call, callback) => {
-      callback(replies.shift()!);
+    // Never answers: only the client deadline can end the call.
+    login: () => {
+      loginCalls += 1;
     },
+    settings: () => undefined,
   });
   const transport = new Transport({
     endpoint,
     security: { tls: false },
-    timeoutMs: 2000,
+    timeoutMs: 150,
+    writeTimeoutMs: 600,
   });
   const internal = transport.client(InternalServiceClient);
-  const settings = (token?: string) =>
-    transport.unary(internal.settings.bind(internal), {}, "read", {}, token);
+  const timed = async (call: () => Promise<unknown>) => {
+    const started = Date.now();
+    await expect(call()).rejects.toMatchObject({
+      code: "UPSTREAM_TIMEOUT",
+      statusCode: 504,
+    });
+    return Date.now() - started;
+  };
   try {
-    await expect(settings("user-token")).rejects.toMatchObject({
-      grpcStatus: status.PERMISSION_DENIED,
-      code: "ACCESS_DENIED",
-      statusCode: 403,
-    });
-    await expect(settings("user-token")).rejects.toMatchObject({
-      code: "AUTH_REQUIRED",
-      statusCode: 401,
-      message: "ChirpStack authentication is required.",
-    });
-    await expect(settings()).rejects.toMatchObject({ code: "AUTH_REQUIRED" });
+    const read = await timed(() =>
+      transport.unary(internal.settings.bind(internal), {}, "read", {}),
+    );
+    // Login stands in for a write here: it is the stub's only other handler.
+    const write = await timed(() =>
+      transport.unary(
+        internal.login.bind(internal),
+        { email: "", password: "" },
+        "write",
+        {},
+      ),
+    );
+    expect(read).toBeLessThan(500);
+    expect(write).toBeGreaterThanOrEqual(550);
+    expect(loginCalls).toBe(1);
   } finally {
     transport.channel.close();
     server.forceShutdown();

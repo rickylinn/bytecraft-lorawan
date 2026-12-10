@@ -11,7 +11,15 @@ test("standalone defaults to validated TLS and bounds timeouts", () => {
     endpoint: "chirpstack.example.invalid:443",
     security: { tls: true },
     timeoutMs: 5000,
+    writeTimeoutMs: 10000,
   });
+  expect(
+    loadConfig({ ...standalone, CHIRPSTACK_RPC_WRITE_TIMEOUT_MS: "12000" })
+      .upstream.writeTimeoutMs,
+  ).toBe(12000);
+  expect(() =>
+    loadConfig({ ...standalone, CHIRPSTACK_RPC_WRITE_TIMEOUT_MS: "60000" }),
+  ).toThrow("CHIRPSTACK_RPC_WRITE_TIMEOUT_MS");
   expect(() =>
     loadConfig({ ...standalone, CHIRPSTACK_RPC_TIMEOUT_MS: "50000" }),
   ).toThrow("CHIRPSTACK_RPC_TIMEOUT_MS");

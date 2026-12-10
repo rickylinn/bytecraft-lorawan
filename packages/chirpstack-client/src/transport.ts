@@ -7,12 +7,17 @@ import type {
   ClientUnaryCall,
   ServiceError,
 } from "@grpc/grpc-js";
-import { ChirpStackError, fromServiceError } from "./errors.js";
+import { ChirpStackError } from "./errors.js";
+import { upstreamStatus } from "./compat/v4_20_2.js";
+import type { AuthContext } from "./compat/v4_20_2.js";
 
 export type ConnectionOptions = {
   endpoint: string;
   security: { tls: true; ca?: Buffer } | { tls: false };
+  /** Deadline for reads and login. */
   timeoutMs: number;
+  /** Deadline for single-attempt writes; defaults to 10 000 ms. */
+  writeTimeoutMs?: number;
 };
 
 export type RequestOptions = { signal?: AbortSignal };
@@ -24,7 +29,14 @@ type Unary<Request, Response> = (
   callback: (error: ServiceError | null, response?: Response) => void,
 ) => ClientUnaryCall;
 
-type Policy = "read" | "once";
+/**
+ * read: idempotent, read deadline, one retry on UNAVAILABLE.
+ * login: read deadline, never retried.
+ * write: write deadline, never retried (the outcome may be unknown).
+ */
+export type Policy = "read" | "login" | "write";
+
+export const DEFAULT_WRITE_TIMEOUT_MS = 10_000;
 
 export class Transport {
   readonly channel: Channel;
@@ -58,13 +70,21 @@ export class Transport {
     policy: Policy,
     options: RequestOptions,
     token?: string,
+    auth: Exclude<AuthContext, "anonymous"> = "resource",
   ): Promise<Response> {
-    const deadline = Date.now() + this.config.timeoutMs;
+    const budget =
+      policy === "write"
+        ? (this.config.writeTimeoutMs ?? DEFAULT_WRITE_TIMEOUT_MS)
+        : this.config.timeoutMs;
+    const deadline = Date.now() + budget;
+    const context: AuthContext = token === undefined ? "anonymous" : auth;
+    const attempt = () =>
+      this.attempt(call, request, deadline, context, options.signal, token);
     try {
-      return await this.attempt(call, request, deadline, options.signal, token);
+      return await attempt();
     } catch (error) {
       if (!(error instanceof ChirpStackError)) throw error;
-      if (policy === "once") throw error;
+      if (policy !== "read") throw error;
       const retryDelay = 50;
       if (
         error.grpcStatus !== status.UNAVAILABLE ||
@@ -76,7 +96,7 @@ export class Transport {
       } catch {
         throw new ChirpStackError(status.CANCELLED);
       }
-      return this.attempt(call, request, deadline, options.signal, token);
+      return attempt();
     }
   }
 
@@ -84,6 +104,7 @@ export class Transport {
     call: Unary<Request, Response>,
     request: Request,
     deadline: number,
+    auth: AuthContext,
     signal?: AbortSignal,
     token?: string,
   ): Promise<Response> {
@@ -103,7 +124,7 @@ export class Transport {
       try {
         active = call(request, metadata, { deadline }, (error, response) => {
           signal?.removeEventListener("abort", cancel);
-          if (error) reject(fromServiceError(error, token !== undefined));
+          if (error) reject(new ChirpStackError(upstreamStatus(error, auth)));
           else if (response === undefined)
             reject(new ChirpStackError(status.DATA_LOSS));
           else resolve(response);
