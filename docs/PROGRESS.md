@@ -1,0 +1,58 @@
+# Implementation progress
+
+The fresh checkout contained the specification archive. No previous implementation, prior PoC, or Git metadata was present. The previous logs below are historical records carried in the archive.
+
+| Milestone | State | Evidence / next action |
+|---|---|---|
+| M0 Discovery/foundation | In progress | Fresh investigation authorized. See the current handover and checkpoint log. |
+| M1 Docker + gRPC proof | Pending M0 approval | Verify real upstream and user token |
+| M2 Auth + UI shell | Pending | Session and role tests |
+| M3 Administration | Pending | Tenant/user/key workflows |
+| M4 Gateways | Pending | Real CRUD and metrics |
+| M5 Device profiles | Pending | Templates and radio parameters |
+| M6 Applications | Pending | Integrations |
+| M7 Devices | Pending | Activation and queue |
+| M8 Monitoring | Pending | Scoped summaries and streams |
+| M9 Advanced parity | Pending | Multicast, relay and remaining actions |
+| M10 Release readiness | Pending | Both Docker modes and full acceptance |
+
+## Initial coding-agent instruction
+Read AGENTS.md and all docs. Inspect existing repo, then carry out M0 only according to its acceptance criteria. Produce evidence and update this tracker; stop for approval before M1. Do not implement later features yet.
+
+## Historical archive (previous attempts, preserved as supplied)
+- Date: 2026-12-10
+- Milestone: M0 — Discovery, baseline and project foundation
+- State (Not started / In progress / Blocked / Awaiting approval / Approved): Blocked; M0 acceptance is not met. Do not start M1.
+- Changed files/commit: Updated `docs/CHIRPSTACK_API.md`, `docs/DECISIONS.md`, and this log. No Git repository exists in the supplied directory, so no commit/revision can be reported.
+- Requirements and matrix action IDs: Reviewed F01–F21 definitions and all API/UI/security/deployment/testing specifications. Initial candidate mappings remain in `docs/CHIRPSTACK_API.md`; action-by-action UI inventory is incomplete and no row is Verified.
+- Exact commands and results:
+  - `find . -maxdepth 4 -type f -print | sort` — only the provided instruction/readme/specification files were present; no application or prior PoC.
+  - `git status --short --branch` and `git rev-parse --show-toplevel` — failed: `fatal: not a git repository`.
+  - `node --version` — `v24.22.3`.
+  - `pnpm --version` — `11.25.0`.
+  - `docker --version` — `Docker version 29.10.1, build c48360f`.
+  - `docker compose version` — `Docker Compose version v5.8.1`.
+  - `docker buildx imagetools inspect chirpstack/chirpstack:4.20.2` — failed: DNS lookup for `registry-1.docker.io` unavailable; no registry digest or image pulled.
+- Test environment and upstream release: Host tools above. Candidate upstream `v4.20.2` / source commit `fbdd5bf` is based on the official release page only; no local upstream stack, image digest, proto checksum, or client generation was tested.
+- Known problems/skipped tests: No package manifests, lockfile, source scaffold, or tests were created because dependencies and upstream source could not be retrieved, and a lockfile/check result could not be produced reproducibly. Tagged UI navigation/actions, RPC request/response/role mapping, test-stack behavior, Docker Compose config/build/smoke, build/lint/typecheck/unit tests, and image/proto checksums are skipped and block M0.
+- Decisions or requested approvals: Candidate Node.js `24.24.0` LTS / pnpm `11.29.0` and ChirpStack `v4.20.2` are documented as proposals only. Owner approval for the compatibility baseline and completed initial inventory remains the M0 gate.
+- Next approved task: Continue M0 after upstream registry/source access and baseline disposition are available; after M0 passes, request explicit approval before M1.
+
+## M0 continuation log
+- Date: 2026-12-10
+- Repository state at resume: No Git repository, no prior commits, and no application implementation. `CLAUDE.md` exists and delegates project rules to `AGENTS.md`; `docs/HANDOVER.md` did not exist.
+- Actions: Initialized Git on `milestone/m0-discovery`; added `.gitignore` before any commit; created `docs/HANDOVER.md`; added the handover to the README document index.
+- Current branch/commit: `milestone/m0-discovery`; no commit created. The tree remains uncommitted pending M0 validation.
+- Tests: No application checks could run because no implementation or package scripts exist. `.gitignore` behavior and documentation consistency still need local verification after these edits.
+- State: M0 remains Blocked. Do not start M1.
+- Exact next action: Obtain the full tagged UI/proto source and OCI manifest/checksum evidence (or provide equivalent verified artifacts), finish action-by-role inventory, then scaffold and run the M0 checks. Do not start M1.
+
+## M0 checkpoint addendum
+- Date: 2026-12-10
+- Branch: `milestone/m0-discovery`.
+- Commit: `0c8f353` — `docs(m0): capture baseline blockers and handover` (root commit; specification archive and `.gitignore`).
+- Commit: `e83bec0` — `docs(m0): add tagged UI route inventory` (partial observed UI routes/menu/form evidence).
+- Verification: `.gitignore`/handover assertions passed; `git diff --cached --check` passed before commit. No project build/test scripts exist, so M0 build checks remain unavailable.
+- Upstream discovery: Raw `v4.20.2` `App.tsx`, `Menu.tsx`, and `DeviceForm.tsx` were inspected via official tagged source URLs; partial routes/menu/form evidence added to the parity document. Full action/role/RPC inventory remains incomplete.
+- Working tree: Handover/progress now record the latest commit and checkpoint; these follow-up edits are not committed.
+- M0 acceptance: Still Blocked. No M1 authorization or work.

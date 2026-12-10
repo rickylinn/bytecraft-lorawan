@@ -1,0 +1,50 @@
+# Verification and acceptance strategy
+
+## Environments
+
+1. Unit/contract tests: pure DTO/protobuf mappings, validators, error mapping, permission/context policies, session/CSRF behavior, UI components. Mock gRPC only here; clearly separate mocks from integration tests.
+2. Integration: disposable real ChirpStack v4 stack pinned to baseline, known region/config and two tenants with test users at each supported role. Use upstream APIs to seed and clean up. Test independently of any live production infrastructure. Do not query internal DB for verification.
+3. E2E: Playwright against Bytecraft web + API + real upstream. Assert both visible UI results and actual upstream state via separate authorized reads or upstream UI. Test both deployment modes, not only one.
+4. Hardware lab: owner-approved gateway(s) and test devices, known regional configuration and benign payloads. Tests needing real RF hardware must be separately labeled and not passed via fake events. Use explicit owner permission before real downlinks, nonce resets or disruptive operations.
+
+## Test groups
+| ID | Acceptance group | Evidence |
+|---|---|---|
+| T01 | Reproducible build | Fresh clone, frozen lockfile, lint, typecheck, unit tests, build, generated artifacts deterministic |
+| T02 | Real upstream | Native gRPC calls using intended credentials, correct mappings and error codes, timeout/recovery, correct baseline |
+| T03 | Auth | Correct/incorrect login, cookie flags, CSRF, session idle/absolute expiry, logout, restart behavior, no raw credential exposure |
+| T04 | Access boundaries | Global/tenant/scoped/read-only roles, tenant A cannot access B by URL or RPC resource ID; permission denial and cache/stream cleanup |
+| T05 | Tenant/user/key administration | All supported workflows, permission constraints, safe create/reveal/revoke, user password and membership operations |
+| T06 | Gateway CRUD | Valid/invalid/duplicate EUI, list filters/page, read/write round-trip, tenant restrictions, upstream status/metrics, cert flow if supported |
+| T07 | Profile creation | Legal region/activation/classes/codec/measurements, template copy, global selection, unknown field preservation, invalid combos |
+| T08 | Applications/integrations | CRUD, per integration type full round-trip and credential handling, no stale secrets, scoped auth |
+| T09 | Devices | CRUD, profile selection, activation, keys, queues, bulk operations, invalid FPort/encoding, uncertain write result, permissions |
+| T10 | Monitoring | Real summaries, timestamps, units, metric gaps; stream connect/cancel/reconnect; event/frame visibility and bounded buffers |
+| T11 | Multicast and relay | CRUD, member attach/detach, queue semantics, capability restrictions, cross-tenant negative tests |
+| T12 | Resilience | Upstream offline/restart, transient read retry, no automatic write retry, invalid TLS, DB state persists across container recreation |
+| T13 | UI | Light/dark/mobile, keyboard, validation, error/empty/loading/stale states, no deceptive metrics or mock data |
+| T14 | Docker | Fresh bundled setup; standalone using same images, no bundled dependencies, health checks, restart, backup/restore rehearsal, secret scan |
+| T15 | Performance | Paginated synthetic fleet, documented p95 and concurrency, no unbounded scans, memory and streams bounded |
+| T16 | Security | Full SECURITY negative tests; inspect images/config/headers/logs and frontend storage; dependency and image findings addressed |
+| T17 | Parity | Each baseline UI action traceable to exact release RPC, route, role and test; approved exceptions recorded |
+
+## Test fixtures and safe practices
+
+Use random test IDs/tenant names and synthetic secrets generated per test environment. Never use production credentials or reuse default secrets outside disposable local stack. Use unique project names and ephemeral isolated volumes (cleanup only those created by tests). Verify cross-tenant access for both list and direct resource ID. Test a read-only user attempting mutation even where UI hides the action. Test that response fields with secret material cannot appear in ordinary list, logging, errors or cached query data.
+
+RPC tests cover happy path, invalid data, permission denial, missing ID, duplicate ID, deadline, cancellation and version mismatch. DTO tests cover leading zero EUI, absent fields, unknown enums, byte encoding/decoding, timestamps and large integers. Snapshot or schema tests cover round-trip edit preservation.
+
+Streams test auth before creating upstream RPC, disconnect cancellation, logout, session expiry, permission revocation, backpressure/drop visibility, restart reconnect and no unauthorized event leak. If no real RF events, test connection/cancellation and a clearly identified authorized supported synthetic event path only if one exists; actual RF event behavior remains hardware pending.
+
+## CI expectations
+
+Root scripts: pnpm format:check, lint, typecheck, test, build, test:integration, test:e2e, and documented Docker config/build/smoke commands. Implement scripts milestone by milestone (never add no-op checks). CI on pull requests runs fast checks and builds; integration job spins dedicated stack, runs real tests, collects sanitized artifacts, tears down only its own resources. E2E job exercises required flows. Production publishing and deployment require separate owner approval. Avoid external secrets and repository modifications from untrusted PRs.
+
+## Release evidence
+Every milestone report must include:
+- exact commit/revision, upstream version/digest, environment, date, test IDs and commands;
+- pass/fail/skipped with reason, observed results, known gaps; no invented output;
+- links to test files/sanitized evidence and parity rows;
+- differences from spec, remaining risk, follow-on item and owner approval status.
+
+Phase 1 release blocked by unapproved gaps, cross-tenant failures, credential exposures, unstable core flows, broken packaging or incomplete compatibility inventory. Owner may explicitly accept a hardware-only pending item for software prerelease; never label hardware verified until tested.

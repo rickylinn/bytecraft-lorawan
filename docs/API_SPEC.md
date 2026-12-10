@@ -1,0 +1,124 @@
+# Bytecraft API contract (proposed v1)
+
+Expose private application JSON endpoints under /api/v1, same origin as SPA. The contract is not upstream REST. Use schema validation for params/query/body/response, generated OpenAPI and shared TypeScript types. Swagger UI restricted to development or explicitly authorized administration. No unrestricted gRPC proxy. RPC mapping is validated at M0/M1.
+
+## Conventions
+
+- Resource IDs: UUID strings, EUI lowercase 16 hex chars. Timestamps RFC3339 UTC. Decimal string for 64-bit values that exceed safe integer. Binary payloads use explicit base64 property or validated hex property; never ambiguous encoding.
+- GET read-only. POST creation/actions. PATCH user-editable fields (server fetch/merge as required by upstream), DELETE removal; return 201 + resource ID on create, 200 for reads/changes, 204 on deletion, or documented upstream-constrained response. Mutations may return queued/pending status, never imply RF delivery.
+- Lists query limit (default 25, max 100), offset (default 0), search, documented upstream filters. Return { items, totalCount, limit, offset }. Validate offset >=0 and limit within range. Use returned authoritative count. Unsupported query options return 400 or are omitted from UI.
+- Error shape: { error: { code, message, requestId, fieldErrors? } }. Request ID is generated or validated (bounded) by API; response header X-Request-Id. Never return raw upstream error containing secret material.
+- Bodies use camelCase and explicit field schemas per feature; reject unknown mutation fields to prevent mass assignment. All tenant paths validate object relationships, not merely claimed tenantId.
+- API endpoints below are route families; expand exact endpoint schemas, request/response and status examples at each milestone before implementation.
+
+## Endpoint inventory
+
+| Method | Route (relative to /api/v1) | Purpose |
+|---|---|---|
+| POST | /auth/login | Authenticate against ChirpStack, set cookie |
+| POST | /auth/logout | Invalidate Bytecraft session, clear cookie |
+| GET | /auth/me | Authenticated upstream profile + authorized tenant memberships |
+| POST | /auth/password | Supported password workflow; self only unless admin route |
+| GET | /auth/settings | Safe login capabilities, never secrets |
+| GET/POST | /auth/federated/... | Version-supported callback/start only where enabled |
+| GET/POST | /tenants | List / create tenant |
+| GET/PATCH/DELETE | /tenants/:tenantId | Tenant detail / edit / delete |
+| GET/POST | /users | Global user list/create |
+| GET/PATCH/DELETE | /users/:userId | Global user detail/manage |
+| POST | /users/:userId/password | Authorized password update/reset |
+| GET/POST | /tenants/:tenantId/users | List / assign existing user |
+| PATCH/DELETE | /tenants/:tenantId/users/:userId | Membership permissions / remove membership |
+| GET/POST | /api-keys | Global key list/create |
+| DELETE | /api-keys/:keyId | Revoke global key |
+| GET/POST | /tenants/:tenantId/api-keys | Tenant key list/create |
+| DELETE | /tenants/:tenantId/api-keys/:keyId | Revoke tenant key |
+| GET/POST | /tenants/:tenantId/gateways | List/create |
+| GET/PATCH/DELETE | /tenants/:tenantId/gateways/:gatewayId | Gateway detail/manage |
+| GET | .../gateways/:gatewayId/metrics | Upstream metrics |
+| GET | .../gateways/:gatewayId/frames/stream | Authorized SSE |
+| POST | .../gateways/:gatewayId/certificate | Supported certificate operation |
+| GET/POST | /tenants/:tenantId/device-profiles | Profile list/create |
+| GET/PATCH/DELETE | .../device-profiles/:profileId | Profile detail/manage |
+| GET/POST | /device-profile-templates | List/create if role permits |
+| GET/PATCH/DELETE | /device-profile-templates/:templateId | Detail/manage |
+| GET | /global-device-profiles | Browse if baseline provides separate global profiles |
+| GET | /metadata/regions | Version-matched upstream region/config identifiers |
+| GET | /metadata/adr-algorithms | Upstream options |
+| GET/POST | /tenants/:tenantId/applications | Application list/create |
+| GET/PATCH/DELETE | .../applications/:applicationId | Application detail/manage |
+| GET | .../applications/:applicationId/integrations | Configured integrations |
+| GET/POST/PATCH/DELETE | .../applications/:applicationId/integrations/:type | Allowlisted typed integration manage endpoints |
+| POST | .../applications/:applicationId/integrations/:type/certificate | Supported certificate operation |
+| GET/POST | .../applications/:applicationId/devices | Device list/create |
+| GET/PATCH/DELETE | .../devices/:devEui | Device detail/manage |
+| POST | .../applications/:applicationId/devices/bulk | Allowlisted upstream-supported bulk action, explicit IDs |
+| GET/POST/PATCH/DELETE | .../devices/:devEui/keys | Authorized explicit sensitive operations |
+| GET/POST/DELETE | .../devices/:devEui/activation | Read / activate / deactivate |
+| POST | .../devices/:devEui/random-dev-addr | Generate upstream address |
+| POST | .../devices/:devEui/reset-nonces | Confirmed nonce reset |
+| GET/POST/DELETE | .../devices/:devEui/queue | List / enqueue / flush |
+| GET | .../devices/:devEui/metrics | Decoded metrics |
+| GET | .../devices/:devEui/link-metrics | Signal and network stats |
+| GET | .../devices/:devEui/events/stream | SSE device events |
+| GET | .../devices/:devEui/frames/stream | SSE radio frames |
+| GET/POST | .../applications/:applicationId/multicast-groups | Group list/create |
+| GET/PATCH/DELETE | .../multicast-groups/:groupId | Group detail/manage |
+| GET/POST/DELETE | .../multicast-groups/:groupId/members/... | Device/gateway membership where supported |
+| GET/POST/DELETE | .../multicast-groups/:groupId/queue | List/enqueue/flush |
+| GET | .../applications/:applicationId/relays | List |
+| GET/POST/DELETE | .../relays/:relayId/devices/... | List/add/remove attached devices |
+| GET | /dashboard/summary | Permission-scoped summary |
+| GET | /search | Scope-aware global search |
+
+Ellipses stand for complete tenant/application path from the preceding family, not literal paths. At M0 derive exact routing table (avoid ambiguities and conflicts with static routes). Do not implement endpoints unsupported by baseline; record approved exceptions. Expose system liveness /health/live and readiness /health/ready separately with low-detail body.
+
+## Examples (Bytecraft contract, not actual upstream message)
+
+```http
+GET /api/v1/tenants/86de573b-6d80-4f7d-b022-7a5784c5a60e/gateways?limit=25&offset=0
+```
+```json
+{
+  "items": [
+    {"gatewayId":"0016c001f1231234","name":"Lab Gateway","lastSeenAt":null}
+  ],
+  "totalCount":1,
+  "limit":25,
+  "offset":0
+}
+```
+Sample data for illustrating shapes only, not runtime fixtures. Response should omit unauthorized or sensitive details; optional lastSeenAt null represents unknown.
+
+```json
+{
+  "error":{
+    "code":"ACCESS_DENIED",
+    "message":"You do not have permission to access this resource.",
+    "requestId":"req-abc123"
+  }
+}
+```
+
+| gRPC status | HTTP | Bytecraft code |
+|---|---:|---|
+| INVALID_ARGUMENT / OUT_OF_RANGE | 400 | VALIDATION_ERROR |
+| UNAUTHENTICATED | 401 | AUTH_REQUIRED |
+| PERMISSION_DENIED | 403 or 404 when resource concealment required | ACCESS_DENIED / NOT_FOUND |
+| NOT_FOUND | 404 | NOT_FOUND |
+| ALREADY_EXISTS / ABORTED | 409 | CONFLICT |
+| FAILED_PRECONDITION | 409 | PRECONDITION_FAILED |
+| RESOURCE_EXHAUSTED | 429 | LIMIT_EXCEEDED |
+| UNIMPLEMENTED | 501 | UNSUPPORTED_CAPABILITY |
+| UNAVAILABLE | 503 | UPSTREAM_UNAVAILABLE |
+| DEADLINE_EXCEEDED | 504 | UPSTREAM_TIMEOUT |
+| INTERNAL / UNKNOWN / DATA_LOSS | 502 | UPSTREAM_ERROR |
+
+Review error details before exposing field-level message. For mutation timeout, explicitly indicate uncertain result and advise checking current resource, not retrying automatically.
+
+## Streaming
+
+Use GET, authenticated same-origin SSE, typed event envelopes: event type, observed timestamp, stream-local identifier when available, sanitized payload. On authorized view, create upstream stream using user metadata. Heartbeat approximately every 15 seconds; bounded client buffer (e.g. 200 events; expose dropped count and gap); close on loss of access, timeout, auth expiry or user disconnect. Server-side limits initially 4 streams per session and 100 per instance; measure and tune. Reconnect exponential backoff with jitter, max 30 s, pause if unauthorized. No fabricated history/replay. Disable proxy buffering and no-store caching; cancel upstream immediately on disconnection. Avoid sending secret fields unless specifically authorized and required by the diagnostic view.
+
+## OpenAPI and tests
+
+Each milestone adds schemas, exact request/response examples, schema tests, role negative tests and upstream integration tests. Generate OpenAPI from actual route schemas; fail CI on undocumented route/contract drift. No query-string token or secret fields. Set Cache-Control: no-store on auth and protected sensitive responses.

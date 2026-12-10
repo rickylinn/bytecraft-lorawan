@@ -1,0 +1,30 @@
+# Architectural decision register
+
+Status definitions: Confirmed = explicitly owner-selected; Proposed = implementation default to validate; Open = unresolved decision or external dependency. Do not change confirmed direction without owner approval.
+
+| ADR | Status | Decision | Rationale / implications |
+|---|---|---|---|
+| 001 | Confirmed | Product Bytecraft LoRaWAN, public GitHub repository | Owner approved public source and docs. Software licensing, container image publication and production releases require separate approval. |
+| 002 | Confirmed | ChirpStack v4 source of truth, independent UI | Avoid reimplementing network server or copying its UI |
+| 003 | Confirmed | Full pinned web UI functional parity in Phase 1 | Explicit parity matrix, not merely CRUD |
+| 004 | Confirmed | React + TypeScript + Fastify + shadcn/ui | Developer-oriented monorepo |
+| 005 | Confirmed | Reuse ChirpStack identities/permissions where supported | Cannot replace per-user authorization with admin key |
+| 006 | Confirmed | No separate Bytecraft database initially | Session memory only proposed; existing upstream data store remains |
+| 007 | Confirmed | Bundled and standalone Docker modes | Same Bytecraft images and contracts |
+| 008 | Confirmed | Modern SaaS design, light/dark | Original design, accessibility |
+| 009 | Confirmed | Gated milestone agent development | Explicit approval and test evidence before advancing |
+| 010 | Proposed | BFF REST + authenticated SSE, native gRPC upstream | Browser-safe contracts, server-side credentials, no upstream REST gateway |
+| 011 | Proposed | Bounded single-process session map, opaque cookies | No separate store; restart logs out users; M1 validation |
+| 012 | Proposed | Vite, React Router, TanStack Query, Zod, pnpm, Vitest, Playwright | Minimal supporting tools; exact versions M0. Candidate toolchain: Node.js 24.24.0 LTS and pnpm 11.29.0; neither is validated in this workspace yet. |
+| 013 | Proposed | One configured upstream per instance; user context by tenant | Avoid multi-server identity mixing and SSRF |
+| 014 | Proposed | Separate web and API images | Reuse both modes; private network and proxy |
+| 015 | Proposed | gRPC live diagnostics in Phase 1, direct MQTT ingestion later | Matches parity without premature persistence |
+| 016 | Proposed | ChirpStack v4.20.2 (`fbdd5bf`) as the first baseline | Official release page reports v4.20.2 released 2026-11-26. Candidate only; owner approval, immutable image digest, proto checksums, generator strategy, OS/architecture and runtime compatibility proof are outstanding. |
+| 017 | Open | User JWT/native RPC coverage and configured OAuth/OIDC | M1 proof; blocked coverage owner decision |
+| 018 | Open | Regulatory region, actual gateway transport, broker TLS, site hostname and certificate | Operator site configuration; not a blocker to spec; choose before real deployment |
+| 019 | Open | Registry namespace, license plan and public branding clearance | Owner decides before distribution |
+| 020 | Open | Existing repository and PoC location and actual server version | Inspected provided path during M0: documentation archive only, no `.git`, source, dependencies, test setup, prior PoC or server config. No other repository assumed accessible. |
+| 021 | Open | Hardware test gateway/device and permitted downlink testing | Owner provides approval and lab setup before live operations |
+
+## Decision change template
+ADR ID, date, proposal, context, options considered, security/compatibility impact, scope change, owner approval, files/tests affected. Record rejected alternatives and revisit only if assumptions change.
