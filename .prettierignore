@@ -5,3 +5,6 @@ pnpm-lock.yaml
 coverage/
 playwright-report/
 test-results/
+
+packages/chirpstack-client/src/generated/
+packages/chirpstack-client/proto/

@@ -10,7 +10,9 @@ PR #1 was verified at `effc48d`, marked ready and merged on GitHub after the Fou
 
 ## Delivered and changed files
 
-The approved M0 evidence is in [PROGRESS](PROGRESS.md), [CHIRPSTACK_API](CHIRPSTACK_API.md) and [PR #1](https://github.com/rickylinn/bytecraft-lorawan/pull/1). This checkpoint updates the milestone state in `PROGRESS.md`, `DECISIONS.md` and this handover.
+- The approved M0 evidence is in [PROGRESS](PROGRESS.md), [CHIRPSTACK_API](CHIRPSTACK_API.md) and [PR #1](https://github.com/rickylinn/bytecraft-lorawan/pull/1). Commit `123cc69` recorded the approval and M1 branch start.
+- The implementation checkpoint integrates `packages/chirpstack-client`, the backend config, health and local proof in `apps/api`, both Compose files and their common images. Tests are in the client package, API and `infra/scripts/test-m1.sh`. See [M1 verification](M1_VERIFICATION.md).
+- Bundled and standalone use the same Node API and NGINX web targets. The upstream version and generated hashes remain pinned to M0.
 
 ## Actual checks
 
@@ -18,6 +20,9 @@ The approved M0 evidence is in [PROGRESS](PROGRESS.md), [CHIRPSTACK_API](CHIRPST
 - `gh pr checks 1` passed the Foundation check. GitHub reported no separately configured required checks.
 - `gh pr ready 1` and `gh pr merge 1 --merge --match-head-commit` succeeded. Local `main` matched the verified GitHub merge.
 
+- `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (6), `pnpm build`, `pnpm test:e2e` (1) and `pnpm audit --audit-level high` passed on macOS arm64 with the pinned toolchain.
+- Docker built both Bytecraft image targets on Linux arm64. The bundled API, web, ChirpStack, PostgreSQL, Redis, MQTT and optional Gateway Bridge started. The first integration attempt exposed an upstream `set-password --stdin` TTY dependency. The fixture now feeds the documented file argument using a protected temporary in-container file.
+
 ## Remaining work and exact next action
 
-Integrate clients generated from the checked upstream source. Implement a server-only proof with immutable per-user credentials, bounded RPCs and readiness. Add the common Bytecraft images and both Compose modes. Verify both modes, TLS and the upstream role matrix against a disposable two-tenant stack, then open an M1 draft PR for owner review.
+Complete `sh infra/scripts/test-m1.sh` against the two deployment modes and validate all role cases, TLS failures and readiness recovery. Record the final result and verify the GitHub-hosted suite before the owner review. Keep M2 gated.

@@ -78,3 +78,9 @@ Read AGENTS.md and all docs. Inspect existing repo, then carry out M0 only accor
 | Open validation for later milestones | Role and tenant isolation with scoped credentials, TLS, federation, streams and full deployment modes are M1 or later. Gateways, RF effects, Linux amd64 runtime and unsupported configurations have no runtime evidence yet. |
 
 M0 was approved and merged in [PR #1](https://github.com/rickylinn/bytecraft-lorawan/pull/1). See [HANDOVER](HANDOVER.md) for exact checks and [CHIRPSTACK_API](CHIRPSTACK_API.md) for compatibility evidence. The owner explicitly approved this baseline, inventory and M1.
+
+## M1 implementation checkpoint
+
+- Owner approved M0 and M1. Verified M0 tip `effc48d` and the passing Foundation check, marked PR #1 ready, merged it at `cbed540`, synchronized local main, and opened `milestone/m1-grpc` with checkpoint `123cc69`.
+- Integrated the exact M0 generated client, anonymous readiness and server-only user proof. Added shared web/API Docker targets, protected bundled services and standalone TLS configuration.
+- Passed source build/checks, API and transport unit cases and local browser smoke. Docker built both targets and the bundled services started. Full authorization, TLS and deployment recovery evidence remains in progress. [M1 verification](M1_VERIFICATION.md)

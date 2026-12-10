@@ -7,6 +7,9 @@ services:
     command: [node, apps/api/dist/server.js]
     environment:
       BYTECRAFT_API_HOST: 0.0.0.0
+      BYTECRAFT_MODE: development
+      CHIRPSTACK_GRPC_HOST: 127.0.0.1:8080
+      CHIRPSTACK_GRPC_TLS: "false"
     init: true
   web:
     image: bytecraft-foundation:dev

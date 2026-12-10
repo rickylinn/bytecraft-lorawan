@@ -33,13 +33,9 @@ pnpm test:e2e
 
 For the local development image, run `docker compose -f compose.dev.yaml up -d --build` and open `http://127.0.0.1:3000`. The smoke endpoint at `/api` identifies the Bytecraft API through the web origin. Readiness and upstream connectivity are M1 deliverables.
 
-## Intended installation experience (after implementation)
+## Deployment
 
-Bundled mode: operator prepares site configuration and secrets, then runs `docker compose up -d`. The browser opens the Bytecraft UI at the configured HTTPS origin (local development may use HTTP on loopback).
-
-Standalone mode: operator supplies the existing ChirpStack endpoint and TLS trust settings and runs `docker compose -f compose.standalone.yaml up -d`. The existing network server and gateway configuration remain untouched.
-
-Only Docker Engine plus Compose v2 are needed to run published images. Node.js, pnpm and the development toolchain are needed only for source development/builds. No separate manual installation of ChirpStack components is required in bundled mode. Initial credential rotation, regional configuration, gateway onboarding and backup planning are still required.
+The M1 deployment supports a [bundled ChirpStack stack and an existing TLS gRPC server](docs/DOCKER_SPEC.md). Use the M1 verification guide to reproduce role, transport and deployment checks locally. [M1 verification](docs/M1_VERIFICATION.md)
 
 ## Documents
 

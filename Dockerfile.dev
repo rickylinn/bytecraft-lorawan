@@ -8,8 +8,11 @@ USER node
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --chown=node:node apps/api/package.json apps/api/
 COPY --chown=node:node apps/web/package.json apps/web/
+COPY --chown=node:node packages/chirpstack-client/package.json packages/chirpstack-client/
 RUN pnpm install --frozen-lockfile
 
 COPY --chown=node:node tsconfig.base.json ./
 COPY --chown=node:node apps/ apps/
+COPY --chown=node:node docs/CHIRPSTACK_PROTO.sha256 docs/
+COPY --chown=node:node packages/ packages/
 RUN pnpm build
