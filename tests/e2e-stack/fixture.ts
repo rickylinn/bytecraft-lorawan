@@ -6,9 +6,10 @@ type Credential = { email: string; password: string };
 type Fixture = {
   tenantA: { id: string; name: string };
   tenantB: { id: string; name: string };
+  scopedApplication: { id: string; name: string };
   tag: string;
   users: Record<
-    "tenantAdmin" | "regular" | "other" | "password" | "spare",
+    "tenantAdmin" | "regular" | "other" | "password" | "spare" | "scoped",
     Credential
   >;
 };

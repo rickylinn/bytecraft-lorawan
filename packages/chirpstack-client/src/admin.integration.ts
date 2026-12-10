@@ -465,3 +465,54 @@ test("global users are administrator-only, except a user reading themself", asyn
   people.delete("temporary");
   await expect(admin.getUser(temp.id)).rejects.toMatchObject(missing);
 });
+
+// Regression for ADR 042 with an existing scoped user: the member's real
+// assignments are visible only to the member (Profile, caller-only), every
+// UpdateTenantUser replaces them, so an update that does not restate them
+// revokes access. Bytecraft therefore refuses unconfirmed updates.
+test("existing scoped users: assignments are caller-only and every update replaces them", async () => {
+  const scoped = await person("scoped", { tenantId: tenantA });
+  const membership = (
+    await as("tenant-admin").getTenantUser(tenantA, scoped.id)
+  ).tenantUser!;
+  await as("tenant-admin").updateTenantUser({
+    ...membership,
+    applications: [{ applicationId: appA, isReadOnly: true }],
+  });
+  const own = async () =>
+    (await as("scoped").profile()).applications.map((link) => ({
+      applicationId: link.applicationId,
+      isReadOnly: link.isReadOnly,
+    }));
+  expect(await own()).toEqual([{ applicationId: appA, isReadOnly: true }]);
+  expect((await as("scoped").getApplication(appA)).application?.id).toBe(appA);
+
+  // The administrator's view cannot attribute links: an unscoped member
+  // appears to hold the scoped member's assignment.
+  const member = people.get("member")!;
+  expect(
+    (await as("tenant-admin").getTenantUser(tenantA, member.id)).tenantUser
+      ?.applications,
+  ).toEqual([{ applicationId: appA, isReadOnly: true }]);
+
+  // A flag-only change that does not restate assignments revokes access.
+  await as("tenant-admin").updateTenantUser({
+    ...membership,
+    isGatewayAdmin: true,
+    applications: [],
+  });
+  expect(await own()).toEqual([]);
+  await expect(as("scoped").getApplication(appA)).rejects.toMatchObject(denied);
+
+  // Restating the full list restores exactly that assignment.
+  await as("tenant-admin").updateTenantUser({
+    ...membership,
+    isGatewayAdmin: true,
+    applications: [{ applicationId: appA, isReadOnly: true }],
+  });
+  expect(await own()).toEqual([{ applicationId: appA, isReadOnly: true }]);
+  expect((await as("scoped").getApplication(appA)).application?.id).toBe(appA);
+  expect(
+    (await as("tenant-admin").getTenantUser(tenantA, scoped.id)).tenantUser,
+  ).toMatchObject({ isGatewayAdmin: true });
+});

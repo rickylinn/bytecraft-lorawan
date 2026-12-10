@@ -183,13 +183,21 @@ test("a tenant administrator manages members of their own tenant", async ({
   await page.getByRole("link", { name: users.spare.email }).click();
   await expect(page.getByLabel("Gateway administrator")).toBeChecked();
   // v4.20.2 cannot report a member's application links (ADR 042).
+  // v4.20.2 cannot report a member's application assignments (ADR 042).
   await expect(
-    page.getByText("cannot report which applications this member is linked to"),
+    page.getByText("Current application assignments are unknown."),
   ).toBeVisible();
   await page.getByLabel("Gateway administrator").uncheck();
   await page.getByLabel("Device administrator").check();
   await capture(page, "member-permissions");
   await page.getByRole("button", { name: "Save permissions" }).click();
+  const confirm = page.getByRole("alertdialog", {
+    name: "Replace application assignments?",
+  });
+  await expect(confirm).toContainText("No application assignments.");
+  await confirm.getByLabel(/to confirm/).fill("replace");
+  await capture(page, "member-replace-confirm");
+  await confirm.getByRole("button", { name: "Replace and save" }).click();
   await expect(page.getByText("Permissions saved.")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Device administrator")).toBeChecked();
@@ -299,3 +307,98 @@ test("@both a tenant administrator cannot administer another tenant", async ({
   const globalKeys = await apiCall(page, "GET", "/api/v1/api-keys");
   expect(globalKeys.status()).toBe(403);
 });
+
+// Regression for ADR 042: an existing scoped member keeps exactly its
+// application assignment unless a tenant administrator explicitly confirms
+// a replacement. The member's own Profile is the ground truth.
+test("editing an existing scoped member never silently changes application access", async ({
+  page,
+  playwright,
+}) => {
+  const { scopedApplication } = fixture;
+  // One session for the scoped user (login throttle, ADR 032); /auth/me
+  // reads its live ChirpStack Profile, the only source of its assignments.
+  let scopedSession: import("@playwright/test").APIRequestContext | undefined;
+  const own = async () => {
+    if (!scopedSession) {
+      const origin = new URL(page.url()).origin;
+      scopedSession = await playwright.request.newContext({ baseURL: origin });
+      const login = await scopedSession.post("/api/v1/auth/login", {
+        headers: { origin },
+        data: users.scoped,
+      });
+      expect(login.status()).toBe(200);
+    }
+    const me = await (await scopedSession.get("/api/v1/auth/me")).json();
+    return {
+      applications: me.applications.map(
+        (link: { applicationId: string; isReadOnly: boolean }) => ({
+          applicationId: link.applicationId,
+          isReadOnly: link.isReadOnly,
+        }),
+      ),
+      isGatewayAdmin: me.tenants.find(
+        (t: { tenantId: string }) => t.tenantId === tenantA.id,
+      ).isGatewayAdmin as boolean,
+    };
+  };
+  const original = {
+    applications: [{ applicationId: scopedApplication.id, isReadOnly: true }],
+    isGatewayAdmin: false,
+  };
+
+  await signIn(page, users.tenantAdmin);
+  expect(await own()).toEqual(original);
+  await page.goto(`/tenants/${tenantA.id}/users`);
+  await page.getByRole("link", { name: users.scoped.email }).click();
+  await expect(
+    page.getByText("Current application assignments are unknown."),
+  ).toBeVisible();
+
+  // A flag change alone asks for confirmation that names the outcome.
+  await page.getByLabel("Gateway administrator").check();
+  await page.getByRole("button", { name: "Save permissions" }).click();
+  const confirm = page.getByRole("alertdialog", {
+    name: "Replace application assignments?",
+  });
+  await expect(confirm).toContainText("No application assignments.");
+  await expect(
+    confirm.getByRole("button", { name: "Replace and save" }),
+  ).toBeDisabled();
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirm).toBeHidden();
+  expect(await own()).toEqual(original);
+
+  // Direct API calls without the explicit confirmation are refused.
+  for (const data of [
+    { isGatewayAdmin: true },
+    { isGatewayAdmin: true, applications: [] },
+  ]) {
+    const response = await apiCall(
+      page,
+      "PATCH",
+      `/api/v1/tenants/${tenantA.id}/users/${await scopedUserId(page)}`,
+      data,
+    );
+    expect(response.status()).toBe(428);
+    expect((await response.json()).error.code).toBe("PRECONDITION_FAILED");
+  }
+  expect(await own()).toEqual(original);
+
+  // Restating the assignment and confirming keeps access and applies the flag.
+  await page.getByRole("button", { name: "Link application" }).click();
+  await page
+    .getByRole("button", { name: `Add ${scopedApplication.name}` })
+    .click();
+  await page.getByRole("button", { name: "Save permissions" }).click();
+  await expect(confirm).toContainText(`${scopedApplication.name} (read only)`);
+  await confirm.getByLabel(/to confirm/).fill("replace");
+  await confirm.getByRole("button", { name: "Replace and save" }).click();
+  await expect(page.getByText("Permissions saved.")).toBeVisible();
+  expect(await own()).toEqual({ ...original, isGatewayAdmin: true });
+  await scopedSession?.dispose();
+});
+
+async function scopedUserId(page: import("@playwright/test").Page) {
+  return page.url().split("/").pop()!;
+}

@@ -31,7 +31,8 @@ Last updated 2026-12-10 by Claude Code.
 - `apps/web`: tenant create/edit/delete (typed-name confirmation), tenant users list and member permission editor, global users (create, edit, set password, delete), global and tenant API keys with a one-time token reveal. Shared primitives: dialogs, confirm dialog, pager, mutation error (unknown outcome after timeouts), unsaved-changes guard.
 - `packages/shared` `newPassword` mirrors upstream's 8–128 byte rule (ADR 040), also used by the M2 account form.
 - Tests: `apps/api/src/admin.test.ts`, `packages/shared/src/index.test.ts`, `packages/chirpstack-client/src/admin.integration.ts` and `tests/e2e-stack/admin.spec.ts`; the stack fixture now seeds a spare user in no tenant.
-- Upstream defect (ADR 042): GetTenantUser returns every member's application links, so member application links are write-only in Bytecraft and each save replaces them.
+- Upstream defect (ADR 042): GetTenantUser returns every member's application links and every UpdateTenantUser replaces them; no RPC lets an admin read a member's own assignments. Bytecraft fails closed: membership updates need the complete list plus `replaceApplications: true` (else 428), and the editor requires typing `replace` in a confirmation that lists the resulting assignments.
+- `infra/scripts/test-stack.sh` runs each bundled browser spec file against a freshly restarted API: all identities sign in from one lab address, and the in-memory login throttle (ADR 032) stays at its approved limit instead of being relaxed for tests.
 - Gaps (ADR 041): no "tenants of a user" view, no search in user or API key lists, no key creation time or last use.
 
 ## 401/403 contract (ADR 029)

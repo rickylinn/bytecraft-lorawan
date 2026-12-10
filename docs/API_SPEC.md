@@ -36,7 +36,7 @@ Every write needs the session and the CSRF header, runs once with the 10 s write
 | `DELETE T` | Delete | 204 | 403 |
 | `GET T/users` | TenantService ListUsers | 200 page of members | 403 |
 | `POST T/users` | Profile, application/device-profile lists, ListUsers, AddUser (ADR 036/037) | 204 | 400 foreign link, 403 not tenant admin (no upstream lookup), 404 unknown email, 409 already a member |
-| `GET/PATCH/DELETE T/users/:userId` | GetUser; Get, Update, Get; DeleteUser | 200 member detail without application links / 204 | 400 foreign or duplicate link, or missing `applications` (required on PATCH, ADR 042), 403 |
+| `GET/PATCH/DELETE T/users/:userId` | GetUser; Get, Update, Get; DeleteUser | 200 member detail without application links / 204 | 400 foreign or duplicate link; 428 `PRECONDITION_FAILED` unless PATCH carries the complete `applications` list and `replaceApplications: true` (every update replaces assignments, ADR 042); 403 |
 | `GET /users` | UserService List | 200 page | 403 non-admin |
 | `POST /users` | List, Create | 201 `{ id }` | 400 email or password (8–128 bytes, ADR 040), 409 email taken |
 | `GET/PATCH/DELETE /users/:userId` | Get; Get, List, Update, Get; Delete | 200 / 204 | 400 self-lockout (ADR 039), 409 email taken |
