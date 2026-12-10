@@ -89,20 +89,24 @@ test.each([
 test("navigation follows roles and hides undelivered pages", () => {
   expect(ids(visibleNavigation(me(false, [{}]), A))).toEqual([
     "tenants",
+    "profile-library",
     "overview",
     "gateways",
+    "device-profiles",
   ]);
   expect(ids(visibleNavigation(me(false, [{}]), undefined))).toEqual([
     "tenants",
+    "profile-library",
   ]);
   // A tenant admin of A gets nothing tenant-scoped for B.
   expect(
     ids(visibleNavigation(me(false, [{ isAdmin: true }]), B, ALL)),
-  ).toEqual(["tenants"]);
+  ).toEqual(["tenants", "profile-library"]);
   expect(
     ids(visibleNavigation(me(false, [{ isAdmin: true }]), A, ALL)),
   ).toEqual([
     "tenants",
+    "profile-library",
     "overview",
     "gateways",
     "device-profiles",
@@ -112,6 +116,7 @@ test("navigation follows roles and hides undelivered pages", () => {
   ]);
   expect(ids(visibleNavigation(me(false, [{}]), A, ALL))).toEqual([
     "tenants",
+    "profile-library",
     "overview",
     "gateways",
     "device-profiles",
@@ -119,6 +124,7 @@ test("navigation follows roles and hides undelivered pages", () => {
   ]);
   expect(ids(visibleNavigation(me(true), B, ALL))).toEqual([
     "tenants",
+    "profile-library",
     "overview",
     "gateways",
     "device-profiles",
@@ -141,12 +147,14 @@ test.each([
   expect(safeNext(value)).toBe(expected);
 });
 
-test("this build delivers M3 administration and M4 gateway pages", () => {
-  // Default DELIVERED set: M2, M3 and M4 pages.
+test("this build delivers M3 administration, M4 gateway and M5 profile pages", () => {
+  // Default DELIVERED set: M2 to M5 pages; applications (M6) stay hidden.
   expect(ids(visibleNavigation(me(true), A))).toEqual([
     "tenants",
+    "profile-library",
     "overview",
     "gateways",
+    "device-profiles",
     "tenant-users",
     "tenant-api-keys",
     "admin-users",
@@ -154,20 +162,34 @@ test("this build delivers M3 administration and M4 gateway pages", () => {
   ]);
   expect(ids(visibleNavigation(me(false, [{ isAdmin: true }]), A))).toEqual([
     "tenants",
+    "profile-library",
     "overview",
     "gateways",
+    "device-profiles",
     "tenant-users",
     "tenant-api-keys",
   ]);
   expect(
     ids(visibleNavigation(me(false, [{ isGatewayAdmin: true }]), A)),
-  ).toEqual(["tenants", "overview", "gateways"]);
-  // Every member may read gateways; ChirpStack still decides each request.
-  expect(ids(visibleNavigation(me(false, [{}]), A))).toEqual([
+  ).toEqual([
     "tenants",
+    "profile-library",
     "overview",
     "gateways",
+    "device-profiles",
   ]);
-  // Not a member of this tenant: no tenant pages.
-  expect(ids(visibleNavigation(me(false, []), A))).toEqual(["tenants"]);
+  // Every member may read gateways and device profiles; ChirpStack still
+  // decides each request.
+  expect(ids(visibleNavigation(me(false, [{}]), A))).toEqual([
+    "tenants",
+    "profile-library",
+    "overview",
+    "gateways",
+    "device-profiles",
+  ]);
+  // Not a member of this tenant: only the library every user may read.
+  expect(ids(visibleNavigation(me(false, []), A))).toEqual([
+    "tenants",
+    "profile-library",
+  ]);
 });

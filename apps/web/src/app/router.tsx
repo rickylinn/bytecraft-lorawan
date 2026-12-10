@@ -19,6 +19,13 @@ import { UserPage } from "@/features/users/UserPage";
 import { GatewaysPage } from "@/features/gateways/GatewaysPage";
 import { GatewayFormPage } from "@/features/gateways/GatewayFormPage";
 import { GatewayPage } from "@/features/gateways/GatewayPage";
+import { ProfilesPage } from "@/features/device-profiles/ProfilesPage";
+import { ProfilePage } from "@/features/device-profiles/ProfilePage";
+import {
+  LibraryPage,
+  VendorPage,
+  VendorsPage,
+} from "@/features/device-profiles/LibraryPage";
 
 /** A 401 anywhere means the session is gone: drop all identity data. */
 function onApiError(error: unknown) {
@@ -80,6 +87,33 @@ export const router = createBrowserRouter([
           {
             path: "tenants/:tenantId/gateways/:gatewayId/edit",
             element: <GatewayFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/device-profiles",
+            element: <ProfilesPage />,
+          },
+          {
+            path: "tenants/:tenantId/device-profiles/new",
+            element: <ProfilePage />,
+          },
+          {
+            path: "tenants/:tenantId/device-profiles/templates",
+            element: <LibraryPage />,
+          },
+          {
+            path: "tenants/:tenantId/device-profiles/:profileId",
+            element: <ProfilePage />,
+          },
+          { path: "device-profiles/global", element: <LibraryPage /> },
+          { path: "device-profiles/global/new", element: <ProfilePage /> },
+          {
+            path: "device-profiles/global/:profileId",
+            element: <ProfilePage />,
+          },
+          { path: "device-profiles/catalog", element: <VendorsPage /> },
+          {
+            path: "device-profiles/catalog/:vendorId",
+            element: <VendorPage />,
           },
           { path: "admin/users", element: <UsersPage /> },
           { path: "admin/users/new", element: <UserCreatePage /> },
