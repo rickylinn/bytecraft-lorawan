@@ -298,22 +298,13 @@ test("membership links must belong to the tenant", async () => {
       `/api/v1/tenants/${TENANT}/users/${OTHER}`,
       {
         applications: [{ applicationId: APP_ELSEWHERE, isReadOnly: false }],
+        replaceApplications: true,
       },
     );
     expect(foreign.statusCode).toBe(400);
     expect(foreign.json().error.message).toBe(
       "An application does not belong to this tenant.",
     );
-    expect(user.updateTenantUser).not.toHaveBeenCalled();
-
-    // Upstream cannot report a member's own application links (ADR 042), so
-    // an update must state them and never echoes what Get returned.
-    const missing = await call(
-      "PATCH",
-      `/api/v1/tenants/${TENANT}/users/${OTHER}`,
-      { isGatewayAdmin: true },
-    );
-    expect(missing.statusCode).toBe(400);
     const duplicated = await call(
       "PATCH",
       `/api/v1/tenants/${TENANT}/users/${OTHER}`,
@@ -322,27 +313,89 @@ test("membership links must belong to the tenant", async () => {
           { applicationId: APP_IN_TENANT, isReadOnly: true },
           { applicationId: APP_IN_TENANT, isReadOnly: false },
         ],
+        replaceApplications: true,
       },
     );
     expect(duplicated.statusCode).toBe(400);
     expect(user.updateTenantUser).not.toHaveBeenCalled();
+  } finally {
+    await app.close();
+  }
+});
 
-    const ok = await call("PATCH", `/api/v1/tenants/${TENANT}/users/${OTHER}`, {
+// Regression for ADR 042: the fake member already holds a read-only link to
+// APP_IN_TENANT, as an existing scoped user would. Upstream replaces
+// application assignments on every update and cannot report them, so no
+// update may reach ChirpStack without an explicit, confirmed full list.
+test("editing an existing scoped member never silently revokes or grants applications", async () => {
+  const { app, user, call } = await signedIn("tenant-admin");
+  const url = `/api/v1/tenants/${TENANT}/users/${OTHER}`;
+  try {
+    const detail = await call("GET", url);
+    expect(detail.statusCode).toBe(200);
+    expect(detail.json()).not.toHaveProperty("applications");
+    const reads = user.getTenantUser.mock.calls.length;
+
+    for (const body of [
+      { isGatewayAdmin: true },
+      { isGatewayAdmin: true, applications: [] },
+      { isGatewayAdmin: true, replaceApplications: true },
+      {
+        isGatewayAdmin: true,
+        applications: [{ applicationId: APP_IN_TENANT, isReadOnly: true }],
+        replaceApplications: false,
+      },
+      { deviceProfiles: [] },
+    ]) {
+      const refused = await call("PATCH", url, body);
+      expect(refused.statusCode, JSON.stringify(body)).toBe(428);
+      expect(refused.json().error.code).toBe("PRECONDITION_FAILED");
+    }
+    expect(user.getTenantUser.mock.calls.length).toBe(reads);
+    expect(user.updateTenantUser).not.toHaveBeenCalled();
+
+    // Confirmed: exactly the stated list is written, never the list Get
+    // returned, and flags and device profile links carry over.
+    const keep = [{ applicationId: APP_IN_TENANT, isReadOnly: true }];
+    const kept = await call("PATCH", url, {
       isGatewayAdmin: true,
-      applications: [],
+      applications: keep,
+      replaceApplications: true,
     });
-    expect(ok.statusCode).toBe(200);
-    // Flags and device profile links carry over; application links are
-    // exactly what the caller sent, not the tenant-wide list Get returned.
-    expect(user.updateTenantUser).toHaveBeenCalledWith(
+    expect(kept.statusCode).toBe(200);
+    expect(user.updateTenantUser).toHaveBeenLastCalledWith(
       expect.objectContaining({
         isGatewayAdmin: true,
         isDeviceAdmin: true,
-        applications: [],
+        applications: keep,
+        deviceProfiles: [],
       }),
       expect.anything(),
     );
-    expect(ok.json()).not.toHaveProperty("applications");
+    expect(kept.json()).not.toHaveProperty("applications");
+
+    user.getTenantUser.mockResolvedValueOnce({
+      tenantUser: {
+        tenantId: TENANT,
+        userId: OTHER,
+        email: "member@example.invalid",
+        isAdmin: false,
+        isDeviceAdmin: false,
+        isGatewayAdmin: false,
+        // What v4.20.2 returns: another member's link, with no owner.
+        applications: [{ applicationId: APP_ELSEWHERE, isReadOnly: false }],
+        deviceProfiles: [],
+      },
+    } as never);
+    const cleared = await call("PATCH", url, {
+      applications: [],
+      replaceApplications: true,
+    });
+    expect(cleared.statusCode).toBe(200);
+    expect(user.updateTenantUser).toHaveBeenLastCalledWith(
+      expect.objectContaining({ applications: [] }),
+      expect.anything(),
+    );
   } finally {
     await app.close();
   }

@@ -278,21 +278,42 @@ export function registerAdminRoutes(
     session,
     async (request, reply) => {
       const { tenantId, userId } = params.tenantUser.parse(request.params);
-      const body = tenantUserPatch.parse(request.body);
+      const { replaceApplications, applications, ...body } =
+        tenantUserPatch.parse(request.body);
+      // Fail closed (ADR 042): upstream replaces application assignments on
+      // every update and cannot tell us the current ones, so nothing is
+      // written unless the caller states the full list and confirms it.
+      if (replaceApplications !== true || applications === undefined) {
+        throw new AppError(
+          428,
+          "PRECONDITION_FAILED",
+          "Saving a membership replaces all of the member's application assignments, and ChirpStack v4.20.2 cannot report the current ones. Send the complete list in applications and set replaceApplications to true.",
+        );
+      }
       const result = await asUser(request, reply, async (user, options) => {
         const current = await user.getTenantUser(tenantId, userId, options);
         if (!current.tenantUser) throw notFound("membership");
-        await checkLinks(user, tenantId, body, options);
-        // body.applications is required and always replaces what Get
-        // returned: v4.20.2 lists every member's links there (ADR 042).
+        await checkLinks(user, tenantId, { ...body, applications }, options);
+        // Never merged from Get: v4.20.2 lists every member's links there.
         await user.updateTenantUser(
-          { ...current.tenantUser, ...changes(body), tenantId, userId },
+          {
+            ...current.tenantUser,
+            ...changes(body),
+            applications,
+            tenantId,
+            userId,
+          },
           options,
         );
         return user.getTenantUser(tenantId, userId, options);
       });
       request.log.info(
-        { event: "tenant-user-update", tenantId, userId },
+        {
+          event: "tenant-user-update",
+          tenantId,
+          userId,
+          applicationAssignments: applications.length,
+        },
         "admin",
       );
       return toTenantUserDetail(result);

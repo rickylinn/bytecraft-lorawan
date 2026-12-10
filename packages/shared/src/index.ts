@@ -331,17 +331,20 @@ export const tenantUserAdd = z
 export type TenantUserAdd = z.infer<typeof tenantUserAdd>;
 
 /**
- * `applications` is required: upstream cannot report a member's current
- * application links (ADR 042), so every update states them and Bytecraft
- * never writes back links it read.
+ * ChirpStack v4.20.2 UpdateTenantUser always deletes and re-creates the
+ * member's application assignments, and no RPC available to an administrator
+ * reports a member's current ones (ADR 042). Every update therefore states
+ * the complete new assignment list and must confirm the replacement with
+ * `replaceApplications: true`; the API refuses (428) otherwise.
  */
 export const tenantUserPatch = z
   .object({
     isAdmin: permissions.isAdmin.optional(),
     isDeviceAdmin: permissions.isDeviceAdmin.optional(),
     isGatewayAdmin: permissions.isGatewayAdmin.optional(),
-    applications: applicationLinks,
     deviceProfiles: deviceProfileLinks.optional(),
+    applications: applicationLinks.optional(),
+    replaceApplications: z.boolean().optional(),
   })
   .strict();
 export type TenantUserPatch = z.infer<typeof tenantUserPatch>;

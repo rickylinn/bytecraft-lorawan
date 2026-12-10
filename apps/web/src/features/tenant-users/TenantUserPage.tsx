@@ -1,12 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tenantUserDetail } from "@bytecraft/shared";
-import {
-  CircleCheck,
-  Info,
-  LoaderCircle,
-  TriangleAlert,
-  UserMinus,
-} from "lucide-react";
+import { CircleCheck, Info, TriangleAlert, UserMinus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -21,7 +15,13 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { tenantAccess } from "@/lib/access";
 import { api } from "@/lib/api";
-import { keys, tenantQuery, tenantUserQuery, useMe } from "@/lib/queries";
+import {
+  keys,
+  optionsQuery,
+  tenantQuery,
+  tenantUserQuery,
+  useMe,
+} from "@/lib/queries";
 import { formatTimestamp } from "@/lib/utils";
 import { MutationError } from "@/features/forms/MutationError";
 import { UnsavedChangesGuard } from "@/features/forms/useUnsavedChanges";
@@ -91,6 +91,7 @@ function MemberEditor({
   const [initial, setInitial] = useState<Permissions>(() => pick(member));
   const [value, setValue] = useState(initial);
   const [removing, setRemoving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const dirty = JSON.stringify(value) !== JSON.stringify(initial);
@@ -98,8 +99,14 @@ function MemberEditor({
 
   const save = useMutation({
     mutationFn: () =>
-      api(base, { method: "PATCH", body: value, schema: tenantUserDetail }),
+      api(base, {
+        method: "PATCH",
+        // Explicit, confirmed replacement (ADR 042): never sent unconfirmed.
+        body: { ...value, replaceApplications: true },
+        schema: tenantUserDetail,
+      }),
     onSuccess: (updated) => {
+      setConfirming(false);
       // What was just written is the only known state of the links.
       const saved = pick(updated, value.applications);
       setInitial(saved);
@@ -176,7 +183,7 @@ function MemberEditor({
               </AlertTitle>
             </Alert>
           )}
-          <MutationError error={save.error} />
+          {!confirming && <MutationError error={save.error} />}
           {save.isSuccess && !dirty && (
             <Alert variant="success">
               <CircleCheck />
@@ -196,12 +203,14 @@ function MemberEditor({
                 <Alert>
                   <Info />
                   <AlertTitle>
-                    ChirpStack v4.20.2 cannot report which applications this
-                    member is linked to.
+                    Current application assignments are unknown.
                   </AlertTitle>
                   <AlertDescription>
-                    Saving replaces the member&apos;s application links with the
-                    list below. Add every application they should keep.
+                    ChirpStack v4.20.2 cannot report which applications this
+                    member is assigned to, and every save replaces them. The
+                    list below is what the member will have after saving;
+                    existing assignments not listed are removed. You will be
+                    asked to confirm.
                   </AlertDescription>
                 </Alert>
               )
@@ -210,10 +219,12 @@ function MemberEditor({
           {canEdit && (
             <div className="flex gap-2">
               <Button
-                disabled={!dirty || save.isPending}
-                onClick={() => save.mutate()}
+                disabled={save.isPending}
+                onClick={() => {
+                  save.reset();
+                  setConfirming(true);
+                }}
               >
-                {save.isPending && <LoaderCircle className="animate-spin" />}
                 Save permissions
               </Button>
               <Button
@@ -227,6 +238,45 @@ function MemberEditor({
           )}
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={(open) => !save.isPending && setConfirming(open)}
+        title="Replace application assignments?"
+        description={
+          <>
+            <p>
+              ChirpStack v4.20.2 saves a membership by replacing all of{" "}
+              <strong className="text-foreground">{member.email}</strong>
+              &apos;s application assignments in {tenantName}, and it cannot
+              report the current ones. Any existing assignment not listed here
+              is removed.
+            </p>
+            <p className="font-medium text-foreground">
+              After saving, the member will have:
+            </p>
+            {value.applications.length === 0 ? (
+              <p>No application assignments.</p>
+            ) : (
+              <ul className="list-disc pl-5">
+                {value.applications.map((link) => (
+                  <li key={link.applicationId}>
+                    <ApplicationName
+                      tenantId={tenantId}
+                      id={link.applicationId}
+                    />{" "}
+                    ({link.isReadOnly ? "read only" : "can edit"})
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        }
+        confirmText="replace"
+        confirmLabel="Replace and save"
+        pending={save.isPending}
+        error={<MutationError error={save.error} />}
+        onConfirm={() => save.mutate()}
+      />
       <ConfirmDialog
         open={removing}
         onOpenChange={setRemoving}
@@ -252,4 +302,10 @@ function MemberEditor({
       />
     </>
   );
+}
+
+function ApplicationName({ tenantId, id }: { tenantId: string; id: string }) {
+  const options = useQuery(optionsQuery(tenantId, "applications", ""));
+  const name = options.data?.items.find((item) => item.id === id)?.name;
+  return name ?? <span className="font-mono text-xs">{id}</span>;
 }
