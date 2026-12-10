@@ -323,6 +323,22 @@ beforeAll(async () => {
     { tenantId: tenantA.tenantId },
     createToken,
   );
+  // An account in no tenant, for the administration browser flows.
+  const spare = {
+    email: `spare-${tag}@example.invalid`,
+    password: randomBytes(24).toString("hex"),
+  };
+  await lab.unary(
+    users.create.bind(users),
+    {
+      user: User.create({ email: spare.email, isActive: true }),
+      password: spare.password,
+      tenants: [],
+    },
+    "write",
+    {},
+    createToken,
+  );
   writeFileSync(
     `${fixtureDirectory}/e2e.json`,
     JSON.stringify({
@@ -334,6 +350,7 @@ beforeAll(async () => {
         regular: actors.get("regular-user")!.credential,
         other: otherUser.credential,
         password: passwordUser.credential,
+        spare,
       },
     }),
     { mode: 0o600 },

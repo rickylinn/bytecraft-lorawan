@@ -6,7 +6,7 @@ Last updated 2026-12-10 by Claude Code.
 
 - M1 (Docker foundation and gRPC proof): **Approved.** Merged into `main` by squash through PR #2 at the owner's choice, so author metadata stays on the GitHub noreply identity. The individual M1 commits (`123cc69`, `5c51b63`, `6e9afac`, `b04c565`, `0310d9e`, `04c9b7c` and this documentation commit) remain viewable on PR #2.
 - M2 (auth, application shell and navigation): **Approved** after the owner's manual review; squash-merged into `main` through PR #3. Evidence: [M2 verification](M2_VERIFICATION.md).
-- M3 (administration): authorized by the owner; starts on `milestone/m3-administration` from the updated `main`. Do not merge M3 or start M4 without explicit owner approval.
+- M3 (administration): **Awaiting approval.** Implemented on `milestone/m3-administration` with a draft PR to `main`. Evidence: [M3 verification](M3_VERIFICATION.md). Do not merge M3 or start M4 without explicit owner approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -23,6 +23,16 @@ Last updated 2026-12-10 by Claude Code.
 - `apps/web`: router (`src/app/router.tsx`), shell (`src/features/shell`), sign-in, Tenants, tenant overview, Account; navigation gated by role and delivered milestone in `src/lib/access.ts` (add a milestone to `DELIVERED` when its pages land).
 - `tests/e2e-stack` + `playwright.stack.config.ts`: real-upstream browser suite run by `infra/scripts/test-stack.sh` (renamed from `test-m1.sh`), which also checks restart invalidation and scans logs for every fixture password.
 - Dependencies respect the workspace `minimumReleaseAge`; never add `minimumReleaseAgeExclude` entries without owner approval — pin the previous release instead.
+
+## M3 delivered
+
+- `packages/chirpstack-client`: facade methods for TenantService (Create/Update/Delete, memberships), UserService and the internal API key RPCs; application and device-profile option lists.
+- `apps/api/src/routes/admin.ts`: 22 routes (see [API_SPEC](API_SPEC.md)). PATCH routes get, merge, update, get (ADR 038). AddUser is gated by a live Profile check and links are validated first (ADR 036). Duplicates are pre-checked because v4.20.2 reports them as INTERNAL (ADR 037). Self-lockout guards and scoped key revocation (ADR 039). Audit events are logged without tokens.
+- `apps/web`: tenant create/edit/delete (typed-name confirmation), tenant users list and member permission editor, global users (create, edit, set password, delete), global and tenant API keys with a one-time token reveal. Shared primitives: dialogs, confirm dialog, pager, mutation error (unknown outcome after timeouts), unsaved-changes guard.
+- `packages/shared` `newPassword` mirrors upstream's 8–128 byte rule (ADR 040), also used by the M2 account form.
+- Tests: `apps/api/src/admin.test.ts`, `packages/shared/src/index.test.ts`, `packages/chirpstack-client/src/admin.integration.ts` and `tests/e2e-stack/admin.spec.ts`; the stack fixture now seeds a spare user in no tenant.
+- Upstream defect (ADR 042): GetTenantUser returns every member's application links, so member application links are write-only in Bytecraft and each save replaces them.
+- Gaps (ADR 041): no "tenants of a user" view, no search in user or API key lists, no key creation time or last use.
 
 ## 401/403 contract (ADR 029)
 
@@ -55,7 +65,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Implement M3 (tenants, users, memberships, API keys) on `milestone/m3-administration` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M3 progresses.
+Wait for the owner's review of M3 on the demo deployment and the draft PR. On approval: mark ADRs 036–041 and M3 approved, squash-merge with the owner's noreply identity, sync `main` and start M4 (gateways) only when the owner authorizes it.
 
 ## Local demo deployment
 

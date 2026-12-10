@@ -7,7 +7,10 @@ type Fixture = {
   tenantA: { id: string; name: string };
   tenantB: { id: string; name: string };
   tag: string;
-  users: Record<"tenantAdmin" | "regular" | "other" | "password", Credential>;
+  users: Record<
+    "tenantAdmin" | "regular" | "other" | "password" | "spare",
+    Credential
+  >;
 };
 
 const directory = process.env.BYTECRAFT_M1_LAB_DIR;
@@ -67,3 +70,22 @@ export async function capture(page: Page, name: string) {
   if (!directory) return;
   await page.screenshot({ path: `${directory}/${name}.png`, fullPage: true });
 }
+
+/** Same-origin API call with the session's CSRF token, as the web app sends it. */
+export async function apiCall(
+  page: Page,
+  method: "GET" | "POST" | "PATCH" | "DELETE",
+  path: string,
+  data?: object,
+) {
+  const origin = new URL(page.url()).origin;
+  const me = await page.request.get("/api/v1/auth/me");
+  const csrf = (await me.json()).session.csrfToken as string;
+  return page.request.fetch(path, {
+    method,
+    headers: { origin, "x-csrf-token": csrf },
+    ...(data && { data }),
+  });
+}
+
+export const unique = () => Math.random().toString(36).slice(2, 8);

@@ -7,7 +7,7 @@ The fresh checkout contained the specification archive. No previous implementati
 | M0 Discovery/foundation | Approved | Owner accepted baseline and evidence. PR #1 merged at `cbed540` after the Foundation check passed. |
 | M1 Docker + gRPC proof | Approved | Owner approved ADR 017 and authorized the merge once checks passed. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #2. |
 | M2 Auth + UI shell | Approved | Owner reviewed the running bundled deployment and approved. Local arm64 and GitHub amd64 runtime suites pass (run 48516787453). Squash-merged via PR #3. [M2 verification](M2_VERIFICATION.md) |
-| M3 Administration | In progress | Owner authorized after M2. Tenant, user, membership and API key workflows. |
+| M3 Administration | Awaiting approval | Tenant CRUD, global users, tenant memberships with permissions and links, global and tenant API keys on the real v4.20.2 API. Draft PR on `milestone/m3-administration`; not merged. [M3 verification](M3_VERIFICATION.md) |
 | M4 Gateways | Pending | Real CRUD and metrics |
 | M5 Device profiles | Pending | Templates and radio parameters |
 | M6 Applications | Pending | Integrations |

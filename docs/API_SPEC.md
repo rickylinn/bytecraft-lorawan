@@ -11,7 +11,7 @@ Expose private application JSON endpoints under /api/v1, same origin as SPA. The
 - Bodies use camelCase and explicit field schemas per feature; reject unknown mutation fields to prevent mass assignment. All tenant paths validate object relationships, not merely claimed tenantId.
 - API endpoints below are route families; expand exact endpoint schemas, request/response and status examples at each milestone before implementation.
 
-## Implemented endpoints (M2)
+## Implemented endpoints (M2, M3)
 
 The authoritative schema is [openapi.json](openapi.json), generated from `packages/shared` and checked against the registered routes in CI.
 
@@ -24,6 +24,26 @@ The authoritative schema is [openapi.json](openapi.json), generated from `packag
 | `POST /auth/password` | Yes + CSRF | 204 | 400 wrong current password or same password, 429 |
 | `GET /tenants` | Yes | 200 `{ items, totalCount, limit, offset }`, upstream-filtered for non-admins | 400 query |
 | `GET /tenants/:tenantId` | Yes | 200 tenant detail | 400 id, 403 `ACCESS_DENIED` (also for unknown IDs, ADR 029) |
+
+### Administration (M3)
+
+Every write needs the session and the CSRF header, runs once with the 10 s write deadline and is authorized by ChirpStack with the caller's own token. `T` = `/tenants/:tenantId`. Lists take `limit` (1–100, default 25) and `offset`.
+
+| Route | Upstream RPCs | Success | Notable errors |
+|---|---|---|---|
+| `POST /tenants` | TenantService Create | 201 `{ id }` | 400 body (name, limits 0–2147483647, DevAddr prefix `8hex/len`), 403 non-admin |
+| `PATCH T` | Get, Update, Get (ADR 038) | 200 tenant detail | 400 empty patch, 403 |
+| `DELETE T` | Delete | 204 | 403 |
+| `GET T/users` | TenantService ListUsers | 200 page of members | 403 |
+| `POST T/users` | Profile, application/device-profile lists, ListUsers, AddUser (ADR 036/037) | 204 | 400 foreign link, 403 not tenant admin (no upstream lookup), 404 unknown email, 409 already a member |
+| `GET/PATCH/DELETE T/users/:userId` | GetUser; Get, Update, Get; DeleteUser | 200 member detail without application links / 204 | 400 foreign or duplicate link, or missing `applications` (required on PATCH, ADR 042), 403 |
+| `GET /users` | UserService List | 200 page | 403 non-admin |
+| `POST /users` | List, Create | 201 `{ id }` | 400 email or password (8–128 bytes, ADR 040), 409 email taken |
+| `GET/PATCH/DELETE /users/:userId` | Get; Get, List, Update, Get; Delete | 200 / 204 | 400 self-lockout (ADR 039), 409 email taken |
+| `POST /users/:userId/password` | UpdatePassword | 204 | 400 own account (use `/auth/password`) |
+| `GET/POST /api-keys`, `DELETE /api-keys/:keyId` | InternalService ListApiKeys, CreateApiKey, DeleteApiKey (global keys) | 200 page / 201 `{ id, token }` once / 204 | 403 non-admin, 404 key not in scope |
+| `GET/POST T/api-keys`, `DELETE T/api-keys/:keyId` | Same, tenant-scoped | as above | 403 not a tenant admin for writes, 404 key not in this tenant |
+| `GET T/applications`, `GET T/device-profiles` | ApplicationService List, DeviceProfileService List | 200 `{ items: [{ id, name }] }` with `search` | 403 |
 
 All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
 
