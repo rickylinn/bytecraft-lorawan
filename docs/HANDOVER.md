@@ -4,24 +4,36 @@ Last updated 2026-12-10.
 
 ## Current milestone and approval
 
-M0, Discovery and project foundation, is in progress. M1 requires owner approval after M0 acceptance.
+**M0, Discovery and project foundation, is awaiting owner approval.** The local acceptance checks ran against the pinned development toolchain and disposable ChirpStack stack. M1 is gated on approval of the baseline and inventory.
 
-## Git and synchronization
+## Git and GitHub synchronization
 
-This is a fresh checkout. The starting directory contained instructions and specifications only. The earlier commit IDs are historical notes in `PROGRESS.md`. The new Git history starts on `main`, followed by `milestone/m0-discovery`.
+- Active branch `milestone/m0-discovery`. The public remote is [rickylinn/bytecraft-lorawan](https://github.com/rickylinn/bytecraft-lorawan).
+- `5a82c4d` initialized `main` with the reviewed specification archive. `ddb795a` introduced the M0 workspace. Both commits were independently verified on their remote refs.
+- The tip checkpoint `docs: record verified ChirpStack baseline and M0 parity` contains this handover and the acceptance evidence. Use `git log -1 --oneline` for the tip and `gh pr view milestone/m0-discovery` for the review and synchronization state.
 
-## Completed work and changed files
+## Delivered and modified files
 
-- Initialized Git on `main`. Added `.gitignore` and reconciled instructions, the README and specifications with the approved public repository. Claude Code delegates to `AGENTS.md`.
-- Confirmed Git and GitHub CLI availability. The authenticated GitHub account was verified with `gh auth status --hostname github.com` and `gh api user`. The repository lookup returned 404. Record the new remote and sync state after setup.
-- Independently inspected the local Docker Desktop image and registry manifest for ChirpStack 4.20.2. Both returned the digest supplied by the owner. Retrieved the release source from the full upstream commit. The scaffold and source verification are in progress.
+- Root Node/pnpm, frozen workspace lockfile, strict TypeScript, ESLint, Prettier, Vitest and Playwright configuration.
+- `apps/web`, `apps/api` and `tests/e2e` for the minimal React/Vite/Tailwind page, Fastify foundation endpoint and same-origin smoke coverage.
+- `Dockerfile.dev`, `compose.dev.yaml`, `compose.baseline.yaml` and `infra/chirpstack-baseline` for separate Bytecraft development and upstream verification.
+- `.github/workflows/foundation.yml` for pull-request checks. The GitHub check status is available in the pull request.
+- `docs/CHIRPSTACK_API.md`, `docs/CHIRPSTACK_PROTO.sha256`, and `docs/CHIRPSTACK_PARITY.md` contain exact provenance, 90 route entries, 153 UI-linked RPC mappings and two explicitly required API-only actions. Decisions, API/security plans and README reflect the new evidence.
 
-## Checks
+## Test evidence
 
-- Initial `git status --short --branch` found no Git repository. `git init -b main` succeeded.
-- Initial file enumeration found no app, tests, lockfile or prior PoC.
-- Docker Desktop and GitHub/npm network access required execution outside the default sandbox. No credentials were copied into the workspace.
+| Command or verification | Observed result |
+|---|---|
+| `pnpm install`; container `pnpm install --frozen-lockfile` | Passed on the exact Node.js 24.24.0/pnpm 11.29.0 toolchain. |
+| `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Passed. Vitest passed one check after restricting unit collection to unit tests. |
+| `pnpm exec playwright install chromium`, `pnpm test:e2e` | Passed. Chromium verified the built web heading and proxied API response. |
+| `pnpm audit --audit-level high` | Completed with no known vulnerabilities reported. |
+| `docker compose -f compose.dev.yaml config --quiet` and isolated `up -d --build` | Passed on Linux arm64. Loopback HTTP returned the expected HTML title and `/api` JSON. |
+| Baseline Compose `config --quiet`, `up -d --wait` and `exec -T chirpstack /usr/bin/chirpstack --version` | Passed. ChirpStack reported 4.20.2; Chromium showed its login form. |
+| `shasum -a 256 -c`, `protoc`, `cmp`, `diff -qr` and `tsc` as recorded in the baseline | 20 upstream files matched. The descriptor and 17 generated files reproduced byte-for-byte. Strict client compile succeeded. Only the upstream FUOTA unused-import warning was emitted. |
+| Generated native gRPC probe | Public Settings succeeded. Protected anonymous requests and invalid login were rejected. The disposable administrator's own user JWT worked for Profile, GetVersion and Tenant.List. |
+| Public commit review and `git diff --cached --check` | Reviewed file lists and tracked text for credentials/private material. Used GitHub noreply metadata. Historical checkpoint commits from the archive are reference material only. |
 
 ## Remaining work and exact next action
 
-Create or verify the approved public GitHub repository, synchronize the reviewed specification commit, switch to the M0 milestone branch, and continue exact source inventory, toolchain, scaffold and disposable Docker checks. Update this handover and `PROGRESS.md` at the next checkpoint.
+After explicit approval, begin M1 by integrating the generated client behind a typed transport with deadlines, TLS and per-user metadata. Prove both deployment modes and the positive and negative role matrix with two tenants before feature UI work. Linux amd64 baseline startup, federated login, streams, gateway hardware and on-air operations remain unverified. The fixture uses disposable state and no live gateway.

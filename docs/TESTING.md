@@ -38,6 +38,8 @@ Streams test auth before creating upstream RPC, disconnect cancellation, logout,
 
 ## CI expectations
 
+The M0 Foundation workflow runs on pull requests with read-only repository permissions, a frozen lockfile, source checks, a Chromium smoke test and development Compose parsing. Real identity, upstream feature and deployment acceptance checks are added at their respective milestones.
+
 Root scripts: pnpm format:check, lint, typecheck, test, build, test:integration, test:e2e, and documented Docker config/build/smoke commands. Implement scripts milestone by milestone (never add no-op checks). CI on pull requests runs fast checks and builds; integration job spins dedicated stack, runs real tests, collects sanitized artifacts, tears down only its own resources. E2E job exercises required flows. Production publishing and deployment require separate owner approval. Avoid external secrets and repository modifications from untrusted PRs.
 
 ## Release evidence

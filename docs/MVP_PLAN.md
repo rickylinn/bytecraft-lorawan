@@ -41,7 +41,7 @@ F06/F14/F17/F18. Real resource summaries, metrics/link stats, upstream gRPC stre
 **Acceptance:** T10/T12, real API-backed aggregates with correct scope, server streams bounded and canceled, permission loss handled, truthful unknown/gap displays. Hardware-dependent streams flagged if not tested.
 
 ## M9 — Multicast, relay and remaining baseline features
-F15/F16/F21. Complete group CRUD, membership, queue and relay workflows and any remaining parity actions identified in M0. No hidden scope reductions.
+F15/F16/F21. Complete group CRUD, membership, queue, device and gateway relay workflows, FUOTA and any remaining parity actions identified in M0. No hidden scope reductions.
 **Acceptance:** T11/T17 and role/negative tests, confirm target groups/members for mutations, complete action-level parity evidence or explicit owner-approved exception.
 
 ## M10 — Release readiness and documentation

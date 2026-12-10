@@ -1,44 +1,60 @@
 # ChirpStack API integration and parity baseline
 
-## 1. Upstream references (consulted 2026-12-10)
+## Verified baseline
 
-- [Official gRPC guide](https://www.chirpstack.io/docs/chirpstack/api/grpc.html)
-- [v4 API changes](https://www.chirpstack.io/docs/v4-breaking-changes.html)
-- [Upstream API proto directory at candidate v4.20.2](https://github.com/chirpstack/chirpstack/tree/v4.20.2/api/proto/api)
-- [InternalService definitions at candidate v4.20.2](https://github.com/chirpstack/chirpstack/blob/v4.20.2/api/proto/api/internal.proto)
-- [DeviceService definitions at candidate v4.20.2](https://github.com/chirpstack/chirpstack/blob/v4.20.2/api/proto/api/device.proto)
-- [Upstream UI source at candidate v4.20.2](https://github.com/chirpstack/chirpstack/tree/v4.20.2/ui)
-- [Tenant model](https://www.chirpstack.io/docs/chirpstack/use/tenants.html)
-- [Device profiles](https://www.chirpstack.io/docs/chirpstack/use/device-profiles.html)
-- [Devices](https://www.chirpstack.io/docs/chirpstack/use/devices.html)
-- [Device-profile templates](https://www.chirpstack.io/docs/chirpstack/use/device-profile-templates.html)
-- [Docker example](https://github.com/chirpstack/chirpstack-docker)
+| Item | Pin and evidence |
+|---|---|
+| ChirpStack release | [v4.20.2](https://github.com/chirpstack/chirpstack/releases/tag/v4.20.2), annotated tag object `872f9e7a02c37f2fe0a30e50d9b9015e4f0382bf`, [source commit](https://github.com/chirpstack/chirpstack/tree/fbdd5bf76b67807670a0240b11bffc7034ac09d5) `fbdd5bf76b67807670a0240b11bffc7034ac09d5`. OCI source/revision/version labels match. |
+| Source archive | GitHub codeload tarball at the full commit, SHA-256 `2e6dfbf6ed4a92ce4f96b38d7f91ab1e2655adb0021abcae946f816f87dd4b8a`. |
+| OCI index | `chirpstack/chirpstack:4.20.2@sha256:8dc272e14f323c1cbc437a3fda2eff6a130bea060db9eb906d3a5bbdba772f74`. The owner reported the digest after a Terminal pull. Independent local image inspection and Docker Hub manifest inspection both returned this digest. The existing local image was reused. |
+| Platform | Docker Desktop `desktop-linux`, Linux arm64 local image. Registry platform manifests are arm64 `sha256:6df180edc4f03806d85a8acb861851cf5b6ab49f8d7444958d1c9f16d7174dba` and amd64 `sha256:d9d4ce77f54888f5255dfc6a1aacbd0d3fca5a33e5dc3cab12d54ba4a7dd0c96`. Linux amd64 runtime remains pending. |
+| Protobuf | [20 upstream files and SHA-256 hashes](CHIRPSTACK_PROTO.sha256) under `api/proto`, including release-vendored Google API annotations and HTTP options. Manifest SHA-256 `ad22789c0764e1fc60e0d53f85cbd347efa6b433a4e1c2fbef171687917b12fc`. The compiler supplies Google well-known types. The API descriptor set with imports has SHA-256 `d29bd345002becbfa0d8871e02f0050ea91b5a4b83582f73731a112db217dd64`. |
+| Compose reference | [Official ChirpStack Docker example](https://github.com/chirpstack/chirpstack-docker/blob/91a7826adfc52beb3c0624adeaa8049a4645bd3a/docker-compose.yml) at commit `91a7826adfc52beb3c0624adeaa8049a4645bd3a` and [release source development example](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/docker-compose.yml). The source release example establishes the PostgreSQL 18 and Redis 8 families. The Bytecraft fixture pins the tested images by digest. |
 
-These release-tag links refer to the **proposed** baseline below. They do not constitute a completed source inventory or compatibility proof. Native gRPC uses per-call authorization metadata with a bearer credential; upstream browser UI uses gRPC-Web, while Bytecraft uses backend native gRPC. InternalService is explicitly an internal interface and is not assumed stable.
+## Exact source and client verification
 
-## 1.1 M0 candidate baseline (not owner-approved or runtime-verified)
+M0 generated and type-checked native clients in a temporary directory. M1 will integrate the generated clients into the reusable workspace adapter. Retain upstream notices and the [upstream license](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/LICENSE) when vendoring the official definitions. The M0 repository records hashes and links for the source.
 
-| Item | Candidate | Evidence / status |
-|---|---|---|
-| ChirpStack release | `v4.20.2`, source commit `fbdd5bf` | [Official release](https://github.com/chirpstack/chirpstack/releases/tag/v4.20.2), released 2026-11-26. Candidate only; owner approval pending. |
-| Container | `chirpstack/chirpstack:4.20.2` | [Official image tags](https://hub.docker.com/r/chirpstack/chirpstack/tags). Registry manifest digest not captured: local Docker Hub DNS lookup failed. Do not use the tag alone in a production asset. |
-| Proto source | `api/proto/api` at `v4.20.2` | Immutable source path linked above. File checksums and imported dependency versions not captured; source could not be fetched in this environment. |
-| Generated client | Undecided | Must be selected after exact proto/dependency checks and validated against the real release. |
-| Platform | Undetermined | Docker CLI version is available, but daemon OS/architecture was not inspected; actual pull/build evidence is pending. |
+Using the extracted release archive, run the following from `api/proto` with the repository checksum manifest path, `protoc 36.2` and the `protoc-gen-ts_proto` binary from `ts-proto 2.24.3`. The output directory must exist.
 
-This is a proposed M0 baseline to make the approval decision concrete. The release source is available in the browser, but exact OCI digests, proto checksums, generated-client reproducibility, visible UI action mapping, role behavior, and upstream RPC behavior remain unverified. No parity row below is Verified.
+```sh
+shasum -a 256 -c /path/to/bytecraft-lorawan/docs/CHIRPSTACK_PROTO.sha256
+protoc -I . --include_imports --descriptor_set_out=/tmp/bytecraft-chirpstack.pb api/*.proto
+protoc -I . \
+  --plugin=protoc-gen-ts_proto=/path/to/node_modules/.bin/protoc-gen-ts_proto \
+  --ts_proto_out=/path/to/generated \
+  --ts_proto_opt=outputServices=grpc-js,forceLong=string,esModuleInterop=true,importSuffix=.js \
+  api/*.proto
+```
 
-## 2. Compatibility proof before feature work
+Generation produced 17 TypeScript files. The compiler emitted one upstream unused-import warning in `api/fuota.proto`. The files compiled under TypeScript 6.0.3 in Node16 module mode with `@grpc/grpc-js` 1.14.7, `@bufbuild/protobuf` 2.17.0 and `@types/node` 24.19.4. `forceLong=string` preserves the range of 64-bit fields. Two clean generations yielded byte-identical output. The SHA-256 of the sorted generated-file SHA-256 manifest is `e820ccd48cfcc3641b72814d7701cd6f4a063bffed3fcce22e093a4060967e25`. Repeat these comparisons before any version change.
 
-M0/M1 must record: exact server image version/digest, upstream release tag/commit, proto path and checksum, generated client tool/version/options, dependent proto versions, supported transport modes, actual authentication method/credential lifetime, role flags, and behavior of each required internal endpoint. Test on the real pinned Docker stack, and separately against an owner-approved existing test server if available. No production writes.
+## Native gRPC fixture results
 
-Inspect release UI navigation and actions by role; inventory actual RPC mapping by reading tagged UI stores and proto definitions. Include route, control/action, message and field constraints, authorization, data presentation, failure behavior and test links. If release differs from this draft, update matrix before proceeding, and ask owner to approve significant gaps. If package lacks InternalService, generate client from exact upstream proto or use documented supported alternative; do not switch to a privileged API token or DB access.
+On the [disposable digest-pinned Linux arm64 stack](../infra/chirpstack-baseline/README.md), `chirpstack --version` reported 4.20.2. Companion binaries reported PostgreSQL 18.7, Redis 8.12.2 and Mosquitto 2.1.4. Chromium reached the upstream login form without entering credentials. The optional Gateway Bridge candidate is `chirpstack/chirpstack-gateway-bridge:4.1.2@sha256:cc820a195e739fa653c6d7fd403abe73b9b0c79b5dd4ab0f4bf9c6443470121b`, registry-verified and pending runtime validation. With generated clients, native gRPC plaintext over loopback and a five-second deadline, the runtime returned:
 
-## 3. Initial coverage matrix
+| Call | Observed result |
+|---|---|
+| `InternalService.Settings` | Anonymous OK. |
+| `InternalService.Profile`, `InternalService.GetVersion`, `TenantService.List` | Anonymous UNAUTHENTICATED. |
+| `InternalService.Login` | Invalid synthetic identity UNAUTHENTICATED. |
+| `InternalService.Login`, `InternalService.Profile`, `InternalService.GetVersion`, `TenantService.List` | Disposable upstream administrator succeeded with its own user JWT. Version was 4.20.2. The credential stayed in process memory and no secret-bearing values were logged. |
 
-All rows are **Planned / not runtime-verified**. RPC names/services below remain discovery candidates; the tagged UI has not yet been inspected action by action. M0 action inventory is therefore incomplete. Before M0 can pass, expand every visible UI action into its own row with exact request/response fields, role, Bytecraft HTTP route, milestone and test evidence. Do not claim parity from this initial table alone.
+This sample establishes baseline reachability, generated request/response encoding, and both public and protected handling. M1 still needs repeatable authentication and permission tests for global, tenant, scoped and read-only users, including two independent tenants, TLS, deadlines, deployment configurations and credentials without admin fallback.
 
-| Req | Candidate upstream service | Coverage to inventory | Milestone |
+## Internal API and release-specific risks
+
+- `InternalService` is version-dependent. Isolate login, profile, settings, dashboards, search, region metadata, keys and diagnostics behind adapter interfaces and record the upstream version used in compatibility tests.
+- The tagged [authentication interceptor](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/api/auth/mod.rs) accepts `authorization: Bearer …` and separates user identities from API keys. Tagged [JWT claims](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/api/auth/claims.rs) set a one-day user expiry. Bytecraft must apply its own shorter lifetime and clear its session on logout. Upstream UI [logout](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/ui/src/stores/SessionStore.ts#L75) clears local state. A Logout RPC is absent from the release proto.
+- `ProfileResponse` carries tenant flags, application access with read-only state and device-profile assignments. Tenant membership controls can configure scoped access. Preserve those identities and verify differing scopes against the actual RPC validators. Existing generic “tenant read-only” assumptions are insufficient.
+- Federated callbacks, external integration effects, certificate issuance, diagnostics streams and RF operations require configuration or later lab evidence. They remain source-mapped.
+- The sole pinned upstream today is v4.20.2. Use native TLS for remote upstreams. Keep exact request/response semantics and access checks tied to [the action inventory](CHIRPSTACK_PARITY.md).
+
+## Coverage by feature
+
+The [action inventory](CHIRPSTACK_PARITY.md) is the source-level M0 matrix. It maps 90 route entries, 153 UI-linked methods and two explicitly specified API-only actions. RPC names, request/response messages, server access validators, proposed Bytecraft routes and test groups are recorded for each. The feature-level requirements below preserve the Phase 1 scope.
+
+| Req | Pinned upstream service | Coverage | Milestone |
 |---|---|---|---|
 | F01 | InternalService, UserService | Login, Profile, Settings; password changes; configured OIDC/OAuth2 flows | M2 |
 | F02 | TenantService | List, Get, Create, Update, Delete | M3 |
@@ -47,11 +63,11 @@ All rows are **Planned / not runtime-verified**. RPC names/services below remain
 | F05 | GatewayService | List, Get, Create, Update, Delete; gateway cert and configuration actions | M4 |
 | F06 | GatewayService, InternalService | Metrics, region-related data, StreamGatewayFrames | M4/M8 |
 | F07 | DeviceProfileService | Profile CRUD, ADR/region selectable parameters, codec, measurements, class settings | M5 |
-| F08 | DeviceProfileTemplateService and release-specific global profile services | List, Get, Create, Update, Delete where allowed; template application/global profile selection | M5 |
+| F08 | DeviceProfileService | Vendor, device and global profiles; copy/select and lifecycle controls where the tagged UI exposes them | M5 |
 | F09 | ApplicationService | List, Get, Create, Update, Delete, tags | M6 |
 | F10 | ApplicationService | Integration list, type-specific create/get/update/delete and certificate actions | M6 |
 | F11 | DeviceService | List, Get, Create, Update, Delete, supported bulk operations | M7 |
-| F12 | DeviceService | CreateKeys, GetKeys, UpdateKeys, DeleteKeys, Activate, GetActivation, Deactivate, GetRandomDevAddr, FlushDevNonces | M7 |
+| F12 | DeviceService | CreateKeys, GetKeys, UpdateKeys, DeleteKeys, Activate, GetActivation, Deactivate, GetRandomDevAddr, FlushDevNonces. Deactivate and DeleteKeys are specified API-only actions. | M7 |
 | F13 | DeviceService | Enqueue, queue list/flush and other baseline operations | M7 |
 | F14 | DeviceService, InternalService | GetMetrics, GetLinkMetrics, StreamDeviceFrames, device event stream | M8 |
 | F15 | MulticastGroupService | CRUD; add/remove device and gateway; queue operations | M9 |
@@ -59,27 +75,9 @@ All rows are **Planned / not runtime-verified**. RPC names/services below remain
 | F17 | InternalService | GetDevicesSummary, GetGatewaysSummary, GlobalSearch; scope and availability | M8 |
 | F18 | InternalService and release-specific services | Settings, regions, ADR algorithms, enabled capabilities | M2/M5/M8 |
 | F19 | all feature services | Pagination, auth errors, validation, safe state, UI | all |
-| F21 | release-specific | Newly found UI workflows; expand list before M2 | M0, then appropriate milestone |
+| F21 | release-specific | FUOTA deployments and jobs, relay gateways, duty-cycle metrics and scoped application/profile roles | M0 source discovery, M4/M8/M9 implementation |
 
-## 3.1 Tagged UI navigation observed (partial, 2026-12-10)
-
-Sources inspected at the immutable `v4.20.2` tag: [App.tsx](https://raw.githubusercontent.com/chirpstack/chirpstack/v4.20.2/ui/src/App.tsx), [Menu.tsx](https://raw.githubusercontent.com/chirpstack/chirpstack/v4.20.2/ui/src/components/Menu.tsx), and [DeviceForm.tsx](https://raw.githubusercontent.com/chirpstack/chirpstack/v4.20.2/ui/src/views/devices/DeviceForm.tsx).
-
-| Visible area / route | Actions or controls observed | UI visibility condition | RPC and authorization status |
-|---|---|---|---|
-| `/login` | Login view | Public route | Exact auth calls and credential behavior not inspected. |
-| `/dashboard` | Network-server dashboard | `SessionStore.isAdmin()` menu branch | Dashboard data calls/fields and role enforcement not inspected. |
-| `/tenants`, `/tenants/create`, `/tenants/:tenantId/*` | Tenant list/create and nested tenant pages | Global menu is admin-only; tenant routes reached from tenant selection | Nested route/action inventory and exact methods not inspected. |
-| `/users`, `/users/create`, `/users/:userId`, `/users/:userId/password` | User list/create/edit/password-change routes | Global menu is admin-only | Exact methods, field constraints and role matrix not inspected. |
-| `/api-keys`, `/api-keys/create` | Global API key list/create routes | Global menu is admin-only | Secret reveal and exact API behavior not inspected. |
-| `/device-profiles/vendors`, `/device-profiles/vendors/:vendorId/*` | Global device-profile vendor/template area | Global menu is admin-only | Nested actions and version-specific service mapping not inspected. |
-| `/regions`, `/regions/:id` | Region list/detail | Shown in both admin and non-admin network-server menu branches | Data source and role enforcement not inspected. |
-| Tenant menu | Dashboard, users, API keys, device profiles, gateways, gateway mesh/relays, applications | Rendered when a tenant ID is selected; this is UI visibility, not proof of API authorization | Nested pages and role-specific access were not inspected. |
-| Device form (nested route not yet mapped) | Name, description, DevEUI, JoinEUI, device profile, disabled state, frame-counter validation toggle, tags, variables; QR scan can populate identifiers/profile | Form supports a disabled mode; exact role conditions for that mode not inspected | Form invokes `DeviceProfileStore.getByProfileId` with `GetDeviceProfileByProfileIdRequest`; underlying RPC mapping and authorization not inspected. |
-
-This is a partial route/navigation inventory, not the required complete action-level parity matrix. It omits nested tenant/application/gateway/device routes, forms and action buttons, all request/response schemas, failure handling, and runtime role results. UI menu visibility is not an authorization boundary; direct API calls and upstream permissions still require real-stack verification. No parity rows are marked Verified.
-
-## 4. Required adapter mechanics
+## Required adapter mechanics
 
 - Channel singleton per configured endpoint per process; per-RPC metadata created fresh for each session. No shared mutable token.
 - TLS with normal hostname/trust validation by default for remote endpoints. For bundled trusted internal network, plaintext requires explicit config, not an insecure silent fallback. Do not log metadata.
@@ -91,10 +89,10 @@ This is a partial route/navigation inventory, not the required complete action-l
 - When a full-resource update requires fetching the original object, preserve fields not edited. Do not silently drop new enum values/unknown fields; block unsafe edits when version mismatches.
 - Separate cluster/transport health from session authorization. A failed unauthorized protected call is not proof that upstream is unhealthy.
 
-## 5. Authentication investigation
+## Authentication investigation for M1
 
 Official external API auth uses API tokens. The upstream internal proto includes Login and Profile plus configured federated login routines. M1 must prove that the returned user credential can authenticate the necessary native gRPC methods and that the server enforces its own permissions for each role. Investigate API key creation and revocation, expiry semantics, logout and password changes. Record findings in decisions and matrix. If user-token reuse, federation or any workflow is not supported on the selected deployment, owner must approve alternative architecture or reduced coverage. No credential forging.
 
-## 6. Matrix state convention
+## Matrix state convention
 
 Planned → Mapped (exact tag and proto checked) → Implemented (UI + API) → Verified (real RPC, end-to-end tests, permissions); or Blocked / Not applicable / Owner-approved exception. Store test IDs, command output location, exact version, identity role and date for Verified. Maintain regression when changing upstream versions.

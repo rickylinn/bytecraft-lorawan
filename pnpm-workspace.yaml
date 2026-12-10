@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+engineStrict: true
+savePrefix: ""
+allowBuilds:
+  esbuild: true

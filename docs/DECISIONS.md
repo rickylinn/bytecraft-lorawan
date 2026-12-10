@@ -1,6 +1,6 @@
 # Architectural decision register
 
-Status definitions: Confirmed = explicitly owner-selected; Proposed = implementation default to validate; Open = unresolved decision or external dependency. Do not change confirmed direction without owner approval.
+Status definitions: Confirmed = explicitly owner-selected; Proposed = implementation default to validate; Implemented = evidence-backed M0 choice subject to the milestone gate; Open = unresolved decision or external dependency. Do not change confirmed direction without owner approval.
 
 | ADR | Status | Decision | Rationale / implications |
 |---|---|---|---|
@@ -15,16 +15,20 @@ Status definitions: Confirmed = explicitly owner-selected; Proposed = implementa
 | 009 | Confirmed | Gated milestone agent development | Explicit approval and test evidence before advancing |
 | 010 | Proposed | BFF REST + authenticated SSE, native gRPC upstream | Browser-safe contracts, server-side credentials, no upstream REST gateway |
 | 011 | Proposed | Bounded single-process session map, opaque cookies | No separate store; restart logs out users; M1 validation |
-| 012 | Proposed | Vite, React Router, TanStack Query, Zod, pnpm, Vitest, Playwright | Minimal supporting tools; exact versions M0. Candidate toolchain: Node.js 24.24.0 LTS and pnpm 11.29.0; neither is validated in this workspace yet. |
+| 012 | Proposed | Vite, React Router, TanStack Query, Zod, pnpm, Vitest, Playwright | Minimal supporting tools; M0 pins and validates Node.js 24.24.0 LTS and pnpm 11.29.0. Defer routing, queries and form/schema libraries until their first consumer. |
 | 013 | Proposed | One configured upstream per instance; user context by tenant | Avoid multi-server identity mixing and SSRF |
 | 014 | Proposed | Separate web and API images | Reuse both modes; private network and proxy |
 | 015 | Proposed | gRPC live diagnostics in Phase 1, direct MQTT ingestion later | Matches parity without premature persistence |
-| 016 | Proposed | ChirpStack v4.20.2 (`fbdd5bf`) as the first baseline | Official release page reports v4.20.2 released 2026-11-26. Candidate only; owner approval, immutable image digest, proto checksums, generator strategy, OS/architecture and runtime compatibility proof are outstanding. |
+| 016 | Implemented | ChirpStack v4.20.2 (`fbdd5bf`) as the first baseline | Independently matched OCI digest and release source, compiled the pinned protos and probed native gRPC on Linux arm64. Pending owner approval and broader M1 compatibility tests. |
 | 017 | Open | User JWT/native RPC coverage and configured OAuth/OIDC | M1 proof; blocked coverage owner decision |
 | 018 | Open | Regulatory region, actual gateway transport, broker TLS, site hostname and certificate | Operator site configuration; not a blocker to spec; choose before real deployment |
 | 019 | Open | Registry namespace, license plan and public branding clearance | Owner decides before distribution |
 | 020 | Open | Existing repository and PoC location and actual server version | Inspected provided path during M0: documentation archive only, no `.git`, source, dependencies, test setup, prior PoC or server config. No other repository assumed accessible. |
 | 021 | Open | Hardware test gateway/device and permitted downlink testing | Owner provides approval and lab setup before live operations |
+| 022 | Implemented | Small M0 React/Fastify workspace | React 19.3.1 and Vite 8.4.2 mount and build the foundation page. Tailwind 4.3.5 wires CSS compilation for future shadcn/ui components. Fastify 5.12.8 exposes the scaffold identity check. TypeScript 6.0.3, ESLint 10.16.0 with typescript-eslint 8.75.0 and Prettier 3.10.2 enforce project checks. Vitest 4.1.12 and Playwright 1.65.2 cover API injection and same-origin smoke, respectively. Versions are exact in the manifests and frozen lockfile. |
+| 023 | Implemented | Isolated Docker M0 fixtures | The development image runs the built web and API using an immutable Node base and can bind only its web ingress to loopback. The independent upstream fixture uses disposable secrets, loopback-only management and no open gateway/broker/database port. Production image and deployment contracts are M1 work. |
+| 024 | Implemented | Exact-proto TypeScript generation for native gRPC | Proved `protoc` 36.2 and `ts-proto` 2.24.3 with grpc-js output and string 64-bit fields. Tested with `@grpc/grpc-js` 1.14.7. M1 integrates the generator and isolates the version-dependent internal RPCs. |
+| 025 | Proposed | Release-specific parity additions | Include application and per-profile assignments, gateway duty-cycle metrics, gateway relays and FUOTA identified in the tagged UI. Matrix paths and milestone placement are proposals for owner review. |
 
 ## Decision change template
 ADR ID, date, proposal, context, options considered, security/compatibility impact, scope change, owner approval, files/tests affected. Record rejected alternatives and revisit only if assumptions change.

@@ -3,6 +3,8 @@
 ## 1. Distribution model
 Deliver two Compose files, both operating with the same Bytecraft images. The source repository is public. Use immutable pinned image tags and digests. Bytecraft image publication and its registry namespace require separate owner approval. Config samples and operator guides accompany images. No separate manual installation of ChirpStack, PostgreSQL, Redis or Mosquitto in bundled mode; Docker Engine/Compose v2 and host resources still required. Document site-specific setup and gateway provisioning.
 
+The M0 development image uses `compose.dev.yaml`. The [disposable ChirpStack fixture](../infra/chirpstack-baseline/README.md) is separate from the M1 deployment modes and has its own temporary project, upstream inputs and generated test-only credentials.
+
 ## 2. Services
 
 | Service | Bundled | Standalone | Responsibility |
