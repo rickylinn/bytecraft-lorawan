@@ -23,19 +23,39 @@ The last command builds the two image targets, uses both deployment modes, seeds
 
 ## Recorded results (2026-12-10)
 
-Host: macOS arm64, Node.js 24.24.0, pnpm 11.29.0, Docker 29.10.1 (Linux arm64 containers). Code commit `6e9afac`.
+### Local runtime: macOS arm64 host, Linux arm64 containers
+
+Node.js 24.24.0, pnpm 11.29.0, Docker 29.10.1. The script prints `Host architecture: arm64; Docker server: linux/arm64` and `ChirpStack image platform: linux/arm64`.
 
 | Command | Result |
 |---|---|
 | `pnpm install --frozen-lockfile` | Passed |
 | `pnpm format:check`, `pnpm lint`, `pnpm typecheck` | Passed |
-| `pnpm test` | 8 passed (API 4, transport 4: retry/sanitizing, deadline/cancel, denial vs credential mapping, 64-bit precision) |
+| `pnpm test` | 17 passed: API 4; transport 13 (read retry and sanitizing, deadline and cancellation, 9-case auth error table, write deadline without retry, 64-bit precision) |
 | `pnpm build` | Passed; generated client matched the approved fingerprint |
 | `pnpm test:e2e` | 1 passed (Chromium) |
 | `pnpm audit --audit-level high` | No known vulnerabilities |
-| `sh infra/scripts/test-m1.sh` | Passed: 10 integration tests (Login/Profile/Version/gateways, 7 role cases, concurrent identities, TLS), both modes healthy, identical images, probe output, UDP bridge listener, 503 during outage and recovery, log secret scan |
+| `sh infra/scripts/test-m1.sh` | Passed: 11 integration tests plus both modes, identical images, probe, UDP bridge listener, 503 during outage and recovery, log secret scan |
 
-The first runtime run on this host failed 9 of 10 tests: the pinned release signals denial as UNAUTHENTICATED (see [ADR 029](DECISIONS.md)) and Profile application links carry timestamps. Both were fixed in `6e9afac` and the rerun passed. Source-level checks use mocks only in the unit tests; every authorization claim comes from the real runtime run. GitHub CI runs the same suite on Linux amd64; see the PR checks.
+### GitHub Actions: Linux amd64 runtime
+
+The `Foundation` workflow runs on `ubuntu-24.04` (x86-64) for every pull request. It runs the same source suite **and** `sh infra/scripts/test-m1.sh`, which pulls the digest-pinned images, starts both deployment modes and runs the real-ChirpStack integration tests. Run [48509954597](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48509954597) on `b04c565` passed with 10/10 integration tests. Later runs on PR #2 also print the host and image platform; see the PR checks for the final head.
+
+### 401/403 contract (ADR 029), verified against the real server
+
+| Case | Upstream | Bytecraft |
+|---|---|---|
+| No credential | UNAUTHENTICATED, reason | 401 `AUTH_REQUIRED` |
+| Forged or malformed token | UNAUTHENTICATED, reason | 401 `AUTH_REQUIRED` |
+| Expired token (fixture-signed, valid signature) | UNAUTHENTICATED, `ExpiredSignature` | 401 `AUTH_REQUIRED` |
+| Deactivated user, Profile session check | UNAUTHENTICATED, empty | 401 `AUTH_REQUIRED` |
+| Valid user, insufficient permission or foreign resource | UNAUTHENTICATED, empty | 403 `ACCESS_DENIED` |
+| Deactivated user, resource call | UNAUTHENTICATED, empty | 403 `ACCESS_DENIED` (fails closed; the session layer must re-check Profile) |
+| Unknown or internal upstream error | other codes | 502 `UPSTREAM_ERROR`, no upstream text |
+
+The expired case signs claims with the disposable fixture's own API secret, so expiry is reached without waiting a day; an unexpired token signed the same way succeeds as a control. This technique exists only in the integration test against throwaway secrets.
+
+The first local runtime run on this branch failed 9 of 10 tests: the pinned release signals denial as UNAUTHENTICATED and Profile application links carry timestamps. Both were fixed in `6e9afac`. Unit tests use local stub servers; every authorization claim comes from the real runtime runs.
 
 ## Authorization and parity targets
 

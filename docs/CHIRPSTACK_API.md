@@ -47,7 +47,7 @@ This sample established baseline reachability, generated request/response encodi
 `sh infra/scripts/test-m1.sh` seeds two tenants through the official services and logs in eight distinct users. Observed behavior:
 
 - Each user's own Login JWT authenticates Internal, Gateway, Application, Device and DeviceProfile RPCs. Profile returns the tenant flags, application links (with `isReadOnly` and timestamps) and device-profile links.
-- A valid user without permission, a foreign tenant ID, a foreign gateway EUI, a foreign application or device, and an unassigned profile all return **UNAUTHENTICATED with an empty message**, not PERMISSION_DENIED. Forged tokens return UNAUTHENTICATED with a reason. Bytecraft maps the first case to `ACCESS_DENIED` (ADR 029). Existence of foreign resources is not disclosed.
+- A valid user without permission, a foreign tenant ID, a foreign gateway EUI, a foreign application or device, and an unassigned profile all return **UNAUTHENTICATED with an empty message**, not PERMISSION_DENIED. Missing, forged and expired tokens return UNAUTHENTICATED with a reason. A deactivated user gets an empty UNAUTHENTICATED from every call, including Profile. Bytecraft maps the empty case on resource calls to `ACCESS_DENIED` and keeps Profile as the session check (ADR 029). Existence of foreign resources is not disclosed.
 - GetVersion is global-administrator only. Gateway updates need tenant or gateway admin; application updates need tenant admin, device admin or a writable application link; a device-profile link grants update on that profile only.
 - TLS through a private-CA gRPC ingress preserves per-user permissions; unknown CA and hostname mismatch fail as `UPSTREAM_UNAVAILABLE`.
 

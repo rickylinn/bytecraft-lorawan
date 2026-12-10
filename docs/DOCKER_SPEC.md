@@ -82,7 +82,8 @@ Use official image families chirpstack/chirpstack, chirpstack/chirpstack-gateway
 | CHIRPSTACK_GRPC_HOST | chirpstack:8080 | host:port, fixed operator config |
 | CHIRPSTACK_GRPC_TLS | false | bundled internal only; true remote default |
 | CHIRPSTACK_GRPC_CA_FILE | /run/secrets/upstream_ca.pem | optional custom CA |
-| CHIRPSTACK_RPC_TIMEOUT_MS | 5000 | bounded default read budget |
+| CHIRPSTACK_RPC_TIMEOUT_MS | 5000 | bounded read and login budget (100–15000) |
+| CHIRPSTACK_RPC_WRITE_TIMEOUT_MS | 10000 | bounded single-attempt write budget (100–30000), never retried |
 | SESSION_IDLE_SECONDS | 1800 | bounded session idle TTL |
 | SESSION_MAX_SECONDS | 28800 | absolute lifetime |
 | LOG_LEVEL | info | no secret logging |

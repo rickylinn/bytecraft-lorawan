@@ -89,13 +89,14 @@ M0 was approved and merged in [PR #1](https://github.com/rickylinn/bytecraft-lor
 
 | Criterion | Evidence |
 |---|---|
+| Linux amd64 runtime | GitHub `ubuntu-24.04` runs `test-m1.sh` with the real digest-pinned stack on every PR, not just source checks. |
 | Both modes build and run | Same `bytecraft-api`/`bytecraft-web` image IDs in bundled and standalone projects; health, readiness and probe pass in both. |
 | Real gRPC read (T02) | User-token Profile, GetVersion, ListGateways, Get on gateway/application/device/profile against digest-pinned v4.20.2. |
-| Valid/invalid credentials | Successful login per role; wrong password and forged token give `AUTH_REQUIRED`; anonymous protected calls rejected. |
+| Valid/invalid credentials | Successful login per role. Wrong password, missing, forged and expired tokens and a deactivated user's session check give 401 `AUTH_REQUIRED`; a valid user without permission gets 403 `ACCESS_DENIED` (ADR 029). |
 | Role and tenant proof (T04) | Global admin, tenant admin, device admin, gateway admin, regular user, application read/write links and a device-profile link across two tenants, including direct foreign IDs and EUIs, and concurrent identities on one channel. |
-| Timeout and TLS (T12) | Deadline, cancellation and one bounded read retry (unit); private-CA TLS success, unknown CA and hostname mismatch (runtime); real outage gives 503 and recovers. |
+| Timeout and TLS (T12) | 5 s read and 10 s write deadlines (ADR 030), cancellation, one bounded read retry and no write retry (unit); private-CA TLS success, unknown CA and hostname mismatch (runtime); real outage gives 503 and recovers. |
 | Pinned generated client | protoc 36.2 / ts-proto 2.24.3 output fingerprint checked on every build. 64-bit fields are decimal strings; precision tested above 2^53. |
-| Explicit auth decision | ADR 017 (per-user JWT, no fallback) proposed for owner approval; ADR 029 records the denial mapping. Federation assessed, deferred to M2. |
+| Explicit auth decision | ADR 017 (per-user JWT, no fallback) approved by the owner; ADR 029 records the version-isolated denial mapping. Federation assessed and deferred. |
 | No credential leakage | Upstream messages dropped from errors; probe prints status only; service logs scanned for operator password, JWTs and bearer headers. |
 
-Exact commands and results are in [M1 verification](M1_VERIFICATION.md). Not covered: enabled OIDC/OAuth2 login, physical gateways and RF, Basics Station, backup/restore, Linux amd64 runtime outside CI.
+Exact commands and results are in [M1 verification](M1_VERIFICATION.md). Repository audit: no credentials, keys, tokens or private addresses in tracked content or history; upstream licence notices ship with the protos, region file and API image. Not covered: enabled OIDC/OAuth2 login, physical gateways and RF, Basics Station, backup/restore.
