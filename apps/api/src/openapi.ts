@@ -1,19 +1,36 @@
 import { z } from "zod";
 import type { ZodType } from "zod";
 import {
+  apiKeyCreate,
+  apiKeyCreated,
+  apiKeyList,
   authSettings,
+  createdResponse,
   errorBody,
   listQuery,
   loginRequest,
   meResponse,
+  pageQuery,
   passwordChangeRequest,
+  passwordReset,
+  resourceOptionList,
   tenantDetail,
+  tenantInput,
   tenantList,
+  tenantPatch,
+  tenantUserAdd,
+  tenantUserDetail,
+  tenantUserList,
+  tenantUserPatch,
+  userCreate,
+  userDetail,
+  userList,
+  userPatch,
   uuid,
 } from "@bytecraft/shared";
 
 type Route = {
-  method: "get" | "post";
+  method: "get" | "post" | "patch" | "delete";
   path: string;
   summary: string;
   session: boolean;
@@ -23,6 +40,8 @@ type Route = {
   body?: ZodType;
   /** undefined: 204 No Content. */
   response?: ZodType;
+  /** Success status when a response body is returned (default 200). */
+  status?: 200 | 201;
   errors: number[];
 };
 
@@ -88,7 +107,206 @@ export const apiRoutes: Route[] = [
     response: tenantDetail,
     errors: [400, 401, 403, 404, 503, 504],
   },
+  ...adminRoutes(),
 ];
+
+function adminRoutes(): Route[] {
+  const tenant = z.object({ tenantId: uuid });
+  const user = z.object({ userId: uuid });
+  const member = z.object({ tenantId: uuid, userId: uuid });
+  const read = [400, 401, 403, 404, 503, 504];
+  const write = [400, 401, 403, 404, 409, 503, 504];
+  const route = (r: Omit<Route, "session" | "csrf">): Route => ({
+    ...r,
+    session: true,
+    ...(r.method !== "get" && { csrf: true }),
+  });
+  return [
+    route({
+      method: "post",
+      path: "/api/v1/tenants",
+      summary: "Create a tenant (global administrators)",
+      body: tenantInput,
+      response: createdResponse,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "patch",
+      path: "/api/v1/tenants/{tenantId}",
+      summary: "Update tenant fields (merged with the current tenant)",
+      params: tenant,
+      body: tenantPatch,
+      response: tenantDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: "/api/v1/tenants/{tenantId}",
+      summary: "Delete a tenant and everything in it",
+      params: tenant,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/tenants/{tenantId}/users",
+      summary: "Tenant members",
+      params: tenant,
+      query: pageQuery,
+      response: tenantUserList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: "/api/v1/tenants/{tenantId}/users",
+      summary: "Add an existing user to the tenant by email",
+      params: tenant,
+      body: tenantUserAdd,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/tenants/{tenantId}/users/{userId}",
+      summary: "Tenant membership with application and device profile links",
+      params: member,
+      response: tenantUserDetail,
+      errors: read,
+    }),
+    route({
+      method: "patch",
+      path: "/api/v1/tenants/{tenantId}/users/{userId}",
+      summary: "Change membership permissions",
+      params: member,
+      body: tenantUserPatch,
+      response: tenantUserDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: "/api/v1/tenants/{tenantId}/users/{userId}",
+      summary: "Remove a user from the tenant",
+      params: member,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/users",
+      summary: "All users (global administrators)",
+      query: pageQuery,
+      response: userList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: "/api/v1/users",
+      summary: "Create a user",
+      body: userCreate,
+      response: createdResponse,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/users/{userId}",
+      summary: "User detail",
+      params: user,
+      response: userDetail,
+      errors: read,
+    }),
+    route({
+      method: "patch",
+      path: "/api/v1/users/{userId}",
+      summary: "Update user fields (merged with the current user)",
+      params: user,
+      body: userPatch,
+      response: userDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: "/api/v1/users/{userId}",
+      summary: "Delete a user",
+      params: user,
+      errors: write,
+    }),
+    route({
+      method: "post",
+      path: "/api/v1/users/{userId}/password",
+      summary: "Set another user's password",
+      params: user,
+      body: passwordReset,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/api-keys",
+      summary: "Global API keys (no tokens)",
+      query: pageQuery,
+      response: apiKeyList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: "/api/v1/api-keys",
+      summary: "Create a global API key; the token is returned once",
+      body: apiKeyCreate,
+      response: apiKeyCreated,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: "/api/v1/api-keys/{keyId}",
+      summary: "Revoke a global API key",
+      params: z.object({ keyId: uuid }),
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/tenants/{tenantId}/api-keys",
+      summary: "Tenant API keys (no tokens)",
+      params: tenant,
+      query: pageQuery,
+      response: apiKeyList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: "/api/v1/tenants/{tenantId}/api-keys",
+      summary: "Create a tenant API key; the token is returned once",
+      params: tenant,
+      body: apiKeyCreate,
+      response: apiKeyCreated,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: "/api/v1/tenants/{tenantId}/api-keys/{keyId}",
+      summary: "Revoke a tenant API key",
+      params: z.object({ tenantId: uuid, keyId: uuid }),
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/tenants/{tenantId}/applications",
+      summary: "Application names for membership links",
+      params: tenant,
+      query: listQuery,
+      response: resourceOptionList,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/tenants/{tenantId}/device-profiles",
+      summary: "Tenant device profile names for membership links",
+      params: tenant,
+      query: listQuery,
+      response: resourceOptionList,
+      errors: read,
+    }),
+  ];
+}
 
 const schema = (value: ZodType, io: "input" | "output") =>
   z.toJSONSchema(value, { io, unrepresentable: "any" });
@@ -112,7 +330,7 @@ export function openApiDocument() {
   for (const route of apiRoutes) {
     const responses: Record<string, unknown> = route.response
       ? {
-          200: {
+          [route.status ?? 200]: {
             description: "Success",
             content: {
               "application/json": { schema: schema(route.response, "output") },

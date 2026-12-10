@@ -92,6 +92,15 @@ export const authSettings = z.object({
 });
 export type AuthSettings = z.infer<typeof authSettings>;
 
+/** Paging for upstream lists that have no search filter. */
+export const pageQuery = z
+  .object({
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+    offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
+  })
+  .strict();
+export type PageQuery = z.infer<typeof pageQuery>;
+
 export const listQuery = z
   .object({
     limit: z.coerce.number().int().min(1).max(100).default(25),
@@ -117,6 +126,7 @@ export type TenantSummary = z.infer<typeof tenantSummary>;
 export const tenantDetail = tenantSummary.extend({
   description: z.string(),
   tags: z.record(z.string(), z.string()),
+  devAddrPrefixes: z.array(z.string()),
 });
 export type TenantDetail = z.infer<typeof tenantDetail>;
 
@@ -127,3 +137,185 @@ export const tenantList = z.object({
   offset: z.number().int(),
 });
 export type TenantList = z.infer<typeof tenantList>;
+
+/** List envelope shared by every paged endpoint. */
+export const page = <T extends z.ZodType>(item: T) =>
+  z.object({
+    items: z.array(item),
+    totalCount: z.number().int(),
+    limit: z.number().int(),
+    offset: z.number().int(),
+  });
+
+export const createdResponse = z.object({ id: uuid });
+export type CreatedResponse = z.infer<typeof createdResponse>;
+
+// ChirpStack stores counts as signed 32-bit integers; 0 means unlimited.
+const count = z.number().int().min(0).max(2_147_483_647);
+const name = z.string().trim().min(1, "Enter a name.").max(100);
+const note = z.string().max(2000);
+
+export const tags = z
+  .record(z.string().trim().min(1).max(100), z.string().max(255))
+  .refine((value) => Object.keys(value).length <= 50, "At most 50 tags.");
+
+/** DevAddr prefix as ChirpStack parses it: 8 hex digits and a length. */
+export const devAddrPrefix = z
+  .string()
+  .trim()
+  .regex(
+    /^[0-9a-fA-F]{8}\/([0-9]|[12][0-9]|3[0-2])$/,
+    "Use 8 hex digits and a length, for example 01000000/8.",
+  )
+  .transform((value) => value.toLowerCase());
+
+export const tenantInput = z
+  .object({
+    name,
+    description: z.string().max(2000),
+    canHaveGateways: z.boolean(),
+    privateGatewaysUp: z.boolean(),
+    privateGatewaysDown: z.boolean(),
+    maxGatewayCount: count,
+    maxDeviceCount: count,
+    tags,
+    devAddrPrefixes: z.array(devAddrPrefix).max(50),
+  })
+  .strict();
+export type TenantInput = z.infer<typeof tenantInput>;
+
+const nonEmpty = (value: object) => Object.keys(value).length > 0;
+
+export const tenantPatch = tenantInput
+  .partial()
+  .strict()
+  .refine(nonEmpty, "Change at least one field.");
+export type TenantPatch = z.infer<typeof tenantPatch>;
+
+// --- Global users (UserService) -------------------------------------------
+
+/** ChirpStack identities may be plain usernames such as the built-in "admin". */
+export const userLogin = z
+  .string()
+  .trim()
+  .min(1, "Enter an email address.")
+  .max(320)
+  .regex(/^\S+$/, "Remove spaces.");
+
+export const userSummary = z.object({
+  id: uuid,
+  email: z.string(),
+  isAdmin: z.boolean(),
+  isActive: z.boolean(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export type UserSummary = z.infer<typeof userSummary>;
+export const userList = page(userSummary);
+export type UserList = z.infer<typeof userList>;
+
+export const userDetail = userSummary.extend({ note: z.string() });
+export type UserDetail = z.infer<typeof userDetail>;
+
+export const userCreate = z
+  .object({
+    email: z.email("Enter a valid email address.").max(320),
+    password: z.string().min(1, "Enter a password.").max(1024),
+    note,
+    isAdmin: z.boolean(),
+    isActive: z.boolean(),
+  })
+  .strict();
+export type UserCreate = z.infer<typeof userCreate>;
+
+export const userPatch = z
+  .object({
+    email: userLogin,
+    note,
+    isAdmin: z.boolean(),
+    isActive: z.boolean(),
+  })
+  .partial()
+  .strict()
+  .refine(nonEmpty, "Change at least one field.");
+export type UserPatch = z.infer<typeof userPatch>;
+
+export const passwordReset = z
+  .object({ password: z.string().min(1, "Enter a password.").max(1024) })
+  .strict();
+export type PasswordReset = z.infer<typeof passwordReset>;
+
+// --- Tenant memberships (TenantService users) ------------------------------
+
+export const tenantUserSummary = z.object({
+  userId: uuid,
+  email: z.string(),
+  isAdmin: z.boolean(),
+  isDeviceAdmin: z.boolean(),
+  isGatewayAdmin: z.boolean(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export type TenantUserSummary = z.infer<typeof tenantUserSummary>;
+export const tenantUserList = page(tenantUserSummary);
+export type TenantUserList = z.infer<typeof tenantUserList>;
+
+const applicationLink = z.object({
+  applicationId: uuid,
+  isReadOnly: z.boolean(),
+});
+const deviceProfileLink = z.object({ deviceProfileId: uuid });
+
+export const tenantUserDetail = tenantUserSummary.extend({
+  applications: z.array(applicationLink),
+  deviceProfiles: z.array(deviceProfileLink),
+});
+export type TenantUserDetail = z.infer<typeof tenantUserDetail>;
+
+const permissions = {
+  isAdmin: z.boolean(),
+  isDeviceAdmin: z.boolean(),
+  isGatewayAdmin: z.boolean(),
+  applications: z.array(applicationLink).max(100),
+  deviceProfiles: z.array(deviceProfileLink).max(100),
+};
+
+/** Adds an existing ChirpStack user, found by email, to the tenant. */
+export const tenantUserAdd = z
+  .object({ email: userLogin, ...permissions })
+  .strict();
+export type TenantUserAdd = z.infer<typeof tenantUserAdd>;
+
+export const tenantUserPatch = z
+  .object(permissions)
+  .partial()
+  .strict()
+  .refine(nonEmpty, "Change at least one field.");
+export type TenantUserPatch = z.infer<typeof tenantUserPatch>;
+
+// --- API keys (InternalService) --------------------------------------------
+
+export const apiKeySummary = z.object({
+  id: uuid,
+  name: z.string(),
+  isReadOnly: z.boolean(),
+});
+export type ApiKeySummary = z.infer<typeof apiKeySummary>;
+export const apiKeyList = page(apiKeySummary);
+export type ApiKeyList = z.infer<typeof apiKeyList>;
+
+export const apiKeyCreate = z
+  .object({ name, isReadOnly: z.boolean() })
+  .strict();
+export type ApiKeyCreate = z.infer<typeof apiKeyCreate>;
+
+/** The token is returned exactly once; ChirpStack cannot show it again. */
+export const apiKeyCreated = z.object({ id: uuid, token: z.string() });
+export type ApiKeyCreated = z.infer<typeof apiKeyCreated>;
+
+// --- Selection options for membership links -------------------------------
+
+export const resourceOption = z.object({ id: uuid, name: z.string() });
+export type ResourceOption = z.infer<typeof resourceOption>;
+export const resourceOptionList = page(resourceOption);
+export type ResourceOptionList = z.infer<typeof resourceOptionList>;

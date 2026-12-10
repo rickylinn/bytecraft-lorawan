@@ -3,7 +3,12 @@ import { DeviceServiceClient } from "./generated/api/device.js";
 import { DeviceProfileServiceClient } from "./generated/api/device_profile.js";
 import { GatewayServiceClient } from "./generated/api/gateway.js";
 import { TenantServiceClient } from "./generated/api/tenant.js";
-import type { ListTenantsRequest } from "./generated/api/tenant.js";
+import type {
+  ListTenantsRequest,
+  Tenant,
+  TenantUser,
+} from "./generated/api/tenant.js";
+import type { User } from "./generated/api/user.js";
 import { UserServiceClient } from "./generated/api/user.js";
 import type { ListGatewaysRequest } from "./generated/api/gateway.js";
 import type { LoginRequest } from "./internal/service.js";
@@ -17,8 +22,22 @@ export type { ConnectionOptions, RequestOptions } from "./transport.js";
 export type { ProfileResponse } from "./generated/api/internal.js";
 export type {
   GetTenantResponse,
+  GetTenantUserResponse,
   ListTenantsResponse,
+  ListTenantUsersResponse,
+  Tenant,
+  TenantUser,
 } from "./generated/api/tenant.js";
+export type {
+  GetUserResponse,
+  ListUsersResponse,
+  User,
+} from "./generated/api/user.js";
+export type { ListApiKeysResponse } from "./generated/api/internal.js";
+export type { ListApplicationsResponse } from "./generated/api/application.js";
+export type { ListDeviceProfilesResponse } from "./generated/api/device_profile.js";
+
+type Page = { limit: number; offset: number };
 
 export function createChirpStackClient(config: ConnectionOptions) {
   const transport = new Transport(config);
@@ -62,6 +81,208 @@ export function createChirpStackClient(config: ConnectionOptions) {
             options,
             token,
           ),
+        // --- Tenants (create/update/delete: global admin upstream) ---
+        createTenant: (tenant: Tenant, options: RequestOptions = {}) =>
+          transport.unary(
+            tenants.create.bind(tenants),
+            { tenant },
+            "write",
+            options,
+            token,
+          ),
+        /** Replaces every field: callers must merge with a fresh Get first. */
+        updateTenant: (tenant: Tenant, options: RequestOptions = {}) =>
+          transport.unary(
+            tenants.update.bind(tenants),
+            { tenant },
+            "write",
+            options,
+            token,
+          ),
+        deleteTenant: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            tenants.delete.bind(tenants),
+            { id },
+            "write",
+            options,
+            token,
+          ),
+
+        // --- Tenant memberships ---
+        listTenantUsers: (
+          tenantId: string,
+          input: Page,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            tenants.listUsers.bind(tenants),
+            { tenantId, ...input },
+            "read",
+            options,
+            token,
+          ),
+        getTenantUser: (
+          tenantId: string,
+          userId: string,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            tenants.getUser.bind(tenants),
+            { tenantId, userId },
+            "read",
+            options,
+            token,
+          ),
+        /**
+         * v4.20.2 resolves the email before checking permission, so callers
+         * must confirm the session may add users first (ADR 036).
+         */
+        addTenantUser: (tenantUser: TenantUser, options: RequestOptions = {}) =>
+          transport.unary(
+            tenants.addUser.bind(tenants),
+            { tenantUser },
+            "write",
+            options,
+            token,
+          ),
+        /** Replaces flags and links: callers must merge with GetUser first. */
+        updateTenantUser: (
+          tenantUser: TenantUser,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            tenants.updateUser.bind(tenants),
+            { tenantUser },
+            "write",
+            options,
+            token,
+          ),
+        deleteTenantUser: (
+          tenantId: string,
+          userId: string,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            tenants.deleteUser.bind(tenants),
+            { tenantId, userId },
+            "write",
+            options,
+            token,
+          ),
+
+        // --- Global users ---
+        listUsers: (input: Page, options: RequestOptions = {}) =>
+          transport.unary(
+            users.list.bind(users),
+            input,
+            "read",
+            options,
+            token,
+          ),
+        getUser: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            users.get.bind(users),
+            { id },
+            "read",
+            options,
+            token,
+          ),
+        /** The password is sent once and never kept by Bytecraft. */
+        createUser: (
+          user: User,
+          password: string,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            users.create.bind(users),
+            { user, password, tenants: [] },
+            "write",
+            options,
+            token,
+          ),
+        /** Replaces every field: callers must merge with a fresh Get first. */
+        updateUser: (user: User, options: RequestOptions = {}) =>
+          transport.unary(
+            users.update.bind(users),
+            { user },
+            "write",
+            options,
+            token,
+          ),
+        deleteUser: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            users.delete.bind(users),
+            { id },
+            "write",
+            options,
+            token,
+          ),
+
+        // --- API keys (InternalService, version-isolated) ---
+        listApiKeys: (
+          scope: { tenantId: string } | { admin: true },
+          input: Page,
+          options: RequestOptions = {},
+        ) =>
+          internal.listApiKeys(
+            token,
+            {
+              ...input,
+              isAdmin: "admin" in scope,
+              tenantId: "tenantId" in scope ? scope.tenantId : "",
+            },
+            options,
+          ),
+        createApiKey: (
+          scope: { tenantId: string } | { admin: true },
+          input: { name: string; isReadOnly: boolean },
+          options: RequestOptions = {},
+        ) =>
+          internal.createApiKey(
+            token,
+            {
+              id: "",
+              ...input,
+              isAdmin: "admin" in scope,
+              tenantId: "tenantId" in scope ? scope.tenantId : "",
+            },
+            options,
+          ),
+        deleteApiKey: (id: string, options: RequestOptions = {}) =>
+          internal.deleteApiKey(token, id, options),
+
+        // --- Selection options for membership links ---
+        listApplications: (
+          tenantId: string,
+          input: Page & { search: string },
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            applications.list.bind(applications),
+            { tenantId, ...input },
+            "read",
+            options,
+            token,
+          ),
+        listDeviceProfiles: (
+          tenantId: string,
+          input: Page & { search: string },
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            profiles.list.bind(profiles),
+            {
+              tenantId,
+              ...input,
+              deviceId: "",
+              globalOnly: false,
+              tenantOnly: true,
+            },
+            "read",
+            options,
+            token,
+          ),
+
         updatePassword: (
           userId: string,
           password: string,
