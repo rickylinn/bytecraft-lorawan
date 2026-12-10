@@ -35,6 +35,8 @@ import {
   profileDeviceList,
   profileVendor,
   profileVendorList,
+  regionConfigId,
+  regionDetail,
   regionOptions,
   resourceOptionList,
   tenantDetail,
@@ -593,6 +595,14 @@ function profileRoutes(): Route[] {
       path: "/api/v1/metadata/regions",
       summary: "Region configurations enabled on the server",
       response: regionOptions,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/metadata/regions/{regionConfigId}",
+      summary: "Region defaults and uplink channels, for profile forms",
+      params: z.object({ regionConfigId }),
+      response: regionDetail,
       errors: read,
     }),
   ];

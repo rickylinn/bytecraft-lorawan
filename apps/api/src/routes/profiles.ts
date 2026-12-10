@@ -17,6 +17,7 @@ import {
   globalProfileQuery,
   listQuery,
   pageQuery,
+  regionConfigId,
   uuid,
   vendorProfileQuery,
 } from "@bytecraft/shared";
@@ -30,6 +31,7 @@ import {
   toProfileDeviceDetail,
   toProfileDeviceList,
   toProfileVendor,
+  toRegionDetail,
   toRegionOptions,
   toUpstreamProfile,
   toVendorList,
@@ -462,4 +464,19 @@ export function registerProfileRoutes(
     );
     return toRegionOptions(response);
   });
+
+  app.get(
+    "/api/v1/metadata/regions/:regionConfigId",
+    session,
+    async (request, reply) => {
+      const { regionConfigId: id } = z
+        .object({ regionConfigId })
+        .strict()
+        .parse(request.params);
+      const response = await asUser(request, reply, (user, options) =>
+        user.getRegion(id, options),
+      );
+      return toRegionDetail(response);
+    },
+  );
 }

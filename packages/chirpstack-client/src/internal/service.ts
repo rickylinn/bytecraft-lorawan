@@ -95,6 +95,17 @@ export class InternalService {
     );
   }
 
+  /** One region configuration with its defaults and channels. */
+  getRegion(token: string, id: string, options: RequestOptions) {
+    return this.transport.unary(
+      this.client.getRegion.bind(this.client),
+      { id },
+      "read",
+      options,
+      token,
+    );
+  }
+
   settings(options: RequestOptions) {
     return this.transport.unary(
       this.client.settings.bind(this.client),

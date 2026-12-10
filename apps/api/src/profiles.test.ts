@@ -168,6 +168,10 @@ async function signedIn(owner = TENANT) {
   return { app, user, call };
 }
 
+/** The message passed to the first call of a mocked write. */
+const sent = (write: { mock: { calls: unknown[][] } }) =>
+  write.mock.calls[0]![0] as DeviceProfile;
+
 /** A complete, valid contract body (the editable fields of `stored`). */
 async function validBody() {
   const { app, call } = await signedIn();
@@ -242,8 +246,8 @@ test("create sends the full message for the tenant and never runs the codec", as
     const response = await call("POST", BASE, { ...body, name: "New" });
     expect(response.statusCode).toBe(201);
     expect(response.json()).toEqual({ id: PROFILE });
-    const sent = user.createDeviceProfile.mock.calls[0]![0] as DeviceProfile;
-    expect(sent).toMatchObject({
+    const message = sent(user.createDeviceProfile);
+    expect(message).toMatchObject({
       id: "",
       tenantId: TENANT,
       name: "New",
@@ -268,10 +272,7 @@ test("a codec script above the 64 KiB default body limit is accepted", async () 
       payloadCodecScript: big,
     });
     expect(response.statusCode).toBe(201);
-    expect(
-      (user.createDeviceProfile.mock.calls[0]![0] as DeviceProfile)
-        .payloadCodecScript,
-    ).toBe(big);
+    expect(sent(user.createDeviceProfile).payloadCodecScript).toBe(big);
     const tooLong = await call("POST", BASE, {
       ...body,
       payloadCodecScript: "x".repeat(256 * 1024 + 1),
@@ -324,8 +325,8 @@ test("PATCH changes only the sent fields and preserves upstream-only ones", asyn
       supportsClassC: false,
     });
     expect(response.statusCode).toBe(200);
-    const sent = user.updateDeviceProfile.mock.calls[0]![0] as DeviceProfile;
-    expect(sent).toEqual({
+    const message = sent(user.updateDeviceProfile);
+    expect(message).toEqual({
       ...stored(TENANT),
       name: "Renamed",
       supportsClassC: false,
@@ -344,12 +345,12 @@ test("PATCH of a global profile keeps its catalog device and firmware", async ()
       { description: "Edited by an administrator" },
     );
     expect(response.statusCode).toBe(200);
-    const sent = user.updateDeviceProfile.mock.calls[0]![0] as DeviceProfile;
-    expect(sent).toEqual({
+    const message = sent(user.updateDeviceProfile);
+    expect(message).toEqual({
       ...stored("", GLOBAL),
       description: "Edited by an administrator",
     });
-    expect(sent.deviceId).toBe(CATALOG_DEVICE);
+    expect(message.deviceId).toBe(CATALOG_DEVICE);
   } finally {
     await app.close();
   }
@@ -384,8 +385,8 @@ test("copy creates a tenant profile with every editable global field", async () 
       name: "Climate sensor (dock 4)",
     });
     expect(response.statusCode).toBe(201);
-    const sent = user.createDeviceProfile.mock.calls[0]![0] as DeviceProfile;
-    expect(sent).toEqual({
+    const message = sent(user.createDeviceProfile);
+    expect(message).toEqual({
       ...stored("", GLOBAL),
       id: "",
       tenantId: TENANT,
@@ -409,7 +410,7 @@ test("upstream denials pass through unchanged", async () => {
   const { app, user, call } = await signedIn();
   try {
     user.deleteDeviceProfile.mockRejectedValueOnce(
-      new ChirpStackError(grpc.PERMISSION_DENIED, "denied"),
+      new ChirpStackError(grpc.PERMISSION_DENIED),
     );
     const response = await call("DELETE", `${BASE}/${PROFILE}`);
     expect(response.statusCode).toBe(403);
@@ -442,7 +443,7 @@ test("an enum value this release does not know is an upstream error", async () =
   const { app, user, call } = await signedIn();
   try {
     user.getDeviceProfile.mockResolvedValueOnce({
-      deviceProfile: { ...stored(TENANT), region: 99 },
+      deviceProfile: { ...stored(TENANT), region: 99 as Region },
       createdAt: STAMP,
       updatedAt: STAMP,
     });

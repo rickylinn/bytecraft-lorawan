@@ -794,6 +794,28 @@ export const regionOption = z.object({
   description: z.string(),
 });
 export const regionOptions = z.object({ items: z.array(regionOption) });
+export const regionConfigId = z
+  .string()
+  .regex(/^[a-z0-9_-]{1,100}$/, "Use a configured region ID.");
+
+/** Defaults and channels of one region configuration, as ChirpStack runs it. */
+export const regionDetail = regionOption.extend({
+  rx1Delay: z.number().int(),
+  rx1DrOffset: z.number().int(),
+  rx2Dr: z.number().int(),
+  rx2Frequency: z.number().int(),
+  classBPingSlotDr: z.number().int(),
+  classBPingSlotFrequency: z.number().int(),
+  /** Data rates any enabled uplink channel uses, ascending. */
+  uplinkDataRates: z.array(z.number().int()),
+  uplinkChannels: z.array(
+    z.object({
+      frequency: z.number().int(),
+      dataRates: z.array(z.number().int()),
+    }),
+  ),
+});
+export type RegionDetail = z.infer<typeof regionDetail>;
 export type RegionOptions = z.infer<typeof regionOptions>;
 
 export const adrAlgorithms = z.object({

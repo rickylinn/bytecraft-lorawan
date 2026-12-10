@@ -64,7 +64,10 @@ export {
   Ts004Version,
   Ts005Version,
 } from "./generated/api/device_profile.js";
-export type { ListRegionsResponse } from "./generated/api/internal.js";
+export type {
+  GetRegionResponse,
+  ListRegionsResponse,
+} from "./generated/api/internal.js";
 export type {
   GenerateGatewayClientCertificateResponse,
   Gateway,
@@ -564,6 +567,8 @@ export function createChirpStackClient(config: ConnectionOptions) {
           ),
         listRegions: (options: RequestOptions = {}) =>
           internal.listRegions(token, options),
+        getRegion: (id: string, options: RequestOptions = {}) =>
+          internal.getRegion(token, id, options),
       };
     },
   };

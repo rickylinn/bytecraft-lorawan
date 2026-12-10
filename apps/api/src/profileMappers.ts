@@ -25,6 +25,7 @@ import type {
   ListDeviceProfileDevicesResponse,
   ListDeviceProfileVendorsResponse,
   ListDeviceProfilesResponse,
+  GetRegionResponse,
   ListRegionsResponse,
 } from "@bytecraft/chirpstack-client";
 import {
@@ -34,6 +35,7 @@ import {
   profileDeviceList,
   profileVendor,
   profileVendorList,
+  regionDetail,
   regionOptions,
 } from "@bytecraft/shared";
 import type {
@@ -45,6 +47,7 @@ import type {
   ProfileDeviceList,
   ProfileVendor,
   ProfileVendorList,
+  RegionDetail,
   RegionOptions,
 } from "@bytecraft/shared";
 import { AppError } from "./http/errors.ts";
@@ -385,5 +388,27 @@ export function toProfileDeviceDetail(
     metadata: device.metadata,
     createdAt: iso(response.createdAt),
     updatedAt: iso(response.updatedAt),
+  });
+}
+
+export function toRegionDetail(response: GetRegionResponse): RegionDetail {
+  const channels = response.uplinkChannels.map((channel) => ({
+    frequency: channel.frequency,
+    dataRates: [...channel.dataRates].sort((a, b) => a - b),
+  }));
+  return regionDetail.parse({
+    id: response.id,
+    region: nameOf(Region, response.region),
+    description: response.description,
+    rx1Delay: response.rx1Delay,
+    rx1DrOffset: response.rx1DrOffset,
+    rx2Dr: response.rx2Dr,
+    rx2Frequency: response.rx2Frequency,
+    classBPingSlotDr: response.classBPingSlotDr,
+    classBPingSlotFrequency: response.classBPingSlotFrequency,
+    uplinkDataRates: [
+      ...new Set(channels.flatMap((channel) => channel.dataRates)),
+    ].sort((a, b) => a - b),
+    uplinkChannels: channels,
   });
 }
