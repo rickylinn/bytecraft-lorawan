@@ -47,6 +47,10 @@ declare module "fastify" {
   interface FastifyRequest {
     bytecraftSession: Session | null;
   }
+  interface FastifyInstance {
+    /** "METHOD /path" of every registered route, for contract drift checks. */
+    bytecraftRoutes: string[];
+  }
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -91,6 +95,15 @@ export function createApp(upstream: Upstream, options: AppOptions) {
   };
   const sweeper = setInterval(() => sessions.sweep(), 60_000);
   sweeper.unref();
+
+  const registeredRoutes: string[] = [];
+  app.decorate("bytecraftRoutes", registeredRoutes);
+  app.addHook("onRoute", (route) => {
+    const methods = Array.isArray(route.method) ? route.method : [route.method];
+    for (const method of methods) {
+      if (method !== "HEAD") registeredRoutes.push(`${method} ${route.url}`);
+    }
+  });
 
   // Only JSON bodies: a cross-site form cannot send them without CORS preflight.
   app.removeContentTypeParser("text/plain");

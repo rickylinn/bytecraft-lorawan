@@ -6,7 +6,8 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "pnpm --filter @bytecraft/chirpstack-client build && node --watch src/server.ts",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "openapi": "node src/openapi-write.ts"
   },
   "dependencies": {
     "@bytecraft/chirpstack-client": "workspace:*",

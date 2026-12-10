@@ -8,3 +8,4 @@ test-results/
 
 packages/chirpstack-client/src/generated/
 packages/chirpstack-client/proto/
+docs/openapi.json
