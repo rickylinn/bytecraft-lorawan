@@ -1,0 +1,8 @@
+[device]
+id = "6a0e5c1e-4b7d-4f3a-9c1e-0b5d2f7a8c14"
+name = "Fixture Legacy Meter"
+description = "Fictional legacy ABP meter (test fixture, safe to delete)."
+
+[[device.firmware]]
+version = "1.0.0"
+profiles = ["eu868-abp-1.0.2.toml"]

@@ -84,6 +84,15 @@ export const navigation: NavItem[] = [
     visible: always,
   },
   {
+    id: "profile-library",
+    label: "Profile library",
+    section: "workspace",
+    milestone: "M5",
+    path: () => "/device-profiles/global",
+    // Global profiles and the vendor catalog are readable by every user.
+    visible: always,
+  },
+  {
     id: "overview",
     label: "Overview",
     section: "tenant",
@@ -149,7 +158,12 @@ export const navigation: NavItem[] = [
   },
 ];
 
-export const DELIVERED = new Set<NavItem["milestone"]>(["M2", "M3", "M4"]);
+export const DELIVERED = new Set<NavItem["milestone"]>([
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+]);
 
 /** Items the user may see, limited to pages that exist in this build. */
 export function visibleNavigation(

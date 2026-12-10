@@ -515,3 +515,310 @@ export const gatewayCertificate = z.object({
   expiresAt: z.iso.datetime().nullable(),
 });
 export type GatewayCertificate = z.infer<typeof gatewayCertificate>;
+
+// --- Device profiles (DeviceProfileService, M5) -----------------------------
+// Field names, enums and ranges follow the pinned v4.20.2 `api/device_profile.proto`
+// and the bounds of ChirpStack's own form. Enum values use the proto names.
+
+export const regions = [
+  "EU868",
+  "US915",
+  "CN779",
+  "EU433",
+  "AU915",
+  "CN470",
+  "AS923",
+  "AS923_2",
+  "AS923_3",
+  "AS923_4",
+  "KR920",
+  "IN865",
+  "RU864",
+  "ISM2400",
+] as const;
+export const macVersions = [
+  "LORAWAN_1_0_0",
+  "LORAWAN_1_0_1",
+  "LORAWAN_1_0_2",
+  "LORAWAN_1_0_3",
+  "LORAWAN_1_0_4",
+  "LORAWAN_1_1_0",
+] as const;
+export const regParamsRevisions = [
+  "A",
+  "B",
+  "RP002_1_0_0",
+  "RP002_1_0_1",
+  "RP002_1_0_2",
+  "RP002_1_0_3",
+  "RP002_1_0_4",
+  "RP002_1_0_5",
+] as const;
+export const codecRuntimes = ["NONE", "CAYENNE_LPP", "JS"] as const;
+export const measurementKinds = [
+  "UNKNOWN",
+  "COUNTER",
+  "ABSOLUTE",
+  "GAUGE",
+  "STRING",
+] as const;
+export const cadPeriodicities = [
+  "SEC_1",
+  "MS_500",
+  "MS_250",
+  "MS_100",
+  "MS_50",
+  "MS_20",
+] as const;
+export const secondChAckOffsets = [
+  "KHZ_0",
+  "KHZ_200",
+  "KHZ_400",
+  "KHZ_800",
+  "KHZ_1600",
+  "KHZ_3200",
+] as const;
+export const relayModeActivations = [
+  "DISABLE_RELAY_MODE",
+  "ENABLE_RELAY_MODE",
+  "DYNAMIC",
+  "END_DEVICE_CONTROLLED",
+] as const;
+export const ts003Versions = [
+  "TS003_NOT_IMPLEMENTED",
+  "TS003_V100",
+  "TS003_v200",
+] as const;
+export const ts004Versions = [
+  "TS004_NOT_IMPLEMENTED",
+  "TS004_V100",
+  "TS004_V200",
+] as const;
+export const ts005Versions = [
+  "TS005_NOT_IMPLEMENTED",
+  "TS005_V100",
+  "TS005_V200",
+] as const;
+
+const uint32 = z.number().int().min(0).max(4_294_967_295);
+const ranged = (max: number) => z.number().int().min(0).max(max);
+/** Codec scripts travel in the JSON body; bounded below the route limit. */
+export const CODEC_SCRIPT_MAX = 256 * 1024;
+
+const measurementKey = z.string().trim().min(1).max(100);
+export const measurements = z
+  .record(
+    measurementKey,
+    z.object({
+      name: z.string().max(100),
+      kind: z.enum(measurementKinds),
+    }),
+  )
+  .refine(
+    (value) => Object.keys(value).length <= 100,
+    "At most 100 measurements.",
+  );
+
+export const appLayerParams = z
+  .object({
+    ts003Version: z.enum(ts003Versions),
+    ts003FPort: ranged(255),
+    ts004Version: z.enum(ts004Versions),
+    ts004FPort: ranged(255),
+    ts005Version: z.enum(ts005Versions),
+    ts005FPort: ranged(255),
+  })
+  .strict();
+
+/** Every field a client may set. Vendor-catalog links are upstream-only. */
+export const deviceProfileFields = {
+  name,
+  description: z.string().max(2000, "Use at most 2000 characters."),
+  region: z.enum(regions),
+  regionConfigId: z.string().max(100),
+  macVersion: z.enum(macVersions),
+  regParamsRevision: z.enum(regParamsRevisions),
+  adrAlgorithmId: z.string().trim().min(1, "Select an ADR algorithm.").max(100),
+  payloadCodecRuntime: z.enum(codecRuntimes),
+  payloadCodecScript: z
+    .string()
+    .max(CODEC_SCRIPT_MAX, "The codec script is larger than 256 KiB."),
+  flushQueueOnActivate: z.boolean(),
+  uplinkInterval: uint32,
+  deviceStatusReqInterval: uint32,
+  supportsOtaa: z.boolean(),
+  supportsClassB: z.boolean(),
+  supportsClassC: z.boolean(),
+  classBTimeout: uint32,
+  classBPingSlotPeriodicity: ranged(7),
+  classBPingSlotDr: ranged(15),
+  classBPingSlotFreq: uint32,
+  classBDownlinkOnly: z.boolean(),
+  classCTimeout: uint32,
+  abpRx1Delay: ranged(15),
+  abpRx1DrOffset: ranged(15),
+  abpRx2Dr: ranged(15),
+  abpRx2Freq: uint32,
+  tags,
+  measurements,
+  autoDetectMeasurements: z.boolean(),
+  isRelay: z.boolean(),
+  isRelayEd: z.boolean(),
+  relayEdRelayOnly: z.boolean(),
+  relayEnabled: z.boolean(),
+  relayCadPeriodicity: z.enum(cadPeriodicities),
+  relayDefaultChannelIndex: ranged(1),
+  relaySecondChannelFreq: uint32,
+  relaySecondChannelDr: ranged(15),
+  relaySecondChannelAckOffset: z.enum(secondChAckOffsets),
+  relayEdActivationMode: z.enum(relayModeActivations),
+  relayEdSmartEnableLevel: ranged(3),
+  relayEdBackOff: ranged(63),
+  relayEdUplinkLimitBucketSize: ranged(3),
+  relayEdUplinkLimitReloadRate: ranged(63),
+  relayJoinReqLimitReloadRate: ranged(127),
+  relayNotifyLimitReloadRate: ranged(127),
+  relayGlobalUplinkLimitReloadRate: ranged(127),
+  relayOverallLimitReloadRate: ranged(127),
+  relayJoinReqLimitBucketSize: ranged(3),
+  relayNotifyLimitBucketSize: ranged(3),
+  relayGlobalUplinkLimitBucketSize: ranged(3),
+  relayOverallLimitBucketSize: ranged(3),
+  allowRoaming: z.boolean(),
+  // 0 uses the region's default (ChirpStack validates 0–15).
+  rx1Delay: ranged(15),
+  appLayerParams,
+  supportedUplinkDataRates: z
+    .array(ranged(15))
+    .max(16)
+    .refine((list) => new Set(list).size === list.length, "Data rates repeat."),
+};
+
+export const deviceProfileInput = z.object(deviceProfileFields).strict();
+export type DeviceProfileInput = z.infer<typeof deviceProfileInput>;
+
+export const deviceProfilePatch = z
+  .object(deviceProfileFields)
+  .partial()
+  .strict()
+  .refine(nonEmpty, "Change at least one field.");
+export type DeviceProfilePatch = z.infer<typeof deviceProfilePatch>;
+
+export const deviceProfileDetail = deviceProfileInput.extend({
+  id: uuid,
+  /** null for a global device profile. */
+  tenantId: uuid.nullable(),
+  /** Vendor catalog link and firmware (read-only, set by import). */
+  deviceId: uuid.nullable(),
+  firmwareVersion: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export type DeviceProfileDetail = z.infer<typeof deviceProfileDetail>;
+
+export const deviceProfileSummary = z.object({
+  id: uuid,
+  name: z.string(),
+  region: z.enum(regions),
+  macVersion: z.enum(macVersions),
+  regParamsRevision: z.enum(regParamsRevisions),
+  supportsOtaa: z.boolean(),
+  supportsClassB: z.boolean(),
+  supportsClassC: z.boolean(),
+  vendorId: uuid.nullable(),
+  vendorName: z.string(),
+  deviceId: uuid.nullable(),
+  deviceName: z.string(),
+  firmwareVersion: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export type DeviceProfileSummary = z.infer<typeof deviceProfileSummary>;
+export const deviceProfileList = page(deviceProfileSummary);
+export type DeviceProfileList = z.infer<typeof deviceProfileList>;
+
+export const vendorProfileQuery = z
+  .object({
+    vendorId: z.coerce.number().int().min(0).max(4_294_967_295),
+    vendorProfileId: z.coerce.number().int().min(0).max(4_294_967_295),
+  })
+  .strict();
+
+export const globalProfileQuery = z
+  .object({
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+    offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
+    search: z.string().trim().max(100).default(""),
+    /** Profiles of one vendor-catalog device. */
+    deviceId: uuid.optional(),
+  })
+  .strict();
+
+/** Copy a global profile into a tenant so it can be edited (ADR 050). */
+export const deviceProfileCopy = z
+  .object({ globalProfileId: uuid, name: name.optional() })
+  .strict();
+export type DeviceProfileCopy = z.infer<typeof deviceProfileCopy>;
+
+export const profileVendor = z.object({
+  id: uuid,
+  name: z.string(),
+  vendorId: z.number().int(),
+  ouis: z.array(z.string()),
+  metadata: z.record(z.string(), z.string()),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export const profileVendorList = page(profileVendor);
+export type ProfileVendorList = z.infer<typeof profileVendorList>;
+
+export const profileDevice = z.object({
+  id: uuid,
+  name: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export const profileDeviceList = page(profileDevice);
+export const profileDeviceDetail = profileDevice.extend({
+  vendorId: uuid,
+  description: z.string(),
+  metadata: z.record(z.string(), z.string()),
+});
+export type ProfileDeviceDetail = z.infer<typeof profileDeviceDetail>;
+export type ProfileVendor = z.infer<typeof profileVendor>;
+export type ProfileDeviceList = z.infer<typeof profileDeviceList>;
+
+export const regionOption = z.object({
+  id: z.string(),
+  region: z.enum(regions),
+  description: z.string(),
+});
+export const regionOptions = z.object({ items: z.array(regionOption) });
+export const regionConfigId = z
+  .string()
+  .regex(/^[a-z0-9_-]{1,100}$/, "Use a configured region ID.");
+
+/** Defaults and channels of one region configuration, as ChirpStack runs it. */
+export const regionDetail = regionOption.extend({
+  rx1Delay: z.number().int(),
+  rx1DrOffset: z.number().int(),
+  rx2Dr: z.number().int(),
+  rx2Frequency: z.number().int(),
+  classBPingSlotDr: z.number().int(),
+  classBPingSlotFrequency: z.number().int(),
+  /** Data rates any enabled uplink channel uses, ascending. */
+  uplinkDataRates: z.array(z.number().int()),
+  uplinkChannels: z.array(
+    z.object({
+      frequency: z.number().int(),
+      dataRates: z.array(z.number().int()),
+    }),
+  ),
+});
+export type RegionDetail = z.infer<typeof regionDetail>;
+export type RegionOptions = z.infer<typeof regionOptions>;
+
+export const adrAlgorithms = z.object({
+  items: z.array(z.object({ id: z.string(), name: z.string() })),
+});
+export type AdrAlgorithms = z.infer<typeof adrAlgorithms>;

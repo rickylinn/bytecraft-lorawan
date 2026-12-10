@@ -465,17 +465,4 @@ export function registerAdminRoutes(
       return toOptionList(response, query);
     },
   );
-
-  app.get(
-    "/api/v1/tenants/:tenantId/device-profiles",
-    session,
-    async (request, reply) => {
-      const { tenantId } = params.tenant.parse(request.params);
-      const query = listQuery.parse(request.query);
-      const response = await asUser(request, reply, (user, options) =>
-        user.listDeviceProfiles(tenantId, query, options),
-      );
-      return toOptionList(response, query);
-    },
-  );
 }

@@ -1,6 +1,15 @@
 import {
+  adrAlgorithms,
   apiKeyList,
   authSettings,
+  deviceProfileDetail,
+  deviceProfileList,
+  profileDeviceDetail,
+  profileDeviceList,
+  profileVendor,
+  profileVendorList,
+  regionDetail,
+  regionOptions,
   gatewayDetail,
   gatewayDutyCycle,
   gatewayList,
@@ -81,6 +90,10 @@ export const keys = {
   user: (id: string) => ["user", id] as const,
   apiKeys: (scope: string) => ["api-keys", scope] as const,
   gateways: (tenantId: string) => ["gateways", tenantId] as const,
+  /** Tenant profiles by tenant ID; global profiles under null. */
+  profiles: (owner: string | null) =>
+    ["device-profiles", owner ?? "global"] as const,
+  catalog: ["profile-catalog"] as const,
 };
 
 export function tenantUsersQuery(tenantId: string, offset: number) {
@@ -227,5 +240,113 @@ export function gatewayDutyCycleQuery(tenantId: string, gatewayId: string) {
         signal,
       }),
     staleTime: 60_000,
+  });
+}
+
+// --- Device profiles (M5) ---------------------------------------------------
+
+/** API path of a tenant profile, or of a global one when owner is null. */
+export const profilePath = (owner: string | null, id?: string) =>
+  `${owner === null ? "/api/v1/global-device-profiles" : `/api/v1/tenants/${enc(owner)}/device-profiles`}${id ? `/${enc(id)}` : ""}`;
+
+/** UI route of the same profile. */
+export const profileRoute = (owner: string | null, id?: string) =>
+  `${owner === null ? "/device-profiles/global" : `/tenants/${owner}/device-profiles`}${id ? `/${id}` : ""}`;
+
+export function profilesQuery(
+  owner: string | null,
+  list: { search: string; offset: number; deviceId?: string | undefined },
+) {
+  const extra: Record<string, string> = {};
+  if (list.search) extra.search = list.search;
+  if (list.deviceId) extra.deviceId = list.deviceId;
+  return queryOptions({
+    queryKey: [...keys.profiles(owner), "list", list],
+    queryFn: ({ signal }) =>
+      api(`${profilePath(owner)}?${paged(list.offset, extra)}`, {
+        schema: deviceProfileList,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function profileQuery(owner: string | null, id: string) {
+  return queryOptions({
+    queryKey: [...keys.profiles(owner), "detail", id],
+    queryFn: ({ signal }) =>
+      api(profilePath(owner, id), { schema: deviceProfileDetail, signal }),
+  });
+}
+
+export function vendorsQuery(offset: number) {
+  return queryOptions({
+    queryKey: [...keys.catalog, "vendors", offset],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/profile-vendors?${paged(offset)}`, {
+        schema: profileVendorList,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function vendorQuery(vendorId: string) {
+  return queryOptions({
+    queryKey: [...keys.catalog, "vendor", vendorId],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/profile-vendors/${enc(vendorId)}`, {
+        schema: profileVendor,
+        signal,
+      }),
+  });
+}
+
+export function catalogDevicesQuery(vendorId: string, offset: number) {
+  return queryOptions({
+    queryKey: [...keys.catalog, "devices", vendorId, offset],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/profile-vendors/${enc(vendorId)}/devices?${paged(offset)}`, {
+        schema: profileDeviceList,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function catalogDeviceQuery(vendorId: string, deviceId: string) {
+  return queryOptions({
+    queryKey: [...keys.catalog, "device", vendorId, deviceId],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/profile-vendors/${enc(vendorId)}/devices/${enc(deviceId)}`, {
+        schema: profileDeviceDetail,
+        signal,
+      }),
+  });
+}
+
+export const adrAlgorithmsQuery = queryOptions({
+  queryKey: ["metadata", "adr-algorithms"],
+  queryFn: ({ signal }) =>
+    api("/api/v1/metadata/adr-algorithms", { schema: adrAlgorithms, signal }),
+  staleTime: 10 * 60_000,
+});
+
+export const regionsQuery = queryOptions({
+  queryKey: ["metadata", "regions"],
+  queryFn: ({ signal }) =>
+    api("/api/v1/metadata/regions", { schema: regionOptions, signal }),
+  staleTime: 10 * 60_000,
+});
+
+export function regionQuery(id: string) {
+  return queryOptions({
+    queryKey: ["metadata", "region", id],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/metadata/regions/${enc(id)}`, {
+        schema: regionDetail,
+        signal,
+      }),
+    staleTime: 10 * 60_000,
   });
 }

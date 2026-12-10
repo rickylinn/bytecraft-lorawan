@@ -11,7 +11,7 @@ Expose private application JSON endpoints under /api/v1, same origin as SPA. The
 - Bodies use camelCase and explicit field schemas per feature; reject unknown mutation fields to prevent mass assignment. All tenant paths validate object relationships, not merely claimed tenantId.
 - API endpoints below are route families; expand exact endpoint schemas, request/response and status examples at each milestone before implementation.
 
-## Implemented endpoints (M2, M3, M4)
+## Implemented endpoints (M2–M5)
 
 The authoritative schema is [openapi.json](openapi.json), generated from `packages/shared` and checked against the registered routes in CI.
 
@@ -61,6 +61,30 @@ Every write needs the session and the CSRF header, runs once with the 10 s write
 | `POST G/certificate` | Get, GenerateClientCertificate | 200 `{ tlsCert, tlsKey, caCert, expiresAt }`, `Cache-Control: no-store`, returned once and never logged (ADR 046) | 501 `UNSUPPORTED_CAPABILITY` unless `BYTECRAFT_GATEWAY_CERTIFICATES=true`; 403 not a gateway administrator |
 
 Live frames (`G/frames/stream`) are M8.
+
+### Device profiles (M5)
+
+`P` = `/tenants/:tenantId/device-profiles/:profileId`, `L` = `/global-device-profiles`, `V` = `/profile-vendors/:vendorId`. Every route under `P` or `L/:profileId` first loads the profile as the user and answers 404 when its owner differs from the path (ADR 048). Bodies use the proto field names in camelCase and enum names (`EU868`, `LORAWAN_1_0_3`, `RP002_1_0_3`, `JS`, …); the complete schema is in [openapi.json](openapi.json). Create, copy and PATCH accept up to 1 MiB (codec scripts up to 256 KiB, ADR 049).
+
+| Route | Upstream RPCs | Success | Notable errors |
+|---|---|---|---|
+| `GET T/device-profiles` | DeviceProfileService List (`tenant_only`) | 200 page of `{ id, name, region, macVersion, regParamsRevision, supportsOtaa, supportsClassB, supportsClassC, vendor/device names, firmwareVersion, createdAt, updatedAt }`; `search` | 403 not a member |
+| `POST T/device-profiles` | Create | 201 `{ id }` | 400 body (every editable field required, strict), 403 not a global, tenant or device administrator, 413 |
+| `POST T/device-profiles/copy` | Get (global), Create | 201 `{ id }`; body `{ globalProfileId, name? }` (ADR 050) | 404 not a global profile, 403 |
+| `GET P` | Get | 200 every editable field plus `id`, `tenantId`, read-only `deviceId`/`firmwareVersion` (catalog link), timestamps | 403, 404 other owner |
+| `PATCH P` | Get, Update, Get | 200 detail; only sent fields change, the rest are written back as stored (ADR 049) | 400 empty or unknown field (`deviceId`, `tenantId`), 403 (including a link-scoped member on another profile) |
+| `DELETE P` | Get, Delete | 204; ChirpStack also deletes the profile's devices (ADR 052) | 403 (link-scoped members cannot delete) |
+| `GET L` | List (`global_only`, optional `deviceId`) | 200 page; `search` also matches vendor and device names | 400 query |
+| `POST L`, `PATCH L/:profileId`, `DELETE L/:profileId` | Create / Get, Update / Get, Delete | as for `P` | 403 unless global administrator |
+| `GET L/:profileId` | Get | 200 detail | 404 tenant profile |
+| `GET L/by-vendor-profile?vendorId=&vendorProfileId=` | GetByProfileId | 200 detail | 404/403 unknown |
+| `GET /profile-vendors`, `GET V` | ListVendors, GetVendor | 200 page / `{ id, name, vendorId, ouis, metadata, createdAt, updatedAt }` | — |
+| `GET V/devices`, `GET V/devices/:deviceId` | ListDevices, GetDevice | 200 page / `{ id, vendorId, name, description, metadata, … }` | 404 device of another vendor |
+| `DELETE V`, `DELETE V/devices/:deviceId` | DeleteVendor, (GetDevice) DeleteDevice | 204; cascades to global profiles and their devices (ADR 052) | 403 unless global administrator |
+| `GET /metadata/adr-algorithms` | ListAdrAlgorithms | 200 `{ items: [{ id, name }] }` | — |
+| `GET /metadata/regions`, `GET /metadata/regions/:regionConfigId` | InternalService ListRegions, GetRegion | 200 `{ items: [{ id, region, description }] }` / defaults (`rx1Delay`, `rx1DrOffset`, `rx2Dr`, `rx2Frequency`, `classBPingSlotDr`, `classBPingSlotFrequency`), `uplinkDataRates`, `uplinkChannels` | 400 id |
+
+The former M3 option list `GET T/device-profiles` now returns the full summary page; its `id` and `name` are unchanged for the membership link picker.
 
 All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
 

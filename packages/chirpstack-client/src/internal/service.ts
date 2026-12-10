@@ -84,6 +84,28 @@ export class InternalService {
     );
   }
 
+  /** Region configurations enabled on this server (any active user). */
+  listRegions(token: string, options: RequestOptions) {
+    return this.transport.unary(
+      this.client.listRegions.bind(this.client),
+      {},
+      "read",
+      options,
+      token,
+    );
+  }
+
+  /** One region configuration with its defaults and channels. */
+  getRegion(token: string, id: string, options: RequestOptions) {
+    return this.transport.unary(
+      this.client.getRegion.bind(this.client),
+      { id },
+      "read",
+      options,
+      token,
+    );
+  }
+
   settings(options: RequestOptions) {
     return this.transport.unary(
       this.client.settings.bind(this.client),

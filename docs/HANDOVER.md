@@ -8,7 +8,8 @@ Last updated 2026-12-10 by Claude Code.
 - M2 (auth, application shell and navigation): **Approved** after the owner's manual review; squash-merged into `main` through PR #3. Evidence: [M2 verification](M2_VERIFICATION.md).
 - M3 (administration): **Approved** with ADR 042; squash-merged into `main` through PR #4. Evidence: [M3 verification](M3_VERIFICATION.md).
 - M4 (gateway management): **Approved** with ADRs 043–047; squash-merged into `main` through PR #5. Physical gateway and radio traffic verification remain pending hardware testing. Evidence: [M4 verification](M4_VERIFICATION.md).
-- M5 (device profiles): authorized by the owner; implemented on `milestone/m5-device-profiles`. Do not merge M5 or start M6 without explicit owner approval.
+- M5 (device profiles): **Approved** with ADRs 048–053; squash-merged into `main` through PR #6. Evidence: [M5 verification](M5_VERIFICATION.md).
+- M6 (applications and integrations): authorized by the owner; in progress on `milestone/m6-applications`. Do not merge M6 or start M7 without explicit owner approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -46,6 +47,16 @@ Last updated 2026-12-10 by Claude Code.
 - Tests: `apps/api/src/gateways.test.ts`, `packages/chirpstack-client/src/gateways.integration.ts`, `tests/e2e-stack/gateways.spec.ts`; the fixture now exports the gateway admin. Browser specs must delete every gateway they create: the stack probe expects the seeded tenant to hold exactly one.
 - Upstream gap: v4.20.2 registers an empty gateway ID as `0000000000000000`; the BFF requires 16 hex digits.
 
+## M5 delivered
+
+- `packages/shared`: the complete device profile contract (`deviceProfileFields`, strict create input, non-empty PATCH), every proto enum by name, catalog, region and ADR schemas. Enum names were checked against the generated v4.20.2 code (including upstream's odd `TS003_v200`).
+- `packages/chirpstack-client`: DeviceProfileService create/update/delete, global list, GetByProfileId, vendor and catalog-device list/get/delete, ADR algorithms; `InternalService.ListRegions`/`GetRegion` in `src/internal/service.ts`.
+- `apps/api/src/routes/profiles.ts` + `profileMappers.ts`: tenant, global, catalog and metadata routes (see [API_SPEC](API_SPEC.md)). Owner mismatch is 404 (ADR 048); PATCH merges over a fresh Get and keeps upstream-only fields (ADR 049); copy from the library is server-side (ADR 050); 1 MiB body limit on profile writes, also in nginx. The M3 option route was replaced by the full list (same `id`/`name`).
+- `apps/web/src/features/device-profiles`: list with search and pager, tabbed editor (general, join, class B/C, codec, relay, measurements, tags, app layer) with conditional fields, per-tab error markers, region data rates and "use region defaults" from ChirpStack, a changed-fields-only PATCH, typed-name delete stating the device cascade (ADR 052), the profile library (global profiles, vendors, catalog devices, copy to tenant) and admin-only catalog deletes. `form.ts` and `rights.ts` are pure and unit-tested. New `Tabs` and `NativeSelect` primitives use the existing `radix-ui` package (no new dependency). Codec scripts are plain text (ADR 053). `M5` added to `DELIVERED`.
+- Fixture catalog `infra/chirpstack/fixture-catalog` (fictional) and `infra/scripts/import-fixture-catalog.sh` using ChirpStack's CLI (ADR 051); `test-stack.sh` imports it.
+- Tests: `apps/api/src/profiles.test.ts`, `apps/web/src/features/device-profiles/profile.test.ts`, `packages/chirpstack-client/src/profiles.integration.ts`, `tests/e2e-stack/device-profiles.spec.ts`; the stack fixture now exports `deviceAdmin`, `profileAdmin` and the seeded profile.
+- Gaps: no device count before deleting a profile (ListDevices needs an application, ADR 052); v4.20.2 accepts unknown region configuration IDs and mismatched region/revision pairs, so Bytecraft validates choices itself; the web bundle exceeds Vite's 500 kB warning (762 kB before M5, 816 kB now), route-level code splitting is a later improvement.
+
 ## 401/403 contract (ADR 029)
 
 Missing, forged and expired credentials and the Profile session check of a deactivated user return 401 `AUTH_REQUIRED`. A valid user without permission or with a foreign or missing resource gets 403 `ACCESS_DENIED`. Resource calls by a deactivated user also return 403, so the session layer must re-check Profile after a 403 and end the session if Profile returns 401.
@@ -66,6 +77,10 @@ Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
 No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. Bytecraft's own licence awaits the owner (ADR 019).
 
+## Technical debt
+
+- **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.
+
 ## Known limitations
 
 - Enabled OIDC/OAuth2 login unsupported and untested (needs a test identity provider).
@@ -77,8 +92,10 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Implement M5 (device profiles) on `milestone/m5-device-profiles` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M5 progresses.
+Implement M6 (applications and integrations) on `milestone/m6-applications` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M6 progresses.
 
 ## Local demo deployment
+
+Demo logins for `admin` and `harbour.admin` were rotated on 2026-12-10 after an accidental display in agent tool output. Scripts that read `secrets/demo-credentials.txt` must never print its values.
 
 The owner reviews milestones on a bundled stack run as Compose project `bytecraft-demo` with git-ignored settings and credentials in `secrets/` (`demo.env`, `demo-credentials.txt`, `demo-seed.mjs`). Use `docker compose -p bytecraft-demo --env-file secrets/demo.env --profile gateway-udp …`. Browse to http://127.0.0.1:3000 (not `localhost`; the origin check is exact). Never commit anything from `secrets/`.

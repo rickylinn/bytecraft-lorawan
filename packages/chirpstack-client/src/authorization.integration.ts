@@ -378,8 +378,12 @@ beforeAll(async () => {
         password: passwordUser.credential,
         spare,
         scoped: scopedUser.credential,
+        deviceAdmin: actors.get("device-admin")!.credential,
+        // Member whose only right is a link to tenant A's seeded profile.
+        profileAdmin: actors.get("profile-admin")!.credential,
       },
       scopedApplication,
+      profile: { id: tenantA.profile.id, name: tenantA.profile.name },
     }),
     { mode: 0o600 },
   );

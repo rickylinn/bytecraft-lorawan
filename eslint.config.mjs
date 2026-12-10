@@ -8,6 +8,8 @@ export default tseslint.config(
       "playwright-report/",
       "test-results/",
       "coverage/",
+      // Codec scripts ChirpStack runs; Bytecraft never executes them.
+      "infra/chirpstack/fixture-catalog/",
     ],
   },
   ...tseslint.configs.recommended,

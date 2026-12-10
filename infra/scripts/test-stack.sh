@@ -75,6 +75,15 @@ bundled exec -T chirpstack /bin/sh -c '
     cat > "$password_file"
     /usr/bin/chirpstack -c /run/chirpstack set-password --email admin --password-file "$password_file"
 ' < "$BYTECRAFT_M1_LAB_DIR/operator" >/dev/null
+# Fictional vendor/device/global-profile catalog, loaded with ChirpStack's
+# own import command (ADR 051): the API has no way to create catalog entries.
+bundled exec -T chirpstack rm -rf /tmp/bytecraft-catalog
+bundled cp infra/chirpstack/fixture-catalog chirpstack:/tmp/bytecraft-catalog
+bundled exec -T chirpstack /bin/sh -c '
+    set -e
+    /usr/bin/chirpstack -c /run/chirpstack import-device-profiles -d /tmp/bytecraft-catalog >/dev/null 2>&1
+    rm -rf /tmp/bytecraft-catalog
+'
 standalone up -d --no-build --wait --wait-timeout 90
 
 export BYTECRAFT_M1_LAB_GRPC

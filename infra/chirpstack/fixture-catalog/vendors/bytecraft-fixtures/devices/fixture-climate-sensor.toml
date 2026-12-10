@@ -1,0 +1,12 @@
+[device]
+id = "6a0e5c1e-4b7d-4f3a-9c1e-0b5d2f7a8c11"
+name = "Fixture Climate Sensor"
+description = "Fictional temperature and humidity sensor (test fixture)."
+
+[[device.firmware]]
+version = "1.2.0"
+profiles = ["eu868-otaa-1.0.3.toml", "us915-otaa-1.0.3.toml"]
+codec = "fixture-climate-sensor.js"
+
+[device.metadata]
+purpose = "test-fixture"

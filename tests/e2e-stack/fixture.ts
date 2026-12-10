@@ -7,6 +7,8 @@ type Fixture = {
   tenantA: { id: string; name: string };
   tenantB: { id: string; name: string };
   scopedApplication: { id: string; name: string };
+  /** Tenant A's seeded device profile, linked to `profileAdmin`. */
+  profile: { id: string; name: string };
   tag: string;
   users: Record<
     | "tenantAdmin"
@@ -15,7 +17,9 @@ type Fixture = {
     | "other"
     | "password"
     | "spare"
-    | "scoped",
+    | "scoped"
+    | "deviceAdmin"
+    | "profileAdmin",
     Credential
   >;
 };
