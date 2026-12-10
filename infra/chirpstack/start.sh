@@ -46,6 +46,20 @@ username = "chirpstack"
 password = "$mqtt_password"
 TOML
 
+# Optional gateway client-certificate CA (ADR 046). Mount a directory with
+# ca.pem and ca.key at /bytecraft/gateway-ca to let ChirpStack issue gateway
+# certificates; without it, GenerateClientCertificate stays unavailable.
+if [ -r /bytecraft/gateway-ca/ca.pem ] && [ -r /bytecraft/gateway-ca/ca.key ]; then
+    cp /bytecraft/gateway-ca/ca.pem /run/chirpstack/gateway-ca.pem
+    cp /bytecraft/gateway-ca/ca.key /run/chirpstack/gateway-ca.key
+    cat >> /run/chirpstack/chirpstack.toml <<'TOML'
+
+[gateway]
+ca_cert = "/run/chirpstack/gateway-ca.pem"
+ca_key = "/run/chirpstack/gateway-ca.key"
+TOML
+fi
+
 awk '
     BEGIN { getline password < "/run/secrets/mqtt_password" }
     /^[[:space:]]*\[/ {
@@ -57,6 +71,6 @@ awk '
     { print }
     END { if (!server || !user || !secret) exit 1 }
 ' "$source" > /run/chirpstack/region.toml
-chown nobody:nogroup /run/chirpstack /run/chirpstack/*.toml
+chown nobody:nogroup /run/chirpstack /run/chirpstack/*
 chmod 700 /run/chirpstack
 exec su -s /bin/sh nobody -c 'exec /usr/bin/chirpstack -c /run/chirpstack'

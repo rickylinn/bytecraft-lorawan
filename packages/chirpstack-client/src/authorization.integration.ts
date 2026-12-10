@@ -372,6 +372,7 @@ beforeAll(async () => {
       tag,
       users: {
         tenantAdmin: actors.get("tenant-admin")!.credential,
+        gatewayAdmin: actors.get("gateway-admin")!.credential,
         regular: actors.get("regular-user")!.credential,
         other: otherUser.credential,
         password: passwordUser.credential,

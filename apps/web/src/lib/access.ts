@@ -149,7 +149,7 @@ export const navigation: NavItem[] = [
   },
 ];
 
-export const DELIVERED = new Set<NavItem["milestone"]>(["M2", "M3"]);
+export const DELIVERED = new Set<NavItem["milestone"]>(["M2", "M3", "M4"]);
 
 /** Items the user may see, limited to pages that exist in this build. */
 export function visibleNavigation(

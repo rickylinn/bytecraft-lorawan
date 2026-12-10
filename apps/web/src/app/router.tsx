@@ -16,6 +16,9 @@ import { ApiKeysPage } from "@/features/api-keys/ApiKeysPage";
 import { UsersPage } from "@/features/users/UsersPage";
 import { UserCreatePage } from "@/features/users/UserCreatePage";
 import { UserPage } from "@/features/users/UserPage";
+import { GatewaysPage } from "@/features/gateways/GatewaysPage";
+import { GatewayFormPage } from "@/features/gateways/GatewayFormPage";
+import { GatewayPage } from "@/features/gateways/GatewayPage";
 
 /** A 401 anywhere means the session is gone: drop all identity data. */
 function onApiError(error: unknown) {
@@ -65,6 +68,19 @@ export const router = createBrowserRouter([
             element: <TenantUserPage />,
           },
           { path: "tenants/:tenantId/api-keys", element: <ApiKeysPage /> },
+          { path: "tenants/:tenantId/gateways", element: <GatewaysPage /> },
+          {
+            path: "tenants/:tenantId/gateways/new",
+            element: <GatewayFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/gateways/:gatewayId",
+            element: <GatewayPage />,
+          },
+          {
+            path: "tenants/:tenantId/gateways/:gatewayId/edit",
+            element: <GatewayFormPage />,
+          },
           { path: "admin/users", element: <UsersPage /> },
           { path: "admin/users/new", element: <UserCreatePage /> },
           { path: "admin/users/:userId", element: <UserPage /> },

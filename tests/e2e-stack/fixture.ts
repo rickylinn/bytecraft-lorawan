@@ -9,7 +9,13 @@ type Fixture = {
   scopedApplication: { id: string; name: string };
   tag: string;
   users: Record<
-    "tenantAdmin" | "regular" | "other" | "password" | "spare" | "scoped",
+    | "tenantAdmin"
+    | "gatewayAdmin"
+    | "regular"
+    | "other"
+    | "password"
+    | "spare"
+    | "scoped",
     Credential
   >;
 };
