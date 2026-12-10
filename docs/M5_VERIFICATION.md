@@ -1,6 +1,6 @@
 # M5 device profile management verification
 
-Status: **Awaiting approval.** ADRs 048–053 are proposed for the owner's review.
+Status: **Awaiting approval.** A local demo (`bytecraft-demo`) holds six realistic tenant profiles and the fictional catalog for manual review. ADRs 048–053 are proposed for the owner's review.
 
 Scope: [MVP_PLAN](MVP_PLAN.md) M5 (F07 device profiles, F08 profile library and vendor catalog, the region and ADR metadata of F18) against ChirpStack v4.20.2 (`fbdd5bf`, digest-pinned in `compose.yaml`). Every runtime result below comes from a disposable stack started by `sh infra/scripts/test-stack.sh`: real ChirpStack, PostgreSQL, Redis, Mosquitto and Gateway Bridge containers, random fixture identities and a fictional vendor catalog imported with ChirpStack's own CLI (ADR 051), all removed on exit. Bytecraft never touches ChirpStack's database and never runs codec scripts. Applications and devices are M6 and M7.
 
@@ -33,7 +33,7 @@ Every `DeviceProfile` field in `api/device_profile.proto` is editable and round-
 | `pnpm test:e2e` | 2 passed (source smoke) |
 | `pnpm audit --audit-level high` | No known vulnerabilities |
 | `sh infra/scripts/test-stack.sh` | 35 integration tests (23 earlier + 12 M5), 24 bundled browser tests (6 admin, 8 auth, 5 gateways, 5 device profiles) and 15 standalone (TLS) `@both` browser tests, restart invalidation, identical images, readiness recovery and log secret scan passed |
-| GitHub CI | Recorded on the PR |
+| GitHub CI | Run 48583158300 on `c9ccaf8` (ubuntu-24.04, linux/amd64): full suite including `test-stack.sh` passed with the same totals (24 bundled + 15 standalone browser tests) |
 
 ## Not covered in M5
 
