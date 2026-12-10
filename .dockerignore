@@ -1,0 +1,15 @@
+.git
+**/node_modules
+**/dist
+.pnpm-store
+**/.env*
+**/.npmrc*
+**/secrets
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.log
+coverage
+playwright-report
+test-results

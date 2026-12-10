@@ -1,0 +1,15 @@
+FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+
+RUN npm install --global --no-audit --no-fund pnpm@11.29.0
+WORKDIR /workspace
+RUN chown node:node /workspace
+USER node
+
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node apps/api/package.json apps/api/
+COPY --chown=node:node apps/web/package.json apps/web/
+RUN pnpm install --frozen-lockfile
+
+COPY --chown=node:node tsconfig.base.json ./
+COPY --chown=node:node apps/ apps/
+RUN pnpm build

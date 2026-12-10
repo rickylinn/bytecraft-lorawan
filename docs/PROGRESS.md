@@ -56,3 +56,11 @@ Read AGENTS.md and all docs. Inspect existing repo, then carry out M0 only accor
 - Upstream discovery: Raw `v4.20.2` `App.tsx`, `Menu.tsx`, and `DeviceForm.tsx` were inspected via official tagged source URLs; partial routes/menu/form evidence added to the parity document. Full action/role/RPC inventory remains incomplete.
 - Working tree: Handover/progress now record the latest commit and checkpoint; these follow-up edits are not committed.
 - M0 acceptance: Still Blocked. No M1 authorization or work.
+
+## Fresh M0 checkpoint (2026-12-10)
+
+- In progress on `milestone/m0-discovery`; the fresh workspace had no existing code, tests, PoC or Git history.
+- Initialized and synchronized `main` at `5a82c4d` to the public GitHub repository. The foundation checkpoint follows on the milestone branch.
+- Added the pinned pnpm/Node workspace, React and Fastify scaffold, build and source checks, Playwright smoke and disposable Compose fixtures.
+- Passed `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (1), `pnpm build`, `pnpm test:e2e` (1), `pnpm audit --audit-level high`, development Compose config/build/loopback smoke, and baseline Compose config/start/version. See the handover for scope.
+- Confirmed the owner-provided ChirpStack OCI index digest against Docker Desktop and Docker Hub independently. Remaining at this checkpoint: exact source and role inventory, gRPC baseline evidence and final M0 gate.

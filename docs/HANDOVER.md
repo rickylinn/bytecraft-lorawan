@@ -8,20 +8,22 @@ M0, Discovery and project foundation, is in progress. M1 requires owner approval
 
 ## Git and synchronization
 
-This is a fresh checkout. The starting directory contained instructions and specifications only. The earlier commit IDs are historical notes in `PROGRESS.md`. The new Git history starts on `main`, followed by `milestone/m0-discovery`.
+Active branch `milestone/m0-discovery`. The initial specification commit on `main` is `5a82c4d`; the remote branch matches it. The checkpoint that introduced the M0 workspace is `build: scaffold and verify the M0 workspace`. Remote is the verified public `rickylinn/bytecraft-lorawan`.
 
 ## Completed work and changed files
 
-- Initialized Git on `main`. Added `.gitignore` and reconciled instructions, the README and specifications with the approved public repository. Claude Code delegates to `AGENTS.md`.
-- Confirmed Git and GitHub CLI availability. The authenticated GitHub account was verified with `gh auth status --hostname github.com` and `gh api user`. The repository lookup returned 404. Record the new remote and sync state after setup.
-- Independently inspected the local Docker Desktop image and registry manifest for ChirpStack 4.20.2. Both returned the digest supplied by the owner. Retrieved the release source from the full upstream commit. The scaffold and source verification are in progress.
+- Added root Node/pnpm, strict TypeScript, lint, format and test configuration and frozen lockfile.
+- Added the React/Vite/Tailwind and Fastify foundation in `apps/`, a Vitest API check, and a Chromium same-origin test in `tests/e2e/`.
+- Added the development build and isolated upstream Compose fixture. Neither has production deployment configuration.
+- Verified the annotated ChirpStack tag, immutable source commit, local arm64 image and Docker Hub digest. Source inventory and a release-matched client smoke probe are in progress.
 
-## Checks
+## Actual checks
 
-- Initial `git status --short --branch` found no Git repository. `git init -b main` succeeded.
-- Initial file enumeration found no app, tests, lockfile or prior PoC.
-- Docker Desktop and GitHub/npm network access required execution outside the default sandbox. No credentials were copied into the workspace.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` passed with Node 24.24.0/pnpm 11.29.0. Vitest has one API injection check. Its initial invocation included the Playwright test and failed; `vitest.config.ts` now limits collection to unit tests.
+- `pnpm test:e2e` passed one Chromium test. `pnpm audit --audit-level high` reported no known vulnerabilities.
+- `docker compose -f compose.dev.yaml config --quiet` passed. Isolated `up -d --build` passed using the frozen lockfile on Linux arm64 and returned the Bytecraft title and `/api` JSON via loopback.
+- Isolated `docker compose -f compose.baseline.yaml up -d --wait` passed. `chirpstack --version` returned 4.20.2. The cached ChirpStack image was reused.
 
 ## Remaining work and exact next action
 
-Create or verify the approved public GitHub repository, synchronize the reviewed specification commit, switch to the M0 milestone branch, and continue exact source inventory, toolchain, scaffold and disposable Docker checks. Update this handover and `PROGRESS.md` at the next checkpoint.
+Complete the tagged UI/proto/auth/route inventory and the native gRPC smoke probe. Record the exact provenance and known compatibility gaps, then finish M0 verification and request review before M1.

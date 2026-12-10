@@ -16,6 +16,23 @@ Bytecraft provides an independently designed web dashboard and a backend-for-fro
 
 Development starts with the M0 foundation. The public GitHub repository tracks specifications, decisions, code and milestone evidence.
 
+## M0 development foundation
+
+Use Node.js 24.24.0 (`.node-version`) and pnpm 11.29.0. Run:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+For the local development image, run `docker compose -f compose.dev.yaml up -d --build` and open `http://127.0.0.1:3000`. The smoke endpoint at `/api` identifies the Bytecraft API through the web origin. Readiness and upstream connectivity are M1 deliverables.
+
 ## Intended installation experience (after implementation)
 
 Bundled mode: operator prepares site configuration and secrets, then runs `docker compose up -d`. The browser opens the Bytecraft UI at the configured HTTPS origin (local development may use HTTP on loopback).
