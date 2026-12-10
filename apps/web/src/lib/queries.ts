@@ -102,8 +102,8 @@ export const keys = {
   catalog: ["profile-catalog"] as const,
   applications: (tenantId: string) => ["applications", tenantId] as const,
   /** Integration settings never hold credentials (ADR 055). */
-  integrations: (applicationId: string) =>
-    ["integrations", applicationId] as const,
+  integrations: (tenantId: string, applicationId: string) =>
+    ["integrations", tenantId, applicationId] as const,
 };
 
 export function tenantUsersQuery(tenantId: string, offset: number) {
@@ -404,7 +404,7 @@ export function applicationUsageQuery(tenantId: string, id: string) {
 
 export function integrationsQuery(tenantId: string, id: string) {
   return queryOptions({
-    queryKey: [...keys.integrations(id), "list"],
+    queryKey: [...keys.integrations(tenantId, id), "list"],
     queryFn: ({ signal }) =>
       api(`${applicationPath(tenantId, id)}/integrations`, {
         schema: integrationList,
@@ -419,7 +419,7 @@ export function integrationQuery(
   kind: IntegrationKind,
 ) {
   return queryOptions({
-    queryKey: [...keys.integrations(id), kind],
+    queryKey: [...keys.integrations(tenantId, id), kind],
     queryFn: ({ signal }) =>
       api(`${applicationPath(tenantId, id)}/integrations/${enc(kind)}`, {
         schema: integrationDetail,

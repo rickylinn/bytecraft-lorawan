@@ -32,6 +32,7 @@ export type AuthContext = "anonymous" | "session" | "resource";
 export function upstreamStatus(
   error: Pick<ServiceError, "code" | "details">,
   auth: AuthContext,
+  operation?: "createIntegration",
 ): status {
   if (
     auth === "resource" &&
@@ -39,6 +40,16 @@ export function upstreamStatus(
     error.details === ""
   ) {
     return status.PERMISSION_DENIED;
+  }
+  // The released PostgreSQL schema enforces (application_id, kind) atomically.
+  // Its unique violation comes through Diesel as INTERNAL after authorization.
+  if (
+    operation === "createIntegration" &&
+    error.code === status.INTERNAL &&
+    error.details ===
+      'duplicate key value violates unique constraint "application_integration_pkey"'
+  ) {
+    return status.ALREADY_EXISTS;
   }
   return error.code;
 }

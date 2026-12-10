@@ -163,6 +163,7 @@ export const DELIVERED = new Set<NavItem["milestone"]>([
   "M3",
   "M4",
   "M5",
+  "M6",
 ]);
 
 /** Items the user may see, limited to pages that exist in this build. */

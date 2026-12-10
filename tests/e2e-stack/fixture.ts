@@ -18,6 +18,7 @@ type Fixture = {
     | "password"
     | "spare"
     | "scoped"
+    | "scopedWriter"
     | "deviceAdmin"
     | "profileAdmin",
     Credential

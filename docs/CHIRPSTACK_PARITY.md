@@ -403,3 +403,7 @@ Sources: `packages/chirpstack-client/src/profiles.integration.ts` (RPC level, as
 | DeviceProfileService DeleteVendor, DeleteDevice | `DELETE V`, `DELETE V/devices/:deviceId` | Global administrators only; deletes cascade to the catalog's global profiles (ADR 052) |
 | DeviceProfileService ListAdrAlgorithms | `GET /metadata/adr-algorithms` | Any active user; returns the built-in algorithms |
 | InternalService ListRegions, GetRegion | `GET /metadata/regions`, `/metadata/regions/:id` | Any active user; `eu868` returns RX1/RX2, ping-slot defaults and its uplink data rates and channels, used for data-rate choices and "use region defaults" |
+
+## M6 verification scope
+
+F09 covers application search, pagination, CRUD, tags and metadata. F10 covers ten configurable types and the separate server-wide MQTT certificate workflow. Tests exercise per-application write and read-only links, cross-tenant isolation, concurrent duplicates and write-only secrets. [M6 verification](M6_VERIFICATION.md)

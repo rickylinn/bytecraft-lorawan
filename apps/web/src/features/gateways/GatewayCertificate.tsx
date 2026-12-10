@@ -73,13 +73,14 @@ export function ClientCertificateDialog({
   const [open, setOpen] = useState(false);
   const [issued, setIssued] = useState<Certificate | null>(null);
   const issue = useMutation({
-    mutationFn: () =>
-      api(path, {
+    mutationFn: async () => {
+      const result = await api(path, {
         method: "POST",
         body: {},
         schema: gatewayCertificate,
-      }),
-    onSuccess: (result) => setIssued(result),
+      });
+      setIssued(result);
+    },
     // Keep nothing in the mutation cache once the dialog lets go of it.
     gcTime: 0,
   });

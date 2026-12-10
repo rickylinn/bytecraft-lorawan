@@ -475,6 +475,8 @@ export function createChirpStackClient(config: ConnectionOptions) {
             "write",
             options,
             token,
+            "resource",
+            "createIntegration",
           );
         },
         /** Replaces every field; merge over getIntegration first (ADR 055). */

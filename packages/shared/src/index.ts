@@ -949,7 +949,18 @@ export const influxDbPrecisions = ["NS", "U", "MS", "S", "M", "H"] as const;
  */
 export const integrationConfig = {
   http: z
-    .object({ encoding: payloadEncoding, eventEndpointUrl: webUrl })
+    .object({
+      encoding: payloadEncoding,
+      eventEndpointUrl: z
+        .string()
+        .trim()
+        .max(2000)
+        .refine(
+          (value) =>
+            value.split(",").every((url) => webUrl.safeParse(url).success),
+          "Enter HTTP or HTTPS endpoint URLs separated by commas, without credentials.",
+        ),
+    })
     .strict(),
   influxdb: z
     .object({

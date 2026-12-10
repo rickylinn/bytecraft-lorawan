@@ -71,6 +71,7 @@ export class Transport {
     options: RequestOptions,
     token?: string,
     auth: Exclude<AuthContext, "anonymous"> = "resource",
+    operation?: "createIntegration",
   ): Promise<Response> {
     const budget =
       policy === "write"
@@ -79,7 +80,15 @@ export class Transport {
     const deadline = Date.now() + budget;
     const context: AuthContext = token === undefined ? "anonymous" : auth;
     const attempt = () =>
-      this.attempt(call, request, deadline, context, options.signal, token);
+      this.attempt(
+        call,
+        request,
+        deadline,
+        context,
+        options.signal,
+        token,
+        operation,
+      );
     try {
       return await attempt();
     } catch (error) {
@@ -107,6 +116,7 @@ export class Transport {
     auth: AuthContext,
     signal?: AbortSignal,
     token?: string,
+    operation?: "createIntegration",
   ): Promise<Response> {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
@@ -124,7 +134,8 @@ export class Transport {
       try {
         active = call(request, metadata, { deadline }, (error, response) => {
           signal?.removeEventListener("abort", cancel);
-          if (error) reject(new ChirpStackError(upstreamStatus(error, auth)));
+          if (error)
+            reject(new ChirpStackError(upstreamStatus(error, auth, operation)));
           else if (response === undefined)
             reject(new ChirpStackError(status.DATA_LOSS));
           else resolve(response);

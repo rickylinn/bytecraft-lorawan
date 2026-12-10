@@ -133,11 +133,21 @@ const str = (config: Values, key: string, stored: string) =>
 const encodingOf = (config: Values, stored: Encoding) =>
   config.encoding === undefined ? stored : valueOf(Encoding, config.encoding);
 
+// Existing upstream configs may embed credentials in URL authority or query.
+function publicEndpoint(value: string) {
+  return value
+    .replace(/^(\s*https?:\/\/)[^/?#\s]*@/i, "$1")
+    .replace(/[?#].*$/, "");
+}
+
 const codecs: { [K in IntegrationName]: Codec<K> } = {
   http: {
     config: (m) => ({
       encoding: nameOf(Encoding, m.encoding),
-      eventEndpointUrl: m.eventEndpointUrl,
+      eventEndpointUrl: m.eventEndpointUrl
+        .split(",")
+        .map(publicEndpoint)
+        .join(","),
     }),
     // Header values may hold tokens: only names are returned.
     secrets: (m) =>
@@ -146,22 +156,19 @@ const codecs: { [K in IntegrationName]: Codec<K> } = {
       let headers = base.headers;
       const sent = secrets.headers as Record<string, string | null> | undefined;
       if (sent) {
-        headers = {};
-        for (const [name, value] of Object.entries(sent)) {
-          if (value === null) {
-            const stored = base.headers[name];
-            if (stored === undefined) {
+        headers = Object.fromEntries(
+          Object.entries(sent).map(([name, value]) => {
+            if (value !== null) return [name, value];
+            if (!Object.hasOwn(base.headers, name)) {
               throw new AppError(
                 400,
                 "VALIDATION_ERROR",
-                `Enter a value for the new header ${name}.`,
+                "Enter a value for each new header.",
               );
             }
-            headers[name] = stored;
-          } else {
-            headers[name] = value;
-          }
-        }
+            return [name, base.headers[name]!];
+          }),
+        );
       }
       return {
         ...base,
@@ -178,7 +185,7 @@ const codecs: { [K in IntegrationName]: Codec<K> } = {
   influxdb: {
     config: (m) => ({
       version: nameOf(InfluxDbVersion, m.version),
-      endpoint: m.endpoint,
+      endpoint: publicEndpoint(m.endpoint),
       db: m.db,
       username: m.username,
       retentionPolicyName: m.retentionPolicyName,
@@ -212,7 +219,7 @@ const codecs: { [K in IntegrationName]: Codec<K> } = {
     }),
   },
   thingsboard: {
-    config: (m) => ({ server: m.server }),
+    config: (m) => ({ server: publicEndpoint(m.server) }),
     secrets: () => ({}),
     write: (base, config) => ({
       ...base,
@@ -220,7 +227,7 @@ const codecs: { [K in IntegrationName]: Codec<K> } = {
     }),
   },
   mydevices: {
-    config: (m) => ({ endpoint: m.endpoint }),
+    config: (m) => ({ endpoint: publicEndpoint(m.endpoint) }),
     secrets: () => ({}),
     write: (base, config) => ({
       ...base,
@@ -279,7 +286,7 @@ const codecs: { [K in IntegrationName]: Codec<K> } = {
     }),
   },
   "pilot-things": {
-    config: (m) => ({ server: m.server }),
+    config: (m) => ({ server: publicEndpoint(m.server) }),
     secrets: (m) => ({ token: set(m.token) }),
     write: (base, config, secrets) => ({
       ...base,

@@ -43,7 +43,7 @@ Every write needs the session and the CSRF header, runs once with the 10 s write
 | `POST /users/:userId/password` | UpdatePassword | 204 | 400 own account (use `/auth/password`) |
 | `GET/POST /api-keys`, `DELETE /api-keys/:keyId` | InternalService ListApiKeys, CreateApiKey, DeleteApiKey (global keys) | 200 page / 201 `{ id, token }` once / 204 | 403 non-admin, 404 key not in scope |
 | `GET/POST T/api-keys`, `DELETE T/api-keys/:keyId` | Same, tenant-scoped | as above | 403 not a tenant admin for writes, 404 key not in this tenant |
-| `GET T/applications`, `GET T/device-profiles` | ApplicationService List, DeviceProfileService List | 200 `{ items: [{ id, name }] }` with `search` | 403 |
+| `GET T/applications`, `GET T/device-profiles` | ApplicationService List, DeviceProfileService List | 200 pages including `id` and `name`, with `search` | 403 |
 
 ### Gateways (M4)
 
@@ -85,6 +85,21 @@ Live frames (`G/frames/stream`) are M8.
 | `GET /metadata/regions`, `GET /metadata/regions/:regionConfigId` | InternalService ListRegions, GetRegion | 200 `{ items: [{ id, region, description }] }` / defaults (`rx1Delay`, `rx1DrOffset`, `rx2Dr`, `rx2Frequency`, `classBPingSlotDr`, `classBPingSlotFrequency`), `uplinkDataRates`, `uplinkChannels` | 400 id |
 
 The former M3 option list `GET T/device-profiles` now returns the full summary page; its `id` and `name` are unchanged for the membership link picker.
+
+### Applications and integrations (M6)
+
+Let A be `/tenants/:tenantId/applications/:applicationId`. Every detail, usage and integration route checks application ownership as the session user.
+
+| Route | Behavior |
+|---|---|
+| `GET/POST T/applications` | Paged name search and role-filtered results, or create with name, description and tags. |
+| `GET/PATCH/DELETE A` | Detail with tags, timestamps and measurement keys. PATCH merges sent fields. DELETE returns 204 and cascades. |
+| `GET A/usage` | Actual device profiles and tag values in use. |
+| `GET A/integrations` | Configured kinds and MQTT certificate capability. |
+| `GET/POST/PATCH/DELETE A/integrations/:kind` | Typed settings and credential presence. Creation is 201, duplicates are 409, deletion is 204. |
+| `POST A/integrations/mqtt/certificate` | One-time PEM material with no-store. Requires write permission and certificate opt-in. |
+
+Omitted PATCH fields preserve stored values. An HTTP headers object is the desired header set, with null preserving an existing value. Explicit empty strings clear optional InfluxDB credentials. Required credentials are removed by deleting the integration. [OpenAPI](openapi.json) · [M6 evidence](M6_VERIFICATION.md)
 
 All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
 

@@ -52,3 +52,7 @@ Every milestone report must include:
 - differences from spec, remaining risk, follow-on item and owner approval status.
 
 Phase 1 release blocked by unapproved gaps, cross-tenant failures, credential exposures, unstable core flows, broken packaging or incomplete compatibility inventory. Owner may explicitly accept a hardware-only pending item for software prerelease; never label hardware verified until tested.
+
+## M6 integration regression
+
+The full test-stack suite covers application roles, duplicate races, integration kinds and credential lifecycle. Destinations use reserved .invalid names, and the suite sends no application events. Browser credential checks compare against disposable upstream state without printing the values. [M6 verification](M6_VERIFICATION.md)

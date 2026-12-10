@@ -1,0 +1,22 @@
+# M6 applications and integrations
+
+The M6 contract covers F09, F10 and T08 against pinned ChirpStack v4.20.2. [Action inventory](CHIRPSTACK_PARITY.md) · [ADRs 054–058](DECISIONS.md)
+
+## Confirmed upstream behavior
+
+- Application update parses its UUID before checking authorization. The regression sends an existing foreign ID, checks 403 and verifies that the target record is unchanged. [Pinned API](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/api/application.rs)
+- Duplicate integration inserts are INTERNAL upstream. The client translates only the exact PostgreSQL integration primary-key failure during create. Two concurrent creates yield one success and one conflict. A foreign caller still gets 403. [Pinned storage](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/storage/application.rs#L507) · [Primary key](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/migrations_postgres/00000000000000_initial/up.sql#L129)
+- HTTP accepts comma-separated endpoint URLs. The shared contract validates each endpoint separately. [Pinned integration](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/integration/http.rs)
+- MQTT is global. Its application certificate action is separate from the ten typed settings forms. The lab verifies the application's certificate CN and signing CA.
+
+## Deletion and safety
+
+The confirmation requires the application's name and explains the cascade and unknown affected counts. The lab tests device and integration deletion. The exact tagged schema additionally specifies the queue/key, multicast, FUOTA and application access assignment foreign keys. [Initial schema](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/migrations_postgres/00000000000000_initial/up.sql) · [FUOTA schema](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/migrations_postgres/2025-01-21-093745_add_fuota_support/up.sql) · [Assignment schema](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/migrations_postgres/2026-06-15-141114-0000_add_tenant_user_app_and_device_profile_admin/up.sql)
+
+## Actual checks
+
+The backend recheck passed 43/43 real integration tests. Full M6 source, browser and Docker checks are in progress.
+
+## Limits
+
+HTTP header values and named credentials are write-only. URL authority credentials, query strings and fragments are omitted from ordinary reads. Unchanged settings preserve the original upstream URL. The fixture configures only reserved .invalid integration destinations and sends no external events. Live delivery, broker authentication using the issued certificate, physical gateway and RF behavior remain unverified. Concurrent edits use ChirpStack's whole-record last-writer-wins behavior. The duplicate translation was verified on PostgreSQL. No authoritative aggregate count is available for application deletion.

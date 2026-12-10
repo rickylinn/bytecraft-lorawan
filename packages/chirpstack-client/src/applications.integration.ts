@@ -288,6 +288,7 @@ test("application links: read-write updates its own application only", async () 
 });
 
 test("other tenants and users without a tenant cannot reach applications", async () => {
+  const stored = (await admin.getApplication(appA)).application!;
   for (const name of ["outsider", "no-tenant"]) {
     const user = as(name);
     await expect(user.listApplications(tenantA, page)).rejects.toMatchObject(
@@ -295,7 +296,7 @@ test("other tenants and users without a tenant cannot reach applications", async
     );
     await expect(user.getApplication(appA)).rejects.toMatchObject(denied);
     await expect(
-      user.updateApplication(application(tenantA, "x")),
+      user.updateApplication({ ...stored, description: "unauthorized" }),
     ).rejects.toMatchObject(denied);
     await expect(user.deleteApplication(appA)).rejects.toMatchObject(denied);
     await expect(create(user, tenantA, "x")).rejects.toMatchObject(denied);
@@ -304,6 +305,7 @@ test("other tenants and users without a tenant cannot reach applications", async
       denied,
     );
   }
+  expect((await admin.getApplication(appA)).application).toEqual(stored);
   // A tenant administrator of A cannot create in another tenant.
   await expect(create(as("tenant-admin"), tenantB, "x")).rejects.toMatchObject(
     denied,
@@ -322,13 +324,32 @@ test("every integration kind round-trips; ChirpStack returns credentials in full
       await expect(admin.getIntegration(kind, id), kind).rejects.toMatchObject({
         code: "NOT_FOUND",
       });
-      const sent = integrations(id)[kind];
-      await admin.createIntegration(kind, sent);
+      const config = integrations(id);
+      const sent = config[kind];
+      if (kind === "http") {
+        const attempts = await Promise.allSettled([
+          admin.createIntegration(kind, config[kind]),
+          admin.createIntegration(kind, config[kind]),
+        ]);
+        expect(
+          attempts.filter((attempt) => attempt.status === "fulfilled"),
+        ).toHaveLength(1);
+        const loser = attempts.find((attempt) => attempt.status === "rejected");
+        expect(loser?.reason).toMatchObject({
+          code: "CONFLICT",
+          statusCode: 409,
+        });
+        await expect(
+          as("outsider").createIntegration(kind, config[kind]),
+        ).rejects.toMatchObject(denied);
+      } else {
+        await admin.createIntegration(kind, config[kind]);
+      }
       // Upstream returns every credential to anyone who may read the
       // application: Bytecraft must never pass these through (ADR 055).
       expect(await admin.getIntegration(kind, id), kind).toEqual(sent);
       await expect(
-        admin.createIntegration(kind, sent),
+        admin.createIntegration(kind, config[kind]),
         `${kind} duplicate`,
       ).rejects.toMatchObject({ code: "CONFLICT", statusCode: 409 });
     }

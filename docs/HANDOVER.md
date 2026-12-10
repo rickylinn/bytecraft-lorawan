@@ -99,3 +99,7 @@ Implement M6 (applications and integrations) on `milestone/m6-applications` per 
 Demo logins for `admin` and `harbour.admin` were rotated on 2026-12-10 after an accidental display in agent tool output. Scripts that read `secrets/demo-credentials.txt` must never print its values.
 
 The owner reviews milestones on a bundled stack run as Compose project `bytecraft-demo` with git-ignored settings and credentials in `secrets/` (`demo.env`, `demo-credentials.txt`, `demo-seed.mjs`). Use `docker compose -p bytecraft-demo --env-file secrets/demo.env --profile gateway-udp …`. Browse to http://127.0.0.1:3000 (not `localhost`; the origin check is exact). Never commit anything from `secrets/`.
+
+## M6 resumption checkpoint
+
+On 2026-12-11, confirmed M5 merge 836d33b, synchronized M6 tip 72d8689, repository-local noreply identity and the running demo. Preserved Claude's API and query work. The first backend fix verification passed 43/43 real integration tests. The UI and new browser suite are now implemented and undergoing full regression. See [M6 verification](M6_VERIFICATION.md) for evidence and limitations. Next, finish the full checks and preserve the demo volumes during the rebuild. M7 requires approval.
