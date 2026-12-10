@@ -12,13 +12,15 @@ This is deliberately single-replica Phase 1 with no new persistence. Restart log
 
 ## Authorization matrix
 
-M0/M1 derive exact permissions from the release and test real roles. The following is a policy direction, not a claim about every upstream role flag.
+M0 mapped the release handlers and ran a native gRPC smoke sample. M1 tests the resulting access boundaries with real roles. See the [pinned action and validator inventory](CHIRPSTACK_PARITY.md). The following is a policy direction, not a claim about every upstream role flag.
 
 | Principal | Expected boundary |
 |---|---|
 | Global admin | Upstream-authorized global/tenant administration |
 | Tenant admin | Assigned tenant(s) only, including allowed membership and resource management |
 | Tenant scoped device/gateway admin if supported | Only upstream-granted device/gateway operations for assigned tenants |
+| Application assignment | Upstream-authorized access to the assigned applications. Honor the read-only flag per application. |
+| Device-profile assignment | Upstream-authorized access to the specifically assigned profile. Verify allowed operations using the pinned validators. |
 | Regular tenant user | Upstream-authorized reads only, no unsupported mutation |
 | No valid session | Login/public-health only, no protected resources |
 

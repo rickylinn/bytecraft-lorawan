@@ -48,7 +48,8 @@ Only Docker Engine plus Compose v2 are needed to run published images. Node.js, 
 | AGENTS.md | Agent execution contract |
 | docs/PROJECT_SPEC.md | Product scope and functional requirements |
 | docs/ARCHITECTURE.md | Architecture, stack and package boundaries |
-| docs/CHIRPSTACK_API.md | Upstream RPC integration and parity matrix |
+| docs/CHIRPSTACK_API.md | Pinned upstream baseline and RPC integration |
+| docs/CHIRPSTACK_PARITY.md | Tagged UI routes, action-level RPCs and permission checks |
 | docs/API_SPEC.md | Bytecraft HTTP and streaming contract |
 | docs/UI_SPEC.md | UI design, navigation and workflows |
 | docs/SECURITY.md | Identity, permissions and secret handling |

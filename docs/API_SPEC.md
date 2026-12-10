@@ -70,7 +70,7 @@ Expose private application JSON endpoints under /api/v1, same origin as SPA. The
 | GET | /dashboard/summary | Permission-scoped summary |
 | GET | /search | Scope-aware global search |
 
-Ellipses stand for complete tenant/application path from the preceding family, not literal paths. At M0 derive exact routing table (avoid ambiguities and conflicts with static routes). Do not implement endpoints unsupported by baseline; record approved exceptions. Expose system liveness /health/live and readiness /health/ready separately with low-detail body.
+Ellipses stand for complete tenant/application path from the preceding family, not literal paths. The [M0 action matrix](CHIRPSTACK_PARITY.md) records the proposed exact paths and version-specific additions. It supersedes candidate route families where release discovery changed a resource or a path, including vendor/device profile browsing and scoped FUOTA. Verify the route contract in the implementing milestone. Do not implement endpoints unsupported by baseline; record approved exceptions. Expose system liveness /health/live and readiness /health/ready separately with low-detail body.
 
 ## Examples (Bytecraft contract, not actual upstream message)
 

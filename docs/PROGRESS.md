@@ -4,7 +4,7 @@ The fresh checkout contained the specification archive. No previous implementati
 
 | Milestone | State | Evidence / next action |
 |---|---|---|
-| M0 Discovery/foundation | In progress | Fresh investigation authorized. See the current handover and checkpoint log. |
+| M0 Discovery/foundation | Awaiting approval | Local acceptance checks passed. Review the pinned baseline and action inventory before M1. |
 | M1 Docker + gRPC proof | Pending M0 approval | Verify real upstream and user token |
 | M2 Auth + UI shell | Pending | Session and role tests |
 | M3 Administration | Pending | Tenant/user/key workflows |
@@ -64,3 +64,17 @@ Read AGENTS.md and all docs. Inspect existing repo, then carry out M0 only accor
 - Added the pinned pnpm/Node workspace, React and Fastify scaffold, build and source checks, Playwright smoke and disposable Compose fixtures.
 - Passed `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (1), `pnpm build`, `pnpm test:e2e` (1), `pnpm audit --audit-level high`, development Compose config/build/loopback smoke, and baseline Compose config/start/version. See the handover for scope.
 - Confirmed the owner-provided ChirpStack OCI index digest against Docker Desktop and Docker Hub independently. Remaining at this checkpoint: exact source and role inventory, gRPC baseline evidence and final M0 gate.
+
+
+## M0 acceptance report (2026-12-10)
+
+| Criterion | Evidence |
+|---|---|
+| Repository initialized and synchronized | Public GitHub destination and `main`/milestone sync verified. Specifications, foundation and evidence use separate Conventional Commits. |
+| Clean build/checks and reproducible toolchain | Exact manifests and frozen lockfile, host formatting/lint/strict-type/unit/Chromium/build checks, and frozen Linux arm64 Docker build. The PR workflow runs the source suite without upstream secrets. |
+| Exact upstream baseline | v4.20.2 annotated tag, full source and archive checksum, OCI index and platform manifests independently checked. Cached ChirpStack image was reused. |
+| Protobuf and initial UI parity | Descriptor and 17 generated files independently regenerated with matching hashes. Source inventory maps 90 route entries and 153 UI-linked RPCs with validators and test targets. Findings include FUOTA, relay gateways, duty-cycle metrics, and scoped application/profile role flags. |
+| Real baseline runtime sample | Disposable stack starts; bundled UI login loads and native gRPC returns the expected anonymous, invalid credential and authorized administrative outcomes. |
+| Open validation for later milestones | Role and tenant isolation with scoped credentials, TLS, federation, streams and full deployment modes are M1 or later. Gateways, RF effects, Linux amd64 runtime and unsupported configurations have no runtime evidence yet. |
+
+M0 is **Awaiting approval**. See [HANDOVER](HANDOVER.md) for exact checks and [CHIRPSTACK_API](CHIRPSTACK_API.md) for compatibility evidence. M1 may begin only after the owner approves this baseline and inventory.
