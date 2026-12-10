@@ -42,7 +42,7 @@ if (
   !fixtureDirectory
 ) {
   throw new Error(
-    "M1 integration requires the isolated loopback fixture from infra/scripts/test-m1.sh.",
+    "M1 integration requires the isolated loopback fixture from infra/scripts/test-stack.sh.",
   );
 }
 const operator = {
@@ -316,6 +316,28 @@ beforeAll(async () => {
   writeFileSync(`${fixtureDirectory}/tenant-id`, `${tenantA.tenantId}\n`, {
     mode: 0o600,
   });
+  // Disposable identities for the browser suite (tests/e2e-stack), kept in the
+  // protected, throwaway lab directory that test-stack.sh deletes on exit.
+  const passwordUser = await seedActor(
+    "password-change",
+    { tenantId: tenantA.tenantId },
+    createToken,
+  );
+  writeFileSync(
+    `${fixtureDirectory}/e2e.json`,
+    JSON.stringify({
+      tenantA: { id: tenantA.tenantId, name: `lab-${tag}-a` },
+      tenantB: { id: tenantB.tenantId, name: `lab-${tag}-b` },
+      tag,
+      users: {
+        tenantAdmin: actors.get("tenant-admin")!.credential,
+        regular: actors.get("regular-user")!.credential,
+        other: otherUser.credential,
+        password: passwordUser.credential,
+      },
+    }),
+    { mode: 0o600 },
+  );
 });
 
 afterAll(() => {

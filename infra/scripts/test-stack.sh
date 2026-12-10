@@ -6,7 +6,6 @@ BYTECRAFT_M1_LAB_DIR=$(mktemp -d)
 suffix=$(openssl rand -hex 6)
 export BYTECRAFT_M1_LAB_DIR
 export BYTECRAFT_M1_LAB_NETWORK="bytecraft-m1-lab-$suffix"
-export BYTECRAFT_WEB_BIND=127.0.0.1:
 export BYTECRAFT_GATEWAY_UDP_BIND=127.0.0.1:
 export BYTECRAFT_SECRETS_DIR="$BYTECRAFT_M1_LAB_DIR/secrets"
 export BYTECRAFT_STANDALONE_CA_DIR="$BYTECRAFT_M1_LAB_DIR/trust"
@@ -14,12 +13,21 @@ export LORAWAN_REGION=eu868
 export CHIRPSTACK_GRPC_HOST=tls-fixture:8443
 export CHIRPSTACK_GRPC_CA_FILE=/run/bytecraft/ca/test-ca.pem
 
+# Fixed loopback ports so each deployment knows its browser origin up front.
+free_port() {
+    node -e 'const s = require("node:net").createServer().listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); })'
+}
+bundled_port=$(free_port)
+standalone_port=$(free_port)
+
 bundled() {
-    docker compose -p "bytecraft-m1-bundled-$suffix" -f compose.yaml -f infra/m1-test/bundled.yaml --profile gateway-udp "$@"
+    BYTECRAFT_WEB_BIND="127.0.0.1:$bundled_port" BYTECRAFT_PUBLIC_ORIGIN="http://127.0.0.1:$bundled_port" \
+        docker compose -p "bytecraft-m1-bundled-$suffix" -f compose.yaml -f infra/m1-test/bundled.yaml --profile gateway-udp "$@"
 }
 
 standalone() {
-    docker compose -p "bytecraft-m1-standalone-$suffix" -f compose.standalone.yaml -f infra/m1-test/standalone.yaml "$@"
+    BYTECRAFT_WEB_BIND="127.0.0.1:$standalone_port" BYTECRAFT_PUBLIC_ORIGIN="http://127.0.0.1:$standalone_port" \
+        docker compose -p "bytecraft-m1-standalone-$suffix" -f compose.standalone.yaml -f infra/m1-test/standalone.yaml "$@"
 }
 
 cleanup() {
@@ -68,6 +76,26 @@ pnpm test:integration
 
 bundled_web=$(bundled port web 8080)
 standalone_web=$(standalone port web 8080)
+
+# Real-upstream browser suite: everything against bundled, shared cases against standalone.
+BYTECRAFT_STACK_WEB="http://$bundled_web" pnpm exec playwright test -c playwright.stack.config.ts
+BYTECRAFT_STACK_WEB="http://$standalone_web" pnpm exec playwright test -c playwright.stack.config.ts --grep @both
+
+# Sessions live only in API memory: a restart must invalidate an existing cookie.
+login_body() {
+    node -e '
+        const fs = require("node:fs");
+        const { users } = JSON.parse(fs.readFileSync(process.env.BYTECRAFT_M1_LAB_DIR + "/e2e.json", "utf8"));
+        process.stdout.write(JSON.stringify(users.regular));
+    '
+}
+jar="$BYTECRAFT_M1_LAB_DIR/cookies"
+login_body | curl -fsS -o /dev/null -c "$jar" -H "Origin: http://$bundled_web" \
+    -H 'Content-Type: application/json' --data-binary @- "http://$bundled_web/api/v1/auth/login"
+test "$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" "http://$bundled_web/api/v1/auth/me")" = 200
+bundled restart api
+curl -fsS --retry 20 --retry-delay 1 --retry-all-errors "http://$bundled_web/health/ready" >/dev/null
+test "$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" "http://$bundled_web/api/v1/auth/me")" = 401
 for web in "$bundled_web" "$standalone_web"; do
     test "$(curl -fsS "http://$web/health/live")" = '{"status":"alive"}'
     test "$(curl -fsS "http://$web/health/ready")" = '{"status":"ready"}'
@@ -112,12 +140,20 @@ done
 test "$(probe standalone)" = "$expected"
 
 # No credential material may reach the Bytecraft service logs.
+node -e '
+    const fs = require("node:fs");
+    const directory = process.env.BYTECRAFT_M1_LAB_DIR;
+    const { users } = JSON.parse(fs.readFileSync(directory + "/e2e.json", "utf8"));
+    const secrets = [fs.readFileSync(directory + "/operator", "utf8").trim()];
+    for (const user of Object.values(users)) secrets.push(user.password, user.password + "-rotated");
+    fs.writeFileSync(directory + "/known-secrets", secrets.join("\n") + "\n", { mode: 0o600 });
+'
 for mode in bundled standalone; do
     "$mode" logs --no-color api web > "$BYTECRAFT_M1_LAB_DIR/$mode.log" 2>&1
-    if grep -qF -f "$BYTECRAFT_M1_LAB_DIR/operator" "$BYTECRAFT_M1_LAB_DIR/$mode.log" ||
+    if grep -qF -f "$BYTECRAFT_M1_LAB_DIR/known-secrets" "$BYTECRAFT_M1_LAB_DIR/$mode.log" ||
         grep -qE 'eyJ[A-Za-z0-9_-]{10,}\.|[Bb]earer ' "$BYTECRAFT_M1_LAB_DIR/$mode.log"; then
         printf '%s\n' "Credential material found in $mode service logs." >&2
         exit 1
     fi
 done
-printf '%s\n' 'Bundled and standalone smoke, identical images, Gateway Bridge listener, readiness recovery, persistent fixture and log secret scan all passed.'
+printf '%s\n' 'Integration, browser suites in both modes, restart invalidation, identical images, Gateway Bridge listener, readiness recovery and log secret scan all passed.'

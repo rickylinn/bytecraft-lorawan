@@ -3,11 +3,14 @@
   "compilerOptions": {
     "module": "NodeNext",
     "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
     "playwright.config.ts",
+    "playwright.stack.config.ts",
     "tests/e2e/**/*.ts",
+    "tests/e2e-stack/**/*.ts",
     "vitest.config.ts",
     "vitest.integration.config.ts"
   ]
