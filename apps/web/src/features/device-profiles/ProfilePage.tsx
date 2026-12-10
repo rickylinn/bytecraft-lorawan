@@ -14,7 +14,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { tenantAccess } from "@/lib/access";
-import type { TenantAccess } from "@/lib/access";
 import { api } from "@/lib/api";
 import {
   keys,
@@ -33,32 +32,8 @@ import {
 } from "@/features/status/states";
 import { CopyProfileButton } from "./CopyProfileDialog";
 import { ProfileEditor } from "./ProfileEditor";
-
-type Rights = { create: boolean; edit: boolean; remove: boolean };
-
-/** UI hints from the v4.20.2 DeviceProfile(s)Access rules (ADR 048). */
-export function profileRights(
-  owner: string | null,
-  isGlobalAdmin: boolean,
-  access: TenantAccess | undefined,
-  linkedProfiles: string[],
-  id: string | undefined,
-): Rights {
-  if (owner === null) {
-    return {
-      create: isGlobalAdmin,
-      edit: isGlobalAdmin,
-      remove: isGlobalAdmin,
-    };
-  }
-  const deviceAdmin = Boolean(access?.deviceAdmin);
-  return {
-    create: deviceAdmin,
-    // A member linked to this profile may update it, but not delete it.
-    edit: deviceAdmin || Boolean(id && linkedProfiles.includes(id)),
-    remove: deviceAdmin,
-  };
-}
+import { profileRights } from "./rights";
+import type { Rights } from "./rights";
 
 export function ProfilePage() {
   const { tenantId, profileId } = useParams();
