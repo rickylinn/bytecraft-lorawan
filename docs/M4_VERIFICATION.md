@@ -1,6 +1,6 @@
 # M4 gateway management verification
 
-Status: **Awaiting approval.** Implemented on `milestone/m4-gateways`; do not merge or start M5 without the owner's explicit approval.
+Status: **Approved** by the owner on 2026-12-10, including ADRs 043–047, after a manual review of the running bundled deployment. GitHub CI (ubuntu-24.04, linux/amd64) run 48564251320 on `3d03cf3` passed the full suite. Physical gateway connectivity and real radio traffic remain pending for later hardware testing.
 
 Scope: [MVP_PLAN](MVP_PLAN.md) M4 (F05 gateway management, F06 gateway diagnostics) against ChirpStack v4.20.2 (`fbdd5bf`, digest-pinned in `compose.yaml`). Every runtime result below comes from a disposable stack started by `sh infra/scripts/test-stack.sh`: real ChirpStack, PostgreSQL, Redis, Mosquitto and Gateway Bridge containers, random fixture identities and a throwaway gateway CA, all removed on exit. No physical gateway was contacted. Gateway IDs in the tests are random and never connect. Live frames are M8, relay gateways M9.
 

@@ -7,7 +7,8 @@ Last updated 2026-12-10 by Claude Code.
 - M1 (Docker foundation and gRPC proof): **Approved.** Merged into `main` by squash through PR #2 at the owner's choice, so author metadata stays on the GitHub noreply identity. The individual M1 commits (`123cc69`, `5c51b63`, `6e9afac`, `b04c565`, `0310d9e`, `04c9b7c` and this documentation commit) remain viewable on PR #2.
 - M2 (auth, application shell and navigation): **Approved** after the owner's manual review; squash-merged into `main` through PR #3. Evidence: [M2 verification](M2_VERIFICATION.md).
 - M3 (administration): **Approved** with ADR 042; squash-merged into `main` through PR #4. Evidence: [M3 verification](M3_VERIFICATION.md).
-- M4 (gateway management): **Awaiting approval** on `milestone/m4-gateways` (draft PR). Evidence: [M4 verification](M4_VERIFICATION.md). Do not merge M4 or start M5 without explicit owner approval.
+- M4 (gateway management): **Approved** with ADRs 043–047; squash-merged into `main` through PR #5. Physical gateway and radio traffic verification remain pending hardware testing. Evidence: [M4 verification](M4_VERIFICATION.md).
+- M5 (device profiles): authorized by the owner; implemented on `milestone/m5-device-profiles`. Do not merge M5 or start M6 without explicit owner approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -76,7 +77,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Owner review of M4 (draft PR and the running `bytecraft-demo` deployment). On approval: record it, mark the PR ready, squash-merge with the noreply identity, sync `main` and wait for M5 authorization. Do not start M5 without it.
+Implement M5 (device profiles) on `milestone/m5-device-profiles` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M5 progresses.
 
 ## Local demo deployment
 
