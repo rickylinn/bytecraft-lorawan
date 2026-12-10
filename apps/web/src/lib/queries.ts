@@ -1,5 +1,10 @@
 import {
   adrAlgorithms,
+  applicationDetail,
+  applicationList,
+  applicationUsage,
+  integrationDetail,
+  integrationList,
   apiKeyList,
   authSettings,
   deviceProfileDetail,
@@ -23,6 +28,7 @@ import {
   userDetail,
   userList,
 } from "@bytecraft/shared";
+import type { IntegrationKind } from "@bytecraft/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { api, setCsrfToken } from "./api";
 
@@ -94,6 +100,10 @@ export const keys = {
   profiles: (owner: string | null) =>
     ["device-profiles", owner ?? "global"] as const,
   catalog: ["profile-catalog"] as const,
+  applications: (tenantId: string) => ["applications", tenantId] as const,
+  /** Integration settings never hold credentials (ADR 055). */
+  integrations: (applicationId: string) =>
+    ["integrations", applicationId] as const,
 };
 
 export function tenantUsersQuery(tenantId: string, offset: number) {
@@ -348,5 +358,72 @@ export function regionQuery(id: string) {
         signal,
       }),
     staleTime: 10 * 60_000,
+  });
+}
+
+// --- Applications and integrations (M6) -------------------------------------
+
+export const applicationPath = (tenantId: string, id?: string) =>
+  `/api/v1/tenants/${enc(tenantId)}/applications${id ? `/${enc(id)}` : ""}`;
+
+export function applicationsQuery(
+  tenantId: string,
+  list: { search: string; offset: number },
+) {
+  const extra: Record<string, string> = {};
+  if (list.search) extra.search = list.search;
+  return queryOptions({
+    queryKey: [...keys.applications(tenantId), "list", list],
+    queryFn: ({ signal }) =>
+      api(`${applicationPath(tenantId)}?${paged(list.offset, extra)}`, {
+        schema: applicationList,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function applicationQuery(tenantId: string, id: string) {
+  return queryOptions({
+    queryKey: [...keys.applications(tenantId), "detail", id],
+    queryFn: ({ signal }) =>
+      api(applicationPath(tenantId, id), { schema: applicationDetail, signal }),
+  });
+}
+
+export function applicationUsageQuery(tenantId: string, id: string) {
+  return queryOptions({
+    queryKey: [...keys.applications(tenantId), "usage", id],
+    queryFn: ({ signal }) =>
+      api(`${applicationPath(tenantId, id)}/usage`, {
+        schema: applicationUsage,
+        signal,
+      }),
+  });
+}
+
+export function integrationsQuery(tenantId: string, id: string) {
+  return queryOptions({
+    queryKey: [...keys.integrations(id), "list"],
+    queryFn: ({ signal }) =>
+      api(`${applicationPath(tenantId, id)}/integrations`, {
+        schema: integrationList,
+        signal,
+      }),
+  });
+}
+
+export function integrationQuery(
+  tenantId: string,
+  id: string,
+  kind: IntegrationKind,
+) {
+  return queryOptions({
+    queryKey: [...keys.integrations(id), kind],
+    queryFn: ({ signal }) =>
+      api(`${applicationPath(tenantId, id)}/integrations/${enc(kind)}`, {
+        schema: integrationDetail,
+        signal,
+      }),
   });
 }

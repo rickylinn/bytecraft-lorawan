@@ -3,6 +3,7 @@ import { gatewayCertificate } from "@bytecraft/shared";
 import type { GatewayCertificate as Certificate } from "@bytecraft/shared";
 import { Download, KeyRound, LoaderCircle, TriangleAlert } from "lucide-react";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -36,11 +37,44 @@ export function GatewayCertificateDialog({
   tenantId: string;
   gatewayId: string;
 }) {
+  return (
+    <ClientCertificateDialog
+      path={`${gatewayPath(tenantId, gatewayId)}/certificate`}
+      fileName={gatewayId}
+      description="For gateway bridges that authenticate to the MQTT broker with TLS client certificates."
+      intro={
+        <>
+          ChirpStack signs a new certificate for gateway{" "}
+          <span className="font-mono text-foreground">{gatewayId}</span> with
+          its gateway CA. The private key is shown once.
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * One-time client certificate dialog (gateways, ADR 046; MQTT integration,
+ * ADR 056). The key lives only in dialog state and is dropped on close.
+ */
+export function ClientCertificateDialog({
+  path,
+  fileName,
+  description,
+  intro,
+  triggerLabel = "Client certificate",
+}: {
+  path: string;
+  fileName: string;
+  description: string;
+  intro: ReactNode;
+  triggerLabel?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [issued, setIssued] = useState<Certificate | null>(null);
   const issue = useMutation({
     mutationFn: () =>
-      api(`${gatewayPath(tenantId, gatewayId)}/certificate`, {
+      api(path, {
         method: "POST",
         body: {},
         schema: gatewayCertificate,
@@ -66,13 +100,12 @@ export function GatewayCertificateDialog({
       }}
     >
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <KeyRound /> Client certificate
+        <KeyRound /> {triggerLabel}
       </Button>
       <DialogContent
         title={issued ? "Certificate issued" : "Issue a client certificate?"}
         {...(!issued && {
-          description:
-            "For gateway bridges that authenticate to the MQTT broker with TLS client certificates.",
+          description,
         })}
         onInteractOutside={(event) => issued && event.preventDefault()}
       >
@@ -102,7 +135,7 @@ export function GatewayCertificateDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => save(`${gatewayId}.key`, issued.tlsKey)}
+                onClick={() => save(`${fileName}.key`, issued.tlsKey)}
               >
                 <Download /> Private key
               </Button>
@@ -110,7 +143,7 @@ export function GatewayCertificateDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => save(`${gatewayId}.crt`, issued.tlsCert)}
+                onClick={() => save(`${fileName}.crt`, issued.tlsCert)}
               >
                 <Download /> Certificate
               </Button>
@@ -131,11 +164,7 @@ export function GatewayCertificateDialog({
           <div className="space-y-4">
             <MutationError error={issue.error} />
             <div className="space-y-2 text-sm text-muted-foreground">
-              <p>
-                ChirpStack signs a new certificate for gateway{" "}
-                <span className="font-mono text-foreground">{gatewayId}</span>{" "}
-                with its gateway CA. The private key is shown once.
-              </p>
+              <p>{intro}</p>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={close}>
