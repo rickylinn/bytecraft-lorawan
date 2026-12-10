@@ -76,7 +76,9 @@ Use official image families chirpstack/chirpstack, chirpstack/chirpstack-gateway
 | Key | Example | Notes |
 |---|---|---|
 | BYTECRAFT_MODE | bundled or standalone | deployment documentation and config validation |
-| BYTECRAFT_PUBLIC_ORIGIN | https://lorawan.example.invalid | CSRF/origin, callbacks |
+| BYTECRAFT_PUBLIC_ORIGIN | https://lorawan.example.invalid | browser origin for CSRF and cookie policy; HTTPS required except on loopback; no path. HTTPS enables the `__Host-` Secure cookie |
+| BYTECRAFT_TRUST_PROXY | uniquelocal | which proxy addresses may set `X-Forwarded-For` for throttling (IP, CIDR, `loopback`, `linklocal`, `uniquelocal`) |
+| BYTECRAFT_MAX_SESSIONS | 10000 | in-memory session cap; a full map refuses new logins with 503 |
 | BYTECRAFT_WEB_BIND | 127.0.0.1:3000 | local bind example; production reverse proxy |
 | BYTECRAFT_API_PORT | 3001 | private container port |
 | CHIRPSTACK_GRPC_HOST | chirpstack:8080 | host:port, fixed operator config |
@@ -84,9 +86,9 @@ Use official image families chirpstack/chirpstack, chirpstack/chirpstack-gateway
 | CHIRPSTACK_GRPC_CA_FILE | /run/secrets/upstream_ca.pem | optional custom CA |
 | CHIRPSTACK_RPC_TIMEOUT_MS | 5000 | bounded read and login budget (100–15000) |
 | CHIRPSTACK_RPC_WRITE_TIMEOUT_MS | 10000 | bounded single-attempt write budget (100–30000), never retried |
-| SESSION_IDLE_SECONDS | 1800 | bounded session idle TTL |
-| SESSION_MAX_SECONDS | 28800 | absolute lifetime |
-| LOG_LEVEL | info | no secret logging |
+| SESSION_IDLE_SECONDS | 1800 | idle timeout (60–86400, not above the absolute lifetime) |
+| SESSION_MAX_SECONDS | 28800 | absolute lifetime (300–82800, below the 24 h upstream JWT) |
+| LOG_LEVEL | info | headers redacted; no credentials logged |
 | LORAWAN_REGION | operator-selected | exact upstream region and enabled config; no assumed site region |
 | POSTGRES_PASSWORD_FILE | /run/secrets/postgres_password | upstream config rendered safely as needed |
 | CHIRPSTACK_API_SECRET_FILE | /run/secrets/chirpstack_api_secret | upstream signing secret if supported by pinned config |
