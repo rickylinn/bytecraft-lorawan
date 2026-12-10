@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { appendFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { createChirpStackClient } from "../../packages/chirpstack-client/dist/index.js";
@@ -11,6 +12,14 @@ import {
   signIn,
   unique,
 } from "./fixture.js";
+
+function registerSecretMarkers(markers: string[]) {
+  appendFileSync(
+    `${process.env.BYTECRAFT_M1_LAB_DIR}/integration-secrets`,
+    markers.join("\n") + "\n",
+    { mode: 0o600 },
+  );
+}
 
 const list = `/tenants/${fixture.tenantA.id}/applications`;
 const apiList = `/api/v1${list}`;
@@ -35,6 +44,7 @@ test("@both application CRUD, HTTP credential lifecycle and duplicate handling",
   const initial = randomBytes(18).toString("hex");
   const replacement = randomBytes(18).toString("hex");
   const urlSecret = randomBytes(18).toString("hex");
+  registerSecretMarkers([initial, replacement, urlSecret]);
   const bodies = recordApiBodies(page);
   await signIn(page, fixture.users.tenantAdmin);
   await page.goto(list);
@@ -111,7 +121,9 @@ test("@both application CRUD, HTTP credential lifecycle and duplicate handling",
     await page
       .getByRole("button", { name: "Replace Authorization value" })
       .click();
-    await expect(page.getByLabel("Header 1 value")).toHaveValue("");
+    expect((await page.getByLabel("Header 1 value").inputValue()) === "").toBe(
+      true,
+    );
     await page.getByLabel("Header 1 value").fill(replacement);
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(
@@ -271,6 +283,12 @@ test("all remaining integration forms, MQTT certificate and responsive dark them
     ).toBeVisible();
     const privateKey = page.getByLabel("Private key", { exact: true });
     await expect(privateKey).toHaveAttribute("type", "password");
+    const { tlsKey } = (await response.json()) as { tlsKey: string };
+    const keyLines = tlsKey
+      .split("\n")
+      .filter((line) => line.length > 24 && !line.startsWith("-----"));
+    expect(keyLines.length > 0).toBe(true);
+    registerSecretMarkers(keyLines);
     await page.getByRole("button", { name: "I have saved the key" }).click();
     await expect(privateKey).toHaveCount(0);
   } finally {

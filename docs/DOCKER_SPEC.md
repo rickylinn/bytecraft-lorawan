@@ -120,4 +120,4 @@ Backup: upstream-supported logical Postgres backup/restore, consistent Redis/con
 
 ## MQTT application certificates
 
-BYTECRAFT_MQTT_CERTIFICATES defaults to false. Enable it only when ChirpStack has an MQTT integration signing CA and the broker accepts the resulting certificates. The bundle can mount a read-only directory at /bytecraft/mqtt-ca with ca.pem and ca.key. Gateway and application CA options are independent. Stock bundled Mosquitto uses password authentication. The lab tests issuance with a disposable CA.
+BYTECRAFT_MQTT_CERTIFICATES defaults to false. Enable it only when ChirpStack has an MQTT integration signing CA and the broker accepts the resulting certificates. The bundle can mount a read-only directory at /bytecraft/integration-mqtt-ca with ca.pem and ca.key. Gateway and application CA options are independent. Stock bundled Mosquitto uses password authentication. The lab tests issuance with a disposable CA.

@@ -15,8 +15,20 @@ The confirmation requires the application's name and explains the cascade and un
 
 ## Actual checks
 
-The backend recheck passed 43/43 real integration tests. Full M6 source, browser and Docker checks are in progress.
+| Check | Local macOS arm64 / Docker Linux arm64 |
+|---|---|
+| pnpm format:check, pnpm lint, pnpm typecheck, pnpm build | Passed. Build emitted the existing Vite chunk-size warning. |
+| pnpm test | 96 unit tests passed. |
+| pnpm test:e2e | 2 browser smoke tests passed. |
+| pnpm audit --audit-level high | No known vulnerabilities reported. |
+| sh infra/scripts/test-stack.sh | 43 native integration tests, 29 bundled browser tests and 16 standalone browser tests passed. The script checked shared images, Compose startup, restart invalidation, the Gateway Bridge listener, readiness recovery and service logs. |
+
+The M6 browser suite covers application CRUD, confirmation and search, every integration form, read-write and read-only assignments, a foreign tenant, and a dark mobile viewport. HTTP credential readback checks omission, replacement and removal against actual upstream state. The MQTT browser test observes no-store and the one-time dialog lifecycle. No screenshots or traces are captured for credential flows. The CI run on the draft PR contains the independent Linux amd64 execution.
 
 ## Limits
 
 HTTP header values and named credentials are write-only. URL authority credentials, query strings and fragments are omitted from ordinary reads. Unchanged settings preserve the original upstream URL. The fixture configures only reserved .invalid integration destinations and sends no external events. Live delivery, broker authentication using the issued certificate, physical gateway and RF behavior remain unverified. Concurrent edits use ChirpStack's whole-record last-writer-wins behavior. The duplicate translation was verified on PostgreSQL. No authoritative aggregate count is available for application deletion.
+
+## Local demo
+
+The existing Compose project was rebuilt in place. Named volumes and the counts of tenants, users, gateways and device profiles matched the before snapshot. Two sample applications were added where needed and both selected existing tenants were verified. Sample application integrations were left unconfigured. Readiness returned 200 and an authenticated Chromium session opened the Applications page, an application detail and its Integrations page. The demo stayed running at http://127.0.0.1:3000.

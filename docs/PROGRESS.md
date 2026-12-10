@@ -10,7 +10,7 @@ The fresh checkout contained the specification archive. No previous implementati
 | M3 Administration | Approved | Owner approved M3 and ADR 042 (fail-closed membership application assignments). Local arm64 and GitHub amd64 runtime suites pass (run 48557170755). Squash-merged via PR #4. [M3 verification](M3_VERIFICATION.md) |
 | M4 Gateways | Approved | Owner approved M4 and ADRs 043–047 on 2026-12-10. Local arm64 and GitHub amd64 runtime suites pass (run 48564251320). Squash-merged via PR #5. Physical gateway and radio traffic verification pending hardware testing. [M4 verification](M4_VERIFICATION.md) |
 | M5 Device profiles | Approved | Owner approved M5 and ADRs 048–053 on 2026-12-10. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #6. Frontend bundle size recorded as technical debt. [M5 verification](M5_VERIFICATION.md) |
-| M6 Applications | In progress | Owner authorized after M5 on `milestone/m6-applications`. |
+| M6 Applications | Awaiting approval | Application and integration workflows implemented and locally verified. Review the draft PR and [M6 evidence](M6_VERIFICATION.md). |
 | M7 Devices | Pending | Activation and queue |
 | M8 Monitoring | Pending | Scoped summaries and streams |
 | M9 Advanced parity | Pending | Multicast, relay and remaining actions |
@@ -111,3 +111,10 @@ Exact commands and results are in [M1 verification](M1_VERIFICATION.md). Reposit
 | Docs | ADRs 011, 012 and 031–035; [M2 verification](M2_VERIFICATION.md); API and Docker spec updates; runtime script renamed to `infra/scripts/test-stack.sh`. |
 
 Not covered: federated sign-in, global search, multi-replica sessions. State: **Approved** (owner, 2026-12-10; GitHub amd64 run 48516787453 passed).
+
+
+## M6 local acceptance — 2026-12-11
+
+- Started from 72d8689 on milestone/m6-applications. Commit 8e7f5d8 implemented the remaining applications and integration pages and the two upstream regression fixes.
+- Verified 43 native integration tests, 29 bundled browser tests and 16 standalone browser tests. The consolidated script passed Docker, restart, readiness and service-log checks. All 96 unit tests and two browser smoke tests passed. Build, lint, types, formatting and audit passed.
+- See [M6 verification](M6_VERIFICATION.md) for the exact checks, credential protection, cascade behavior and unverified limits. M6 and M7 are approval-gated.

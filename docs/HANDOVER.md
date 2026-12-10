@@ -79,7 +79,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Technical debt
 
-- **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.
+- **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. M6 measured 844.95 kB minified and 252.56 kB gzip. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.
 
 ## Known limitations
 
@@ -102,4 +102,6 @@ The owner reviews milestones on a bundled stack run as Compose project `bytecraf
 
 ## M6 resumption checkpoint
 
-On 2026-12-11, confirmed M5 merge 836d33b, synchronized M6 tip 72d8689, repository-local noreply identity and the running demo. Preserved Claude's API and query work. The first backend fix verification passed 43/43 real integration tests. The UI and new browser suite are now implemented and undergoing full regression. See [M6 verification](M6_VERIFICATION.md) for evidence and limitations. Next, finish the full checks and preserve the demo volumes during the rebuild. M7 requires approval.
+On 2026-12-11, confirmed M5 merge 836d33b, synchronized M6 tip 72d8689, repository-local noreply identity and the running demo. Preserved Claude's API and query work. The first backend fix verification passed 43/43 real integration tests. Commit 8e7f5d8 completes the application and integration UI. The local regression passed 96 unit tests, two smoke tests and the full pinned stack (43 integration, 29 bundled browser, 16 standalone browser). See [M6 verification](M6_VERIFICATION.md) for the checks, upstream status mapping, certificate handling and limits. The work remains on milestone/m6-applications for owner review. Find the draft PR and hosted checks with gh pr view and gh pr checks. M7 requires separate approval.
+
+The existing bytecraft-demo project completed an in-place rebuild on 2026-12-11. The before/after volume names and four resource counts matched. Two sample applications were added without integration destinations. Readiness and authenticated browser navigation passed. The stack is running at http://127.0.0.1:3000 for the owner's review.
