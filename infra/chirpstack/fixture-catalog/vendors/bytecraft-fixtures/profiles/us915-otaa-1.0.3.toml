@@ -1,0 +1,10 @@
+[profile]
+id = "6a0e5c1e-4b7d-4f3a-9c1e-0b5d2f7a8c22"
+vendor_profile_id = 102
+region = "US915"
+mac_version = "1.0.3"
+reg_params_revision = "RP002-1.0.3"
+supports_otaa = true
+supports_class_b = false
+supports_class_c = false
+max_eirp = 30

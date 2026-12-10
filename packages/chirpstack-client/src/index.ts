@@ -1,6 +1,7 @@
 import { ApplicationServiceClient } from "./generated/api/application.js";
 import { DeviceServiceClient } from "./generated/api/device.js";
 import { DeviceProfileServiceClient } from "./generated/api/device_profile.js";
+import type { DeviceProfile } from "./generated/api/device_profile.js";
 import { GatewayServiceClient } from "./generated/api/gateway.js";
 import { TenantServiceClient } from "./generated/api/tenant.js";
 import type {
@@ -40,7 +41,30 @@ export type {
 } from "./generated/api/user.js";
 export type { ListApiKeysResponse } from "./generated/api/internal.js";
 export type { ListApplicationsResponse } from "./generated/api/application.js";
-export type { ListDeviceProfilesResponse } from "./generated/api/device_profile.js";
+export type {
+  AppLayerParams,
+  DeviceProfileListItem,
+  GetDeviceProfileDeviceResponse,
+  GetDeviceProfileResponse,
+  GetDeviceProfileVendorResponse,
+  ListDeviceProfileDevicesResponse,
+  ListDeviceProfileVendorsResponse,
+  ListDeviceProfilesResponse,
+  Measurement,
+} from "./generated/api/device_profile.js";
+/** Message helpers: `DeviceProfile.fromPartial` gives proto3 defaults. */
+export {
+  CadPeriodicity,
+  DeviceProfile,
+  CodecRuntime,
+  MeasurementKind,
+  RelayModeActivation,
+  SecondChAckOffset,
+  Ts003Version,
+  Ts004Version,
+  Ts005Version,
+} from "./generated/api/device_profile.js";
+export type { ListRegionsResponse } from "./generated/api/internal.js";
 export type {
   GenerateGatewayClientCertificateResponse,
   Gateway,
@@ -55,7 +79,13 @@ export {
   ListGatewaysRequest_OrderBy,
 } from "./generated/api/gateway.js";
 export type { Location, Metric } from "./generated/common/common.js";
-export { Aggregation, MetricKind } from "./generated/common/common.js";
+export {
+  Aggregation,
+  MacVersion,
+  MetricKind,
+  RegParamsRevision,
+  Region,
+} from "./generated/common/common.js";
 
 type Page = { limit: number; offset: number };
 
@@ -417,6 +447,123 @@ export function createChirpStackClient(config: ConnectionOptions) {
             options,
             token,
           ),
+        /** An empty tenantId creates a global profile (global admins). */
+        createDeviceProfile: (
+          deviceProfile: DeviceProfile,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            profiles.create.bind(profiles),
+            { deviceProfile },
+            "write",
+            options,
+            token,
+          ),
+        /** Replaces every editable field; merge with Get first (ADR 038). */
+        updateDeviceProfile: (
+          deviceProfile: DeviceProfile,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            profiles.update.bind(profiles),
+            { deviceProfile },
+            "write",
+            options,
+            token,
+          ),
+        deleteDeviceProfile: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            profiles.delete.bind(profiles),
+            { id },
+            "write",
+            options,
+            token,
+          ),
+        /** Global profiles only, optionally of one vendor-catalog device. */
+        listGlobalDeviceProfiles: (
+          input: Page & { search: string; deviceId: string },
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            profiles.list.bind(profiles),
+            { ...input, tenantId: "", globalOnly: true, tenantOnly: false },
+            "read",
+            options,
+            token,
+          ),
+        getDeviceProfileByProfileId: (
+          vendorId: number,
+          vendorProfileId: number,
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            profiles.getByProfileId.bind(profiles),
+            { vendorId, vendorProfileId },
+            "read",
+            options,
+            token,
+          ),
+        listProfileVendors: (input: Page, options: RequestOptions = {}) =>
+          transport.unary(
+            profiles.listVendors.bind(profiles),
+            input,
+            "read",
+            options,
+            token,
+          ),
+        getProfileVendor: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            profiles.getVendor.bind(profiles),
+            { id },
+            "read",
+            options,
+            token,
+          ),
+        deleteProfileVendor: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            profiles.deleteVendor.bind(profiles),
+            { id },
+            "write",
+            options,
+            token,
+          ),
+        listProfileDevices: (
+          input: Page & { vendorId: string },
+          options: RequestOptions = {},
+        ) =>
+          transport.unary(
+            profiles.listDevices.bind(profiles),
+            input,
+            "read",
+            options,
+            token,
+          ),
+        getProfileDevice: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            profiles.getDevice.bind(profiles),
+            { id },
+            "read",
+            options,
+            token,
+          ),
+        deleteProfileDevice: (id: string, options: RequestOptions = {}) =>
+          transport.unary(
+            profiles.deleteDevice.bind(profiles),
+            { id },
+            "write",
+            options,
+            token,
+          ),
+        listAdrAlgorithms: (options: RequestOptions = {}) =>
+          transport.unary(
+            profiles.listAdrAlgorithms.bind(profiles),
+            {},
+            "read",
+            options,
+            token,
+          ),
+        listRegions: (options: RequestOptions = {}) =>
+          internal.listRegions(token, options),
       };
     },
   };

@@ -27,6 +27,7 @@ import { AppError, authRequired } from "./http/errors.ts";
 import { toMe, toTenantDetail, toTenantList } from "./mappers.ts";
 import { registerAdminRoutes } from "./routes/admin.ts";
 import { registerGatewayRoutes } from "./routes/gateways.ts";
+import { registerProfileRoutes } from "./routes/profiles.ts";
 import { SessionStore, csrfMatches } from "./session/store.ts";
 import type { Session } from "./session/store.ts";
 import { Throttle } from "./session/throttle.ts";
@@ -483,6 +484,7 @@ export function createApp(upstream: Upstream, options: AppOptions) {
     asUser,
     certificates: options.gatewayCertificates ?? false,
   });
+  registerProfileRoutes(app, { requireSession, asUser });
 
   return app;
 }

@@ -1,11 +1,17 @@
 import { z } from "zod";
 import type { ZodType } from "zod";
 import {
+  adrAlgorithms,
   apiKeyCreate,
   apiKeyCreated,
   apiKeyList,
   authSettings,
   createdResponse,
+  deviceProfileCopy,
+  deviceProfileDetail,
+  deviceProfileInput,
+  deviceProfileList,
+  deviceProfilePatch,
   errorBody,
   gatewayCertificate,
   gatewayCreate,
@@ -18,12 +24,18 @@ import {
   gatewayMetrics,
   gatewayMetricsQuery,
   gatewayPatch,
+  globalProfileQuery,
   listQuery,
   loginRequest,
   meResponse,
   pageQuery,
   passwordChangeRequest,
   passwordReset,
+  profileDeviceDetail,
+  profileDeviceList,
+  profileVendor,
+  profileVendorList,
+  regionOptions,
   resourceOptionList,
   tenantDetail,
   tenantInput,
@@ -38,6 +50,7 @@ import {
   userList,
   userPatch,
   uuid,
+  vendorProfileQuery,
 } from "@bytecraft/shared";
 
 type Route = {
@@ -120,6 +133,7 @@ export const apiRoutes: Route[] = [
   },
   ...adminRoutes(),
   ...gatewayRoutes(),
+  ...profileRoutes(),
 ];
 
 function gatewayRoutes(): Route[] {
@@ -392,13 +406,193 @@ function adminRoutes(): Route[] {
       response: resourceOptionList,
       errors: read,
     }),
+  ];
+}
+
+function profileRoutes(): Route[] {
+  const tenant = z.object({ tenantId: uuid });
+  const profile = z.object({ tenantId: uuid, profileId: uuid });
+  const global = z.object({ profileId: uuid });
+  const vendor = z.object({ vendorId: uuid });
+  const device = z.object({ vendorId: uuid, deviceId: uuid });
+  const read = [400, 401, 403, 404, 503, 504];
+  const write = [400, 401, 403, 404, 413, 502, 503, 504];
+  const route = (r: Omit<Route, "session" | "csrf">): Route => ({
+    ...r,
+    session: true,
+    ...(r.method !== "get" && { csrf: true }),
+  });
+  const base = "/api/v1/tenants/{tenantId}/device-profiles";
+  const globalBase = "/api/v1/global-device-profiles";
+  const vendors = "/api/v1/profile-vendors";
+  return [
     route({
       method: "get",
-      path: "/api/v1/tenants/{tenantId}/device-profiles",
-      summary: "Tenant device profile names for membership links",
+      path: base,
+      summary: "Tenant device profiles (tenant members; search and paging)",
       params: tenant,
       query: listQuery,
-      response: resourceOptionList,
+      response: deviceProfileList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: base,
+      summary:
+        "Create a tenant device profile (global, tenant or device administrators)",
+      params: tenant,
+      body: deviceProfileInput,
+      response: createdResponse,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "post",
+      path: `${base}/copy`,
+      summary:
+        "Copy a global device profile into the tenant as an editable profile",
+      params: tenant,
+      body: deviceProfileCopy,
+      response: createdResponse,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: `${base}/{profileId}`,
+      summary: "Tenant device profile; 404 when it belongs elsewhere",
+      params: profile,
+      response: deviceProfileDetail,
+      errors: read,
+    }),
+    route({
+      method: "patch",
+      path: `${base}/{profileId}`,
+      summary: "Update fields; unspecified fields keep their stored values",
+      params: profile,
+      body: deviceProfilePatch,
+      response: deviceProfileDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: `${base}/{profileId}`,
+      summary:
+        "Delete a tenant device profile; ChirpStack also deletes its devices",
+      params: profile,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: globalBase,
+      summary: "Global device profiles (every signed-in user)",
+      query: globalProfileQuery,
+      response: deviceProfileList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: globalBase,
+      summary: "Create a global device profile (global administrators)",
+      body: deviceProfileInput,
+      response: createdResponse,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: `${globalBase}/by-vendor-profile`,
+      summary: "Global device profile by vendor ID and vendor profile ID",
+      query: vendorProfileQuery,
+      response: deviceProfileDetail,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: `${globalBase}/{profileId}`,
+      summary: "Global device profile; 404 for a tenant profile",
+      params: global,
+      response: deviceProfileDetail,
+      errors: read,
+    }),
+    route({
+      method: "patch",
+      path: `${globalBase}/{profileId}`,
+      summary: "Update a global device profile (global administrators)",
+      params: global,
+      body: deviceProfilePatch,
+      response: deviceProfileDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: `${globalBase}/{profileId}`,
+      summary:
+        "Delete a global device profile and, in ChirpStack, every device using it",
+      params: global,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: vendors,
+      summary: "Device catalog vendors (every signed-in user)",
+      query: pageQuery,
+      response: profileVendorList,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: `${vendors}/{vendorId}`,
+      summary: "Device catalog vendor",
+      params: vendor,
+      response: profileVendor,
+      errors: read,
+    }),
+    route({
+      method: "delete",
+      path: `${vendors}/{vendorId}`,
+      summary:
+        "Delete a catalog vendor with its devices and global profiles (global administrators)",
+      params: vendor,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: `${vendors}/{vendorId}/devices`,
+      summary: "Catalog devices of a vendor",
+      params: vendor,
+      query: pageQuery,
+      response: profileDeviceList,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: `${vendors}/{vendorId}/devices/{deviceId}`,
+      summary: "Catalog device; 404 when it belongs to another vendor",
+      params: device,
+      response: profileDeviceDetail,
+      errors: read,
+    }),
+    route({
+      method: "delete",
+      path: `${vendors}/{vendorId}/devices/{deviceId}`,
+      summary:
+        "Delete a catalog device with its global profiles (global administrators)",
+      params: device,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/metadata/adr-algorithms",
+      summary: "ADR algorithms the server offers",
+      response: adrAlgorithms,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: "/api/v1/metadata/regions",
+      summary: "Region configurations enabled on the server",
+      response: regionOptions,
       errors: read,
     }),
   ];

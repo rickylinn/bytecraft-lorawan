@@ -1,0 +1,13 @@
+[profile]
+id = "6a0e5c1e-4b7d-4f3a-9c1e-0b5d2f7a8c24"
+vendor_profile_id = 201
+region = "EU868"
+mac_version = "1.0.2"
+reg_params_revision = "B"
+supports_otaa = false
+
+[profile.abp]
+rx1_delay = 1
+rx1_dr_offset = 0
+rx2_dr = 0
+rx2_freq = 869525000
