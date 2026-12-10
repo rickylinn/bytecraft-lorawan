@@ -17,6 +17,12 @@ services:
       BYTECRAFT_API_HOST: 0.0.0.0
       CHIRPSTACK_RPC_TIMEOUT_MS: "${CHIRPSTACK_RPC_TIMEOUT_MS:-5000}"
       CHIRPSTACK_RPC_WRITE_TIMEOUT_MS: "${CHIRPSTACK_RPC_WRITE_TIMEOUT_MS:-10000}"
+      BYTECRAFT_PUBLIC_ORIGIN: "${BYTECRAFT_PUBLIC_ORIGIN:-http://127.0.0.1:3000}"
+      # Only the web container shares the API's network; it overwrites X-Forwarded-For.
+      BYTECRAFT_TRUST_PROXY: "${BYTECRAFT_TRUST_PROXY:-uniquelocal}"
+      SESSION_IDLE_SECONDS: "${SESSION_IDLE_SECONDS:-1800}"
+      SESSION_MAX_SECONDS: "${SESSION_MAX_SECONDS:-28800}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
     init: true
     restart: unless-stopped
     healthcheck:

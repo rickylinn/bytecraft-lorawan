@@ -1,5 +1,7 @@
 # M1 gRPC and deployment verification
 
+The runtime script was named `infra/scripts/test-m1.sh` during M1 and renamed to `infra/scripts/test-stack.sh` in M2, when the real-upstream browser suite joined it. Run IDs and results below were produced under the old name.
+
 The fixture starts a disposable, digest-pinned ChirpStack v4.20.2 deployment and a separate standalone Bytecraft deployment. It uses generated secrets and loopback test ports. No physical gateways or devices are required.
 
 ## Run the checks
@@ -16,7 +18,7 @@ pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
 pnpm audit --audit-level high
-sh infra/scripts/test-m1.sh
+sh infra/scripts/test-stack.sh
 ```
 
 The last command builds the two image targets, uses both deployment modes, seeds synthetic resources through the official gRPC services and validates role boundaries. It uses a local TLS ingress with a generated CA, checks startup and readiness recovery, and removes its own containers and volumes. Login credentials and JWTs stay in test memory or temporary protected input files.
@@ -35,11 +37,11 @@ Node.js 24.24.0, pnpm 11.29.0, Docker 29.10.1. The script prints `Host architect
 | `pnpm build` | Passed; generated client matched the approved fingerprint |
 | `pnpm test:e2e` | 1 passed (Chromium) |
 | `pnpm audit --audit-level high` | No known vulnerabilities |
-| `sh infra/scripts/test-m1.sh` | Passed: 11 integration tests plus both modes, identical images, probe, UDP bridge listener, 503 during outage and recovery, log secret scan |
+| `sh infra/scripts/test-stack.sh` | Passed: 11 integration tests plus both modes, identical images, probe, UDP bridge listener, 503 during outage and recovery, log secret scan |
 
 ### GitHub Actions: Linux amd64 runtime
 
-The `Foundation` workflow runs on `ubuntu-24.04` (x86-64) for every pull request. It runs the same source suite **and** `sh infra/scripts/test-m1.sh`, which pulls the digest-pinned images, starts both deployment modes and runs the real-ChirpStack integration tests. Run [48509954597](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48509954597) on `b04c565` passed with 10/10 integration tests. Run [48511254013](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48511254013) on `04c9b7c` passed with 17 unit and 11 integration tests and printed `Host architecture: x86_64; Docker server: linux/amd64` and `ChirpStack image platform: linux/amd64`.
+The `Foundation` workflow runs on `ubuntu-24.04` (x86-64) for every pull request. It runs the same source suite **and** `sh infra/scripts/test-stack.sh`, which pulls the digest-pinned images, starts both deployment modes and runs the real-ChirpStack integration tests. Run [48509954597](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48509954597) on `b04c565` passed with 10/10 integration tests. Run [48511254013](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48511254013) on `04c9b7c` passed with 17 unit and 11 integration tests and printed `Host architecture: x86_64; Docker server: linux/amd64` and `ChirpStack image platform: linux/amd64`.
 
 ### 401/403 contract (ADR 029), verified against the real server
 

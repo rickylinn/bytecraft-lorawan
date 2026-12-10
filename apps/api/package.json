@@ -6,11 +6,14 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "pnpm --filter @bytecraft/chirpstack-client build && node --watch src/server.ts",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "openapi": "node src/openapi-write.ts"
   },
   "dependencies": {
+    "@bytecraft/chirpstack-client": "workspace:*",
+    "@bytecraft/shared": "workspace:*",
     "fastify": "5.12.8",
-    "@bytecraft/chirpstack-client": "workspace:*"
+    "zod": "4.6.7"
   },
   "files": [
     "dist"

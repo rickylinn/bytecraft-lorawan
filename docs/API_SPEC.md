@@ -11,6 +11,22 @@ Expose private application JSON endpoints under /api/v1, same origin as SPA. The
 - Bodies use camelCase and explicit field schemas per feature; reject unknown mutation fields to prevent mass assignment. All tenant paths validate object relationships, not merely claimed tenantId.
 - API endpoints below are route families; expand exact endpoint schemas, request/response and status examples at each milestone before implementation.
 
+## Implemented endpoints (M2)
+
+The authoritative schema is [openapi.json](openapi.json), generated from `packages/shared` and checked against the registered routes in CI.
+
+| Route | Session | Success | Notable errors |
+|---|---|---|---|
+| `GET /auth/settings` | No | 200 `{ openIdConnect: { enabled }, oauth2: { enabled } }` | 503/504 upstream |
+| `POST /auth/login` | No | 200 profile (as `/auth/me`) + session cookie | 400 body, 401 `INVALID_CREDENTIALS` (generic message), 403 origin, 415 non-JSON, 429 throttled, 503 session cap or upstream |
+| `POST /auth/logout` | Optional (CSRF if present) | 204, cookie cleared | 403 origin/CSRF |
+| `GET /auth/me` | Yes | 200 `{ user, tenants, applications, deviceProfiles, session: { csrfToken, idleExpiresAt, absoluteExpiresAt } }` | 401 |
+| `POST /auth/password` | Yes + CSRF | 204 | 400 wrong current password or same password, 429 |
+| `GET /tenants` | Yes | 200 `{ items, totalCount, limit, offset }`, upstream-filtered for non-admins | 400 query |
+| `GET /tenants/:tenantId` | Yes | 200 tenant detail | 400 id, 403 `ACCESS_DENIED` (also for unknown IDs, ADR 029) |
+
+All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
+
 ## Endpoint inventory
 
 | Method | Route (relative to /api/v1) | Purpose |

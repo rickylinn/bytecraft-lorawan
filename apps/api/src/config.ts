@@ -68,6 +68,70 @@ function readCa(path: string): Buffer {
   }
 }
 
+const logLevels = [
+  "fatal",
+  "error",
+  "warn",
+  "info",
+  "debug",
+  "silent",
+] as const;
+type LogLevel = (typeof logLevels)[number];
+
+const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * The browser origin users load Bytecraft from. HTTPS is required except on
+ * loopback, which browsers treat as a secure context; the cookie is marked
+ * Secure with the __Host- prefix exactly when the origin is HTTPS.
+ */
+function origin(value: string) {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ConfigurationError(
+      "BYTECRAFT_PUBLIC_ORIGIN must be the browser origin, e.g. https://lorawan.example.com.",
+    );
+  }
+  const secure = url.protocol === "https:";
+  if (
+    url.origin !== value.replace(/\/$/, "") ||
+    url.username ||
+    url.password ||
+    !(secure || (url.protocol === "http:" && loopbackHosts.has(url.hostname)))
+  ) {
+    throw new ConfigurationError(
+      "BYTECRAFT_PUBLIC_ORIGIN must be an https origin, or http on loopback, without a path.",
+    );
+  }
+  return { href: url.origin, secure };
+}
+
+/** Proxy addresses whose X-Forwarded-For is trusted (proxy-addr syntax). */
+function trustedProxies(value: string): string[] {
+  const entries = value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  for (const entry of entries) {
+    const [address, prefix, extra] = entry.split("/");
+    const keyword = ["loopback", "linklocal", "uniquelocal"].includes(entry);
+    const family = isIP(address ?? "");
+    const validPrefix =
+      prefix === undefined ||
+      (/^\d+$/.test(prefix) && Number(prefix) <= (family === 6 ? 128 : 32));
+    if (!keyword && (!family || !validPrefix || extra !== undefined)) {
+      throw new ConfigurationError(
+        "BYTECRAFT_TRUST_PROXY must list IP addresses, CIDR ranges or loopback, linklocal, uniquelocal.",
+      );
+    }
+  }
+  return entries;
+}
+
+export type AppConfig = ReturnType<typeof loadConfig>;
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   const mode: Mode | undefined =
     env.BYTECRAFT_MODE === "bundled" ||
@@ -124,12 +188,55 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     ),
   };
 
+  const publicOrigin = origin(
+    env.BYTECRAFT_PUBLIC_ORIGIN ??
+      (mode === "development" ? "http://127.0.0.1:3000" : ""),
+  );
+  const idleSeconds = integer(
+    env.SESSION_IDLE_SECONDS ?? "1800",
+    "SESSION_IDLE_SECONDS",
+    60,
+    86400,
+  );
+  // Upstream user JWTs expire after 24 h; a session must end before that.
+  const maxSeconds = integer(
+    env.SESSION_MAX_SECONDS ?? "28800",
+    "SESSION_MAX_SECONDS",
+    300,
+    82800,
+  );
+  if (idleSeconds > maxSeconds) {
+    throw new ConfigurationError(
+      "SESSION_IDLE_SECONDS must not exceed SESSION_MAX_SECONDS.",
+    );
+  }
+  const logLevel = env.LOG_LEVEL ?? "info";
+  if (!logLevels.includes(logLevel as LogLevel)) {
+    throw new ConfigurationError(
+      `LOG_LEVEL must be one of ${logLevels.join(", ")}.`,
+    );
+  }
+
   const host = env.BYTECRAFT_API_HOST ?? "127.0.0.1";
   if (!isIP(host))
     throw new ConfigurationError("BYTECRAFT_API_HOST must be an IP address.");
 
   return {
     upstream,
+    publicOrigin: publicOrigin.href,
+    secureCookie: publicOrigin.secure,
+    session: {
+      idleMs: idleSeconds * 1000,
+      maxMs: maxSeconds * 1000,
+      maxSessions: integer(
+        env.BYTECRAFT_MAX_SESSIONS ?? "10000",
+        "BYTECRAFT_MAX_SESSIONS",
+        1,
+        100000,
+      ),
+    },
+    trustProxy: trustedProxies(env.BYTECRAFT_TRUST_PROXY ?? ""),
+    logLevel: logLevel as LogLevel,
     host,
     port: integer(
       env.BYTECRAFT_API_PORT ?? "3001",

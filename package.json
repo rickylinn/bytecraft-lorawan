@@ -14,7 +14,7 @@
     "test": "pnpm build:client && vitest run",
     "test:e2e": "playwright test",
     "build": "pnpm -r build",
-    "build:client": "pnpm --filter @bytecraft/chirpstack-client build",
+    "build:client": "pnpm --filter \"./packages/*\" build",
     "test:integration": "pnpm build:client && vitest run --config vitest.integration.config.ts"
   },
   "devDependencies": {

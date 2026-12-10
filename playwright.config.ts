@@ -15,6 +15,8 @@ export default defineConfig({
         CHIRPSTACK_GRPC_TLS: "false",
         BYTECRAFT_API_HOST: "127.0.0.1",
         BYTECRAFT_API_PORT: "43101",
+        BYTECRAFT_PUBLIC_ORIGIN: webOrigin,
+        LOG_LEVEL: "warn",
       },
       url: `${apiOrigin}/api`,
     },

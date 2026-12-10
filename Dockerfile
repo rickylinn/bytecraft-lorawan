@@ -6,6 +6,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/chirpstack-client/package.json packages/chirpstack-client/
+COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile
 COPY tsconfig.base.json ./
 COPY apps/ apps/
@@ -24,7 +25,7 @@ USER node
 CMD ["node", "dist/server.js"]
 
 FROM workspace AS web-build
-RUN pnpm --filter @bytecraft/web build
+RUN pnpm --filter @bytecraft/web... build
 
 FROM nginxinc/nginx-unprivileged:1.28-alpine@sha256:7377697a821c131a924a7105fafbe7414db4e9fcc77a6f08f776f33f141ec3f8 AS web
 COPY infra/web/default.conf /etc/nginx/conf.d/default.conf

@@ -4,7 +4,7 @@ import { ConfigurationError, loadConfig } from "./config.ts";
 
 async function start() {
   const config = loadConfig();
-  const app = createApp(createChirpStackClient(config.upstream));
+  const app = createApp(createChirpStackClient(config.upstream), config);
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {

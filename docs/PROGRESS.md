@@ -6,8 +6,8 @@ The fresh checkout contained the specification archive. No previous implementati
 |---|---|---|
 | M0 Discovery/foundation | Approved | Owner accepted baseline and evidence. PR #1 merged at `cbed540` after the Foundation check passed. |
 | M1 Docker + gRPC proof | Approved | Owner approved ADR 017 and authorized the merge once checks passed. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #2. |
-| M2 Auth + UI shell | In progress | Owner authorized after M1. Session, login/logout, expiry, protected routes, tenant selection, permission-aware navigation, light/dark shell. |
-| M3 Administration | Pending | Tenant/user/key workflows |
+| M2 Auth + UI shell | Approved | Owner reviewed the running bundled deployment and approved. Local arm64 and GitHub amd64 runtime suites pass (run 48516787453). Squash-merged via PR #3. [M2 verification](M2_VERIFICATION.md) |
+| M3 Administration | In progress | Owner authorized after M2. Tenant, user, membership and API key workflows. |
 | M4 Gateways | Pending | Real CRUD and metrics |
 | M5 Device profiles | Pending | Templates and radio parameters |
 | M6 Applications | Pending | Integrations |
@@ -89,7 +89,7 @@ M0 was approved and merged in [PR #1](https://github.com/rickylinn/bytecraft-lor
 
 | Criterion | Evidence |
 |---|---|
-| Linux amd64 runtime | GitHub `ubuntu-24.04` runs `test-m1.sh` with the real digest-pinned stack on every PR, not just source checks. |
+| Linux amd64 runtime | GitHub `ubuntu-24.04` runs `test-stack.sh` with the real digest-pinned stack on every PR, not just source checks. |
 | Both modes build and run | Same `bytecraft-api`/`bytecraft-web` image IDs in bundled and standalone projects; health, readiness and probe pass in both. |
 | Real gRPC read (T02) | User-token Profile, GetVersion, ListGateways, Get on gateway/application/device/profile against digest-pinned v4.20.2. |
 | Valid/invalid credentials | Successful login per role. Wrong password, missing, forged and expired tokens and a deactivated user's session check give 401 `AUTH_REQUIRED`; a valid user without permission gets 403 `ACCESS_DENIED` (ADR 029). |
@@ -100,3 +100,14 @@ M0 was approved and merged in [PR #1](https://github.com/rickylinn/bytecraft-lor
 | No credential leakage | Upstream messages dropped from errors; probe prints status only; service logs scanned for operator password, JWTs and bearer headers. |
 
 Exact commands and results are in [M1 verification](M1_VERIFICATION.md). Repository audit: no credentials, keys, tokens or private addresses in tracked content or history; upstream licence notices ship with the protos, region file and API image. Not covered: enabled OIDC/OAuth2 login, physical gateways and RF, Basics Station, backup/restore.
+
+## M2 acceptance report (2026-12-10)
+
+| Area | Delivered |
+|---|---|
+| API | In-memory sessions (ADR 011), cookie/origin/CSRF policy (ADR 031), login throttles (ADR 032), `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/password`, `/auth/settings`, `/tenants`, `/tenants/:tenantId`, generated OpenAPI with drift test (ADR 033). |
+| Web | shadcn/ui-style components on Radix and Tailwind 4, sign-in page, protected routes with `next` return, shell with tenant switcher, role- and milestone-gated navigation (ADR 034), Tenants list (search, pagination, stale-data notice), tenant overview, account page with password change, light/dark/system theme, mobile drawer, loading/empty/error/denied/offline states. |
+| Tests | 52 unit tests; source smoke; real-upstream browser suite in both modes; restart invalidation; log and response secret scans. |
+| Docs | ADRs 011, 012 and 031–035; [M2 verification](M2_VERIFICATION.md); API and Docker spec updates; runtime script renamed to `infra/scripts/test-stack.sh`. |
+
+Not covered: federated sign-in, global search, multi-replica sessions. State: **Approved** (owner, 2026-12-10; GitHub amd64 run 48516787453 passed).

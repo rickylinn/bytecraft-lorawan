@@ -335,7 +335,7 @@ Shared form and inventory behavior applies to each linked view. Test the user-vi
 
 ## M1 runtime authorization evidence
 
-M1 verifies the transport and native authorization for the RPCs below; the rows above stay Mapped until their UI and API exist. Source: `packages/chirpstack-client/src/authorization.integration.ts`, run by `sh infra/scripts/test-m1.sh` against v4.20.2.
+M1 verifies the transport and native authorization for the RPCs below; the rows above stay Mapped until their UI and API exist. Source: `packages/chirpstack-client/src/authorization.integration.ts`, run by `sh infra/scripts/test-stack.sh` against v4.20.2.
 
 | RPC | Roles verified (tenant A vs B) |
 |---|---|
@@ -344,3 +344,16 @@ M1 verifies the transport and native authorization for the RPCs below; the rows 
 | ApplicationService Get, Update | Tenant/device admins and application links; read-only link cannot update; other same-tenant application denied |
 | DeviceService Get | Same visibility as the parent application |
 | DeviceProfileService Get, Update | All tenant members read; profile link updates only its own profile |
+
+## M2 runtime evidence
+
+Source: `tests/e2e-stack/auth.spec.ts` (browser, both modes) and `apps/api/src/app.test.ts`. See [M2 verification](M2_VERIFICATION.md).
+
+| RPC | Bytecraft route | Verified |
+|---|---|---|
+| InternalService Login | `POST /auth/login`, password re-authentication | Valid and invalid credentials, per role |
+| InternalService Profile | `GET /auth/me`, session re-check after 403 | Memberships drive navigation and roles |
+| InternalService Settings | `GET /auth/settings` | Federation flags only |
+| TenantService List | `GET /tenants` | Admin sees all with upstream search; member sees only own tenant |
+| TenantService Get | `GET /tenants/:tenantId` | Own tenant 200; foreign tenant 403 by URL and API |
+| UserService UpdatePassword | `POST /auth/password` | Self-service change takes effect upstream |
