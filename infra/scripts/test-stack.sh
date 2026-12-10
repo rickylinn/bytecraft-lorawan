@@ -78,7 +78,17 @@ bundled_web=$(bundled port web 8080)
 standalone_web=$(standalone port web 8080)
 
 # Real-upstream browser suite: everything against bundled, shared cases against standalone.
-BYTECRAFT_STACK_WEB="http://$bundled_web" pnpm exec playwright test -c playwright.stack.config.ts
+# Every identity signs in from the one lab address, so each bundled spec file
+# gets a fresh API process: the login throttle (20 per 5 min per address,
+# ADR 032) is in memory and is kept unchanged rather than relaxed for tests.
+fresh_bundled_api() {
+    bundled restart api >/dev/null
+    curl -fsS --retry 20 --retry-delay 1 --retry-all-errors "http://$bundled_web/health/ready" >/dev/null
+}
+for spec in tests/e2e-stack/*.spec.ts; do
+    BYTECRAFT_STACK_WEB="http://$bundled_web" pnpm exec playwright test -c playwright.stack.config.ts "$spec"
+    fresh_bundled_api
+done
 BYTECRAFT_STACK_WEB="http://$standalone_web" pnpm exec playwright test -c playwright.stack.config.ts --grep @both
 
 # Sessions live only in API memory: a restart must invalidate an existing cookie.

@@ -357,3 +357,17 @@ Source: `tests/e2e-stack/auth.spec.ts` (browser, both modes) and `apps/api/src/a
 | TenantService List | `GET /tenants` | Admin sees all with upstream search; member sees only own tenant |
 | TenantService Get | `GET /tenants/:tenantId` | Own tenant 200; foreign tenant 403 by URL and API |
 | UserService UpdatePassword | `POST /auth/password` | Self-service change takes effect upstream |
+
+## M3 runtime evidence
+
+Sources: `packages/chirpstack-client/src/admin.integration.ts` (RPC level, as real users), `tests/e2e-stack/admin.spec.ts` (browser, bundled; `@both` cases also standalone over TLS) and `apps/api/src/admin.test.ts`. See [M3 verification](M3_VERIFICATION.md).
+
+| RPC | Bytecraft route | Verified on v4.20.2 |
+|---|---|---|
+| TenantService Create, Update, Delete | `POST /tenants`, `PATCH T`, `DELETE T` | Global admin only; tenant admin denied each; update preserves unedited fields; deleted tenant is gone |
+| TenantService ListUsers, GetUser | `GET T/users[/:userId]` | Members list their tenant; foreign tenant denied |
+| TenantService AddUser, UpdateUser, DeleteUser | `POST T/users`, `PATCH`/`DELETE T/users/:userId` | Tenant admin of A only; member and admin of B denied; foreign application link refused (NOT_FOUND, rolled back); duplicate is INTERNAL upstream (ADR 037); email probe by a member proven upstream and blocked by the BFF (ADR 036) |
+| UserService List, Create, Get, Update, Delete, UpdatePassword | `/users…` | Admin only, except Get of oneself; password rule 8–128 bytes; reset changes the live password; deactivation ends the user's token use; duplicate email is INTERNAL upstream |
+| InternalService ListApiKeys, CreateApiKey, DeleteApiKey | `/api-keys…`, `T/api-keys…` | Members list tenant keys without tokens; tenant admin creates/revokes in own tenant only; other tenant's admin cannot revoke; global keys admin only; the token reads its own tenant only and is refused after revocation |
+| TenantService GetUser application links | none (write-only, confirmed replacement) | Returns every member's links without an owner; UpdateUser always replaces them; only the member's own Profile reports them (ADR 042). Bytecraft refuses unconfirmed updates and never writes back links it read; an existing scoped user keeps access across a cancelled save, refused API calls and a confirmed save |
+| TenantService List with `user_id` | none | Ignored for user tokens (ADR 041): "a user's tenants" is not offered |

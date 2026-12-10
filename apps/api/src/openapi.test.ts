@@ -12,10 +12,7 @@ test("every /api/v1 route is documented and every documented route exists", asyn
   try {
     await app.ready();
     const registered = app.bytecraftRoutes
-      .filter(
-        (route) =>
-          route.startsWith("GET /api/v1") || route.startsWith("POST /api/v1"),
-      )
+      .filter((route) => / \/api\/v1\//.test(route))
       .sort();
     const documented = apiRoutes
       .map(

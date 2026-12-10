@@ -1,10 +1,37 @@
 import type {
   GetTenantResponse,
+  GetTenantUserResponse,
+  GetUserResponse,
+  ListApiKeysResponse,
+  ListApplicationsResponse,
+  ListDeviceProfilesResponse,
   ListTenantsResponse,
+  ListTenantUsersResponse,
+  ListUsersResponse,
   ProfileResponse,
 } from "@bytecraft/chirpstack-client";
-import { meResponse, tenantDetail, tenantList } from "@bytecraft/shared";
-import type { MeResponse, TenantDetail, TenantList } from "@bytecraft/shared";
+import {
+  apiKeyList,
+  meResponse,
+  resourceOptionList,
+  tenantDetail,
+  tenantList,
+  tenantUserDetail,
+  tenantUserList,
+  userDetail,
+  userList,
+} from "@bytecraft/shared";
+import type {
+  ApiKeyList,
+  MeResponse,
+  ResourceOptionList,
+  TenantDetail,
+  TenantList,
+  TenantUserDetail,
+  TenantUserList,
+  UserDetail,
+  UserList,
+} from "@bytecraft/shared";
 import { AppError } from "./http/errors.ts";
 
 const iso = (value: Date | undefined) => value?.toISOString() ?? null;
@@ -87,7 +114,104 @@ export function toTenantDetail(response: GetTenantResponse): TenantDetail {
     maxGatewayCount: tenant.maxGatewayCount,
     maxDeviceCount: tenant.maxDeviceCount,
     tags: tenant.tags,
+    devAddrPrefixes: tenant.devAddrPrefixes,
     createdAt: iso(response.createdAt),
     updatedAt: iso(response.updatedAt),
+  });
+}
+
+type Page = { limit: number; offset: number };
+
+export function toUserList(response: ListUsersResponse, page: Page): UserList {
+  return userList.parse({
+    items: response.result.map((user) => ({
+      id: user.id,
+      email: user.email,
+      isAdmin: user.isAdmin,
+      isActive: user.isActive,
+      createdAt: iso(user.createdAt),
+      updatedAt: iso(user.updatedAt),
+    })),
+    totalCount: response.totalCount,
+    ...page,
+  });
+}
+
+export function toUserDetail(response: GetUserResponse): UserDetail {
+  const user = response.user;
+  if (!user) throw upstreamShape();
+  return userDetail.parse({
+    id: user.id,
+    email: user.email,
+    isAdmin: user.isAdmin,
+    isActive: user.isActive,
+    note: user.note,
+    createdAt: iso(response.createdAt),
+    updatedAt: iso(response.updatedAt),
+  });
+}
+
+export function toTenantUserList(
+  response: ListTenantUsersResponse,
+  page: Page,
+): TenantUserList {
+  return tenantUserList.parse({
+    items: response.result.map((member) => ({
+      userId: member.userId,
+      email: member.email,
+      isAdmin: member.isAdmin,
+      isDeviceAdmin: member.isDeviceAdmin,
+      isGatewayAdmin: member.isGatewayAdmin,
+      createdAt: iso(member.createdAt),
+      updatedAt: iso(member.updatedAt),
+    })),
+    totalCount: response.totalCount,
+    ...page,
+  });
+}
+
+export function toTenantUserDetail(
+  response: GetTenantUserResponse,
+): TenantUserDetail {
+  const member = response.tenantUser;
+  if (!member) throw upstreamShape();
+  return tenantUserDetail.parse({
+    userId: member.userId,
+    email: member.email,
+    isAdmin: member.isAdmin,
+    isDeviceAdmin: member.isDeviceAdmin,
+    isGatewayAdmin: member.isGatewayAdmin,
+    deviceProfiles: member.deviceProfiles.map((link) => ({
+      deviceProfileId: link.deviceProfileId,
+    })),
+    createdAt: iso(response.createdAt),
+    updatedAt: iso(response.updatedAt),
+  });
+}
+
+/** Lists never carry key tokens: ChirpStack returns them only on creation. */
+export function toApiKeyList(
+  response: ListApiKeysResponse,
+  page: Page,
+): ApiKeyList {
+  return apiKeyList.parse({
+    items: response.result.map((key) => ({
+      id: key.id,
+      name: key.name,
+      isReadOnly: key.isReadOnly,
+    })),
+    totalCount: response.totalCount,
+    ...page,
+  });
+}
+
+export function toOptionList(
+  response: ListApplicationsResponse | ListDeviceProfilesResponse,
+  page: Page,
+): ResourceOptionList {
+  return resourceOptionList.parse({
+    items: response.result.map((item) => ({ id: item.id, name: item.name })),
+    totalCount: response.totalCount,
+    ...page,
   });
 }

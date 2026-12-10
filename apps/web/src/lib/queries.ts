@@ -1,8 +1,14 @@
 import {
+  apiKeyList,
   authSettings,
   meResponse,
+  resourceOptionList,
   tenantDetail,
   tenantList,
+  tenantUserDetail,
+  tenantUserList,
+  userDetail,
+  userList,
 } from "@bytecraft/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { api, setCsrfToken } from "./api";
@@ -50,5 +56,101 @@ export function tenantQuery(tenantId: string) {
         schema: tenantDetail,
         signal,
       }),
+  });
+}
+
+const PAGE = 25;
+const enc = encodeURIComponent;
+const paged = (offset: number, extra: Record<string, string> = {}) =>
+  new URLSearchParams({
+    limit: String(PAGE),
+    offset: String(offset),
+    ...extra,
+  });
+
+/** Query keys grouped so a mutation can invalidate a whole family. */
+export const keys = {
+  tenants: ["tenants"] as const,
+  tenant: (id: string) => ["tenant", id] as const,
+  tenantUsers: (tenantId: string) => ["tenant-users", tenantId] as const,
+  users: ["users"] as const,
+  user: (id: string) => ["user", id] as const,
+  apiKeys: (scope: string) => ["api-keys", scope] as const,
+};
+
+export function tenantUsersQuery(tenantId: string, offset: number) {
+  return queryOptions({
+    queryKey: [...keys.tenantUsers(tenantId), "list", offset],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/tenants/${enc(tenantId)}/users?${paged(offset)}`, {
+        schema: tenantUserList,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function tenantUserQuery(tenantId: string, userId: string) {
+  return queryOptions({
+    queryKey: [...keys.tenantUsers(tenantId), "detail", userId],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/tenants/${enc(tenantId)}/users/${enc(userId)}`, {
+        schema: tenantUserDetail,
+        signal,
+      }),
+  });
+}
+
+export function usersQuery(offset: number) {
+  return queryOptions({
+    queryKey: [...keys.users, "list", offset],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/users?${paged(offset)}`, { schema: userList, signal }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function userQuery(userId: string) {
+  return queryOptions({
+    queryKey: keys.user(userId),
+    queryFn: ({ signal }) =>
+      api(`/api/v1/users/${enc(userId)}`, { schema: userDetail, signal }),
+  });
+}
+
+/** "admin" for global keys, otherwise a tenant ID. */
+export function apiKeysPath(scope: string) {
+  return scope === "admin"
+    ? "/api/v1/api-keys"
+    : `/api/v1/tenants/${enc(scope)}/api-keys`;
+}
+
+export function apiKeysQuery(scope: string, offset: number) {
+  return queryOptions({
+    queryKey: [...keys.apiKeys(scope), offset],
+    queryFn: ({ signal }) =>
+      api(`${apiKeysPath(scope)}?${paged(offset)}`, {
+        schema: apiKeyList,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** Names for membership link pickers (first 100 matches). */
+export function optionsQuery(
+  tenantId: string,
+  kind: "applications" | "device-profiles",
+  search: string,
+) {
+  return queryOptions({
+    queryKey: ["options", tenantId, kind, search],
+    queryFn: ({ signal }) =>
+      api(
+        `/api/v1/tenants/${enc(tenantId)}/${kind}?${new URLSearchParams({ limit: "100", offset: "0", search })}`,
+        { schema: resourceOptionList, signal },
+      ),
+    placeholderData: (previous) => previous,
+    staleTime: 30_000,
   });
 }

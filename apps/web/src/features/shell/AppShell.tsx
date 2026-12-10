@@ -7,9 +7,13 @@ import { Sidebar } from "./Sidebar";
 import { ThemeMenu } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function AppShell() {
   const tenantMatch = useMatch("/tenants/:tenantId/*");
-  const tenantId = tenantMatch?.params.tenantId;
+  // "/tenants/new" is a page, not a tenant: only UUIDs select a tenant.
+  const matched = tenantMatch?.params.tenantId;
+  const tenantId = matched && UUID.test(matched) ? matched : undefined;
   const [open, setOpen] = useState(false);
   return (
     <div className="flex min-h-svh">

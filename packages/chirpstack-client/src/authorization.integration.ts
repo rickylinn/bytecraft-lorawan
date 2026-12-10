@@ -323,6 +323,47 @@ beforeAll(async () => {
     { tenantId: tenantA.tenantId },
     createToken,
   );
+  // An existing scoped member (read-only link to its own application) for
+  // the ADR 042 browser regression.
+  const scopedApplication = { id: "", name: `scoped-${tag}` };
+  scopedApplication.id = (
+    await lab.unary(
+      applications.create.bind(applications),
+      {
+        application: Application.create({
+          tenantId: tenantA.tenantId,
+          name: scopedApplication.name,
+        }),
+      },
+      "write",
+      {},
+      createToken,
+    )
+  ).id;
+  const scopedUser = await seedActor(
+    "scoped",
+    {
+      tenantId: tenantA.tenantId,
+      applications: [{ applicationId: scopedApplication.id, isReadOnly: true }],
+    },
+    createToken,
+  );
+  // An account in no tenant, for the administration browser flows.
+  const spare = {
+    email: `spare-${tag}@example.invalid`,
+    password: randomBytes(24).toString("hex"),
+  };
+  await lab.unary(
+    users.create.bind(users),
+    {
+      user: User.create({ email: spare.email, isActive: true }),
+      password: spare.password,
+      tenants: [],
+    },
+    "write",
+    {},
+    createToken,
+  );
   writeFileSync(
     `${fixtureDirectory}/e2e.json`,
     JSON.stringify({
@@ -334,7 +375,10 @@ beforeAll(async () => {
         regular: actors.get("regular-user")!.credential,
         other: otherUser.credential,
         password: passwordUser.credential,
+        spare,
+        scoped: scopedUser.credential,
       },
+      scopedApplication,
     }),
     { mode: 0o600 },
   );

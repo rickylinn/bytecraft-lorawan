@@ -2,7 +2,11 @@ import { status } from "@grpc/grpc-js";
 import { ChirpStackError } from "../errors.js";
 import { InternalServiceClient } from "../generated/api/internal.js";
 export type { LoginRequest } from "../generated/api/internal.js";
-import type { LoginRequest } from "../generated/api/internal.js";
+import type {
+  ApiKey,
+  ListApiKeysRequest,
+  LoginRequest,
+} from "../generated/api/internal.js";
 import type { RequestOptions, Transport } from "../transport.js";
 
 export class InternalService {
@@ -39,6 +43,42 @@ export class InternalService {
       this.client.getVersion.bind(this.client),
       {},
       "read",
+      options,
+      token,
+    );
+  }
+
+  /** Global (isAdmin) or tenant-scoped keys; upstream enforces who may list. */
+  listApiKeys(
+    token: string,
+    input: ListApiKeysRequest,
+    options: RequestOptions,
+  ) {
+    return this.transport.unary(
+      this.client.listApiKeys.bind(this.client),
+      input,
+      "read",
+      options,
+      token,
+    );
+  }
+
+  /** The response carries the only copy of the new key's token. */
+  createApiKey(token: string, apiKey: ApiKey, options: RequestOptions) {
+    return this.transport.unary(
+      this.client.createApiKey.bind(this.client),
+      { apiKey },
+      "write",
+      options,
+      token,
+    );
+  }
+
+  deleteApiKey(token: string, id: string, options: RequestOptions) {
+    return this.transport.unary(
+      this.client.deleteApiKey.bind(this.client),
+      { id },
+      "write",
       options,
       token,
     );

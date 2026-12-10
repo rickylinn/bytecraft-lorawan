@@ -139,3 +139,24 @@ test.each([
 ])("post-login destination %s resolves to %s", (value, expected) => {
   expect(safeNext(value)).toBe(expected);
 });
+
+test("this build delivers M3 administration pages to the roles that use them", () => {
+  // Default DELIVERED set: M2 and M3 pages only.
+  expect(ids(visibleNavigation(me(true), A))).toEqual([
+    "tenants",
+    "overview",
+    "tenant-users",
+    "tenant-api-keys",
+    "admin-users",
+    "admin-api-keys",
+  ]);
+  expect(ids(visibleNavigation(me(false, [{ isAdmin: true }]), A))).toEqual([
+    "tenants",
+    "overview",
+    "tenant-users",
+    "tenant-api-keys",
+  ]);
+  expect(
+    ids(visibleNavigation(me(false, [{ isGatewayAdmin: true }]), A)),
+  ).toEqual(["tenants", "overview"]);
+});
