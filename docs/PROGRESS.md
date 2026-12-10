@@ -5,7 +5,7 @@ The fresh checkout contained the specification archive. No previous implementati
 | Milestone | State | Evidence / next action |
 |---|---|---|
 | M0 Discovery/foundation | Approved | Owner accepted baseline and evidence. PR #1 merged at `cbed540` after the Foundation check passed. |
-| M1 Docker + gRPC proof | In progress | Owner approved M1. Implement and verify the server-only client, two-tenant authorization and both Compose modes. |
+| M1 Docker + gRPC proof | Awaiting approval | Local source and Docker runtime suites pass; see the M1 acceptance report below and the draft PR. |
 | M2 Auth + UI shell | Pending | Session and role tests |
 | M3 Administration | Pending | Tenant/user/key workflows |
 | M4 Gateways | Pending | Real CRUD and metrics |
@@ -84,3 +84,18 @@ M0 was approved and merged in [PR #1](https://github.com/rickylinn/bytecraft-lor
 - Owner approved M0 and M1. Verified M0 tip `effc48d` and the passing Foundation check, marked PR #1 ready, merged it at `cbed540`, synchronized local main, and opened `milestone/m1-grpc` with checkpoint `123cc69`.
 - Integrated the exact M0 generated client, anonymous readiness and server-only user proof. Added shared web/API Docker targets, protected bundled services and standalone TLS configuration.
 - Passed source build/checks, API and transport unit cases and local browser smoke. Docker built both targets and the bundled services started. Full authorization, TLS and deployment recovery evidence remains in progress. [M1 verification](M1_VERIFICATION.md)
+
+## M1 acceptance report (2026-12-10)
+
+| Criterion | Evidence |
+|---|---|
+| Both modes build and run | Same `bytecraft-api`/`bytecraft-web` image IDs in bundled and standalone projects; health, readiness and probe pass in both. |
+| Real gRPC read (T02) | User-token Profile, GetVersion, ListGateways, Get on gateway/application/device/profile against digest-pinned v4.20.2. |
+| Valid/invalid credentials | Successful login per role; wrong password and forged token give `AUTH_REQUIRED`; anonymous protected calls rejected. |
+| Role and tenant proof (T04) | Global admin, tenant admin, device admin, gateway admin, regular user, application read/write links and a device-profile link across two tenants, including direct foreign IDs and EUIs, and concurrent identities on one channel. |
+| Timeout and TLS (T12) | Deadline, cancellation and one bounded read retry (unit); private-CA TLS success, unknown CA and hostname mismatch (runtime); real outage gives 503 and recovers. |
+| Pinned generated client | protoc 36.2 / ts-proto 2.24.3 output fingerprint checked on every build. 64-bit fields are decimal strings; precision tested above 2^53. |
+| Explicit auth decision | ADR 017 (per-user JWT, no fallback) proposed for owner approval; ADR 029 records the denial mapping. Federation assessed, deferred to M2. |
+| No credential leakage | Upstream messages dropped from errors; probe prints status only; service logs scanned for operator password, JWTs and bearer headers. |
+
+Exact commands and results are in [M1 verification](M1_VERIFICATION.md). Not covered: enabled OIDC/OAuth2 login, physical gateways and RF, Basics Station, backup/restore, Linux amd64 runtime outside CI.

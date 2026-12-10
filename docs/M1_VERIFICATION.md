@@ -21,6 +21,22 @@ sh infra/scripts/test-m1.sh
 
 The last command builds the two image targets, uses both deployment modes, seeds synthetic resources through the official gRPC services and validates role boundaries. It uses a local TLS ingress with a generated CA, checks startup and readiness recovery, and removes its own containers and volumes. Login credentials and JWTs stay in test memory or temporary protected input files.
 
+## Recorded results (2026-12-10)
+
+Host: macOS arm64, Node.js 24.24.0, pnpm 11.29.0, Docker 29.10.1 (Linux arm64 containers). Code commit `6e9afac`.
+
+| Command | Result |
+|---|---|
+| `pnpm install --frozen-lockfile` | Passed |
+| `pnpm format:check`, `pnpm lint`, `pnpm typecheck` | Passed |
+| `pnpm test` | 8 passed (API 4, transport 4: retry/sanitizing, deadline/cancel, denial vs credential mapping, 64-bit precision) |
+| `pnpm build` | Passed; generated client matched the approved fingerprint |
+| `pnpm test:e2e` | 1 passed (Chromium) |
+| `pnpm audit --audit-level high` | No known vulnerabilities |
+| `sh infra/scripts/test-m1.sh` | Passed: 10 integration tests (Login/Profile/Version/gateways, 7 role cases, concurrent identities, TLS), both modes healthy, identical images, probe output, UDP bridge listener, 503 during outage and recovery, log secret scan |
+
+The first runtime run on this host failed 9 of 10 tests: the pinned release signals denial as UNAUTHENTICATED (see [ADR 029](DECISIONS.md)) and Profile application links carry timestamps. Both were fixed in `6e9afac` and the rerun passed. Source-level checks use mocks only in the unit tests; every authorization claim comes from the real runtime run. GitHub CI runs the same suite on Linux amd64; see the PR checks.
+
 ## Authorization and parity targets
 
 | Requirement | Probe |

@@ -332,3 +332,15 @@ Shared form and inventory behavior applies to each linked view. Test the user-vi
 | Queue and diagnostics | Compose an upstream-supported queue item, view queue results and confirm flush. Select time ranges and read device metrics. Consume device/gateway frame and event streams and inspect expanded payloads in the log table. Map transport and runtime failures to Bytecraft's disconnected and uncertain states. [Device queue](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/ui/src/views/devices/DeviceQueue.tsx) · [Log table](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/ui/src/components/LogTable.tsx) | M7/M8/M9, T09/T10/T11 |
 | FUOTA | Configure the deployment and local firmware file, choose supported class/scheduling options, manage gateway/device memberships, review job and device status, confirm start and delete. Start can affect devices on-air and requires owner-approved hardware for live execution. [Deployment form](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/ui/src/views/fuota/FuotaDeploymentForm.tsx) · [Deployment layout](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/ui/src/views/fuota/FuotaDeploymentLayout.tsx) | M9, T11/T17 |
 | Shared views | Search/filters, server pagination, table loading, conditional forms, validation, confirmation, success/error feedback and protected-route failure. Test keyboard use and failure states using Bytecraft's own accessible design. [UI contract](UI_SPEC.md) · [API error contract](API_SPEC.md) | All applicable milestones, T13/T16/T17 |
+
+## M1 runtime authorization evidence
+
+M1 verifies the transport and native authorization for the RPCs below; the rows above stay Mapped until their UI and API exist. Source: `packages/chirpstack-client/src/authorization.integration.ts`, run by `sh infra/scripts/test-m1.sh` against v4.20.2.
+
+| RPC | Roles verified (tenant A vs B) |
+|---|---|
+| InternalService Login, Profile, Settings, GetVersion | All roles; invalid password, anonymous and forged token rejected |
+| GatewayService List, Get, Update | All roles list/get own only; update allowed for tenant and gateway admins only; foreign EUI and tenant denied |
+| ApplicationService Get, Update | Tenant/device admins and application links; read-only link cannot update; other same-tenant application denied |
+| DeviceService Get | Same visibility as the parent application |
+| DeviceProfileService Get, Update | All tenant members read; profile link updates only its own profile |
