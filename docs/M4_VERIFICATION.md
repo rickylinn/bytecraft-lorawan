@@ -27,7 +27,7 @@ Scope: [MVP_PLAN](MVP_PLAN.md) M4 (F05 gateway management, F06 gateway diagnosti
 |---|---|
 | `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` | Passed |
 | `pnpm test` | 70 passed (8 files) |
-| GitHub CI | RESULT_CI |
+| GitHub CI | Run 48563497410 on `74cd1ba` (ubuntu-24.04, linux/amd64): full suite including `test-stack.sh` passed with the same totals (19 bundled + 12 standalone browser tests) |
 | `pnpm test:e2e` | 2 passed (source smoke) |
 | `pnpm audit --audit-level high` | No known vulnerabilities |
 | `sh infra/scripts/test-stack.sh` | 23 integration tests (11 M1/M2 + 6 M3 + 6 M4), 19 bundled browser tests (6 admin, 8 auth, 5 gateways) and 12 standalone (TLS) `@both` browser tests, restart invalidation, identical images, Gateway Bridge listener, readiness recovery and log secret scan (including the issued gateway key) passed |
