@@ -4,8 +4,8 @@ The fresh checkout contained the specification archive. No previous implementati
 
 | Milestone | State | Evidence / next action |
 |---|---|---|
-| M0 Discovery/foundation | Awaiting approval | Local acceptance checks passed. Review the pinned baseline and action inventory before M1. |
-| M1 Docker + gRPC proof | Pending M0 approval | Verify real upstream and user token |
+| M0 Discovery/foundation | Approved | Owner accepted baseline and evidence. PR #1 merged at `cbed540` after the Foundation check passed. |
+| M1 Docker + gRPC proof | In progress | Owner approved M1. Implement and verify the server-only client, two-tenant authorization and both Compose modes. |
 | M2 Auth + UI shell | Pending | Session and role tests |
 | M3 Administration | Pending | Tenant/user/key workflows |
 | M4 Gateways | Pending | Real CRUD and metrics |
@@ -77,4 +77,4 @@ Read AGENTS.md and all docs. Inspect existing repo, then carry out M0 only accor
 | Real baseline runtime sample | Disposable stack starts; bundled UI login loads and native gRPC returns the expected anonymous, invalid credential and authorized administrative outcomes. |
 | Open validation for later milestones | Role and tenant isolation with scoped credentials, TLS, federation, streams and full deployment modes are M1 or later. Gateways, RF effects, Linux amd64 runtime and unsupported configurations have no runtime evidence yet. |
 
-M0 is **Awaiting approval**. See [HANDOVER](HANDOVER.md) for exact checks and [CHIRPSTACK_API](CHIRPSTACK_API.md) for compatibility evidence. M1 may begin only after the owner approves this baseline and inventory.
+M0 was approved and merged in [PR #1](https://github.com/rickylinn/bytecraft-lorawan/pull/1). See [HANDOVER](HANDOVER.md) for exact checks and [CHIRPSTACK_API](CHIRPSTACK_API.md) for compatibility evidence. The owner explicitly approved this baseline, inventory and M1.
