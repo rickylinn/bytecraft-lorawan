@@ -2,7 +2,7 @@
 
 The runtime script was named `infra/scripts/test-m1.sh` during M1 and renamed to `infra/scripts/test-stack.sh` in M2, when the real-upstream browser suite joined it. Run IDs and results below were produced under the old name.
 
-The fixture starts a disposable, digest-pinned ChirpStack v4.20.2 deployment and a separate standalone Bytecraft deployment. It uses generated secrets and loopback test ports. No physical gateways or devices are required.
+The fixture starts a disposable, digest-pinned ChirpStack v4.20.2 deployment and a separate standalone ByteCraft deployment. It uses generated secrets and loopback test ports. No physical gateways or devices are required.
 
 ## Run the checks
 
@@ -45,7 +45,7 @@ The `Foundation` workflow runs on `ubuntu-24.04` (x86-64) for every pull request
 
 ### 401/403 contract (ADR 029), verified against the real server
 
-| Case | Upstream | Bytecraft |
+| Case | Upstream | ByteCraft |
 |---|---|---|
 | No credential | UNAUTHENTICATED, reason | 401 `AUTH_REQUIRED` |
 | Forged or malformed token | UNAUTHENTICATED, reason | 401 `AUTH_REQUIRED` |
@@ -77,7 +77,7 @@ See the [source-level parity inventory](CHIRPSTACK_PARITY.md) for RPC names and 
 
 The pinned [Settings handler](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/api/internal.rs#L428) reports a configured mode and the upstream login paths. [OIDC](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/api/oidc.rs) and [OAuth2](https://github.com/chirpstack/chirpstack/blob/fbdd5bf76b67807670a0240b11bffc7034ac09d5/chirpstack/src/api/oauth2.rs) use the upstream HTTP start and callback routes. Provider registration and redirect handling are tied to the upstream server. Upstream stores callback state and PKCE information. OIDC also validates its nonce. Each internal exchange RPC takes code and state and returns a user token after the release's provider and provisioning checks.
 
-M1 exercises the disabled provider settings in the disposable environment. Enabled provider login, redirect proof, account linking/provisioning and logout require a separately configured test identity provider. An eventual Bytecraft federation adapter needs a way to complete the upstream exchange server-side while preserving callback ownership and preventing JWTs from reaching browser storage. See F01 and the M2 gate.
+M1 exercises the disabled provider settings in the disposable environment. Enabled provider login, redirect proof, account linking/provisioning and logout require a separately configured test identity provider. An eventual ByteCraft federation adapter needs a way to complete the upstream exchange server-side while preserving callback ownership and preventing JWTs from reaching browser storage. See F01 and the M2 gate.
 
 ## Platform limits
 

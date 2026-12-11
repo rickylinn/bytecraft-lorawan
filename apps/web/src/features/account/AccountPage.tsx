@@ -132,7 +132,7 @@ export function AccountPage() {
     <>
       <PageHeader
         title="Account"
-        description="Your ChirpStack identity as seen by Bytecraft."
+        description="Your ChirpStack identity as seen by ByteCraft."
       />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

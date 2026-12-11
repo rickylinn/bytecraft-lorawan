@@ -1,4 +1,4 @@
-// Fictional codec for the fixture climate sensor. ChirpStack runs it; Bytecraft
+// Fictional codec for the fixture climate sensor. ChirpStack runs it; ByteCraft
 // only stores and displays it as text and never executes it.
 function decodeUplink(input) {
   var bytes = input.bytes;

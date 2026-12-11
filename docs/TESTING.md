@@ -4,7 +4,7 @@
 
 1. Unit/contract tests: pure DTO/protobuf mappings, validators, error mapping, permission/context policies, session/CSRF behavior, UI components. Mock gRPC only here; clearly separate mocks from integration tests.
 2. Integration: disposable real ChirpStack v4 stack pinned to baseline, known region/config and two tenants with test users at each supported role. Use upstream APIs to seed and clean up. Test independently of any live production infrastructure. Do not query internal DB for verification.
-3. E2E: Playwright against Bytecraft web + API + real upstream. Assert both visible UI results and actual upstream state via separate authorized reads or upstream UI. Test both deployment modes, not only one.
+3. E2E: Playwright against ByteCraft web + API + real upstream. Assert both visible UI results and actual upstream state via separate authorized reads or upstream UI. Test both deployment modes, not only one.
 4. Hardware lab: owner-approved gateway(s) and test devices, known regional configuration and benign payloads. Tests needing real RF hardware must be separately labeled and not passed via fake events. Use explicit owner permission before real downlinks, nonce resets or disruptive operations.
 
 ## Test groups
@@ -36,7 +36,7 @@ RPC tests cover happy path, invalid data, permission denial, missing ID, duplica
 
 Streams test auth before creating upstream RPC, disconnect cancellation, logout, session expiry, permission revocation, backpressure/drop visibility, restart reconnect and no unauthorized event leak. If no real RF events, test connection/cancellation and a clearly identified authorized supported synthetic event path only if one exists; actual RF event behavior remains hardware pending.
 
-The device profile suites (M5) use the fictional vendor catalog in `infra/chirpstack/fixture-catalog`, imported by `test-stack.sh` with ChirpStack's own CLI. Browser specs must delete every profile they create and restore any seeded profile they edit. The stack fixture exports a device administrator and a member whose only right is a link to the seeded profile (`profileAdmin`). Codec scripts are never executed by Bytecraft; the browser suite saves a script that would set a global flag and checks it never runs.
+The device profile suites (M5) use the fictional vendor catalog in `infra/chirpstack/fixture-catalog`, imported by `test-stack.sh` with ChirpStack's own CLI. Browser specs must delete every profile they create and restore any seeded profile they edit. The stack fixture exports a device administrator and a member whose only right is a link to the seeded profile (`profileAdmin`). Codec scripts are never executed by ByteCraft; the browser suite saves a script that would set a global flag and checks it never runs.
 
 ## CI expectations
 

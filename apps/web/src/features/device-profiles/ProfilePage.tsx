@@ -289,7 +289,7 @@ function DeleteProfile({
               queued downlinks.
             </p>
             <p role="note">
-              Bytecraft cannot show how many devices will be deleted: ChirpStack
+              ByteCraft cannot show how many devices will be deleted: ChirpStack
               only lists devices per application, so a count could miss devices
               you cannot see. Check the applications that use this profile
               first.

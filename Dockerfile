@@ -20,7 +20,7 @@ RUN pnpm --filter @bytecraft/api deploy --prod --legacy /runtime
 FROM node:24.24.0-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS api
 ARG BYTECRAFT_VERSION=0.0.0-local
 ARG BYTECRAFT_REVISION=unknown
-LABEL org.opencontainers.image.title="Bytecraft LoRaWAN API" \
+LABEL org.opencontainers.image.title="ByteCraft LoRaWAN API" \
       org.opencontainers.image.source="https://github.com/rickylinn/bytecraft-lorawan" \
       org.opencontainers.image.version="$BYTECRAFT_VERSION" \
       org.opencontainers.image.revision="$BYTECRAFT_REVISION"
@@ -43,7 +43,7 @@ RUN pnpm --filter @bytecraft/web... build
 FROM nginxinc/nginx-unprivileged:1.31-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7 AS web
 ARG BYTECRAFT_VERSION=0.0.0-local
 ARG BYTECRAFT_REVISION=unknown
-LABEL org.opencontainers.image.title="Bytecraft LoRaWAN web" \
+LABEL org.opencontainers.image.title="ByteCraft LoRaWAN web" \
       org.opencontainers.image.source="https://github.com/rickylinn/bytecraft-lorawan" \
       org.opencontainers.image.version="$BYTECRAFT_VERSION" \
       org.opencontainers.image.revision="$BYTECRAFT_REVISION"

@@ -7,7 +7,7 @@ import { queryClient, router } from "@/app/router";
 import "./styles.css";
 
 const root = document.getElementById("root");
-if (!root) throw new Error("Bytecraft requires a root element.");
+if (!root) throw new Error("ByteCraft requires a root element.");
 
 createRoot(root).render(
   <StrictMode>

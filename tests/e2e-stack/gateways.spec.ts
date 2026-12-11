@@ -232,7 +232,7 @@ test("a global administrator cannot reach another tenant's gateway through this 
   const foreign = (
     (await response.json()) as { items: { gatewayId: string }[] }
   ).items[0]!.gatewayId;
-  // The upstream would answer (global admin); Bytecraft checks the tenant.
+  // The upstream would answer (global admin); ByteCraft checks the tenant.
   expect(
     (
       await apiCall(

@@ -1,4 +1,4 @@
-# Bytecraft API contract (proposed v1)
+# ByteCraft API contract (proposed v1)
 
 Expose private application JSON endpoints under /api/v1, same origin as SPA. The contract is not upstream REST. Use schema validation for params/query/body/response, generated OpenAPI and shared TypeScript types. Swagger UI restricted to development or explicitly authorized administration. No unrestricted gRPC proxy. RPC mapping is validated at M0/M1.
 
@@ -120,7 +120,7 @@ D is `A/devices/:devEui`, where DevEUI is 16 hexadecimal digits. The BFF resolve
 | `GET D/queue/next-frame-counter` | Read the current downlink frame-counter estimate for an encrypted payload. |
 | `DELETE D/queue/:itemId` | Confirmed removal of a non-pending item with an exact UUID. |
 
-Destructive actions and secret reveals require a JSON confirmation and session CSRF. Bytecraft sends each write once, with the user's JWT and the configured deadline. If the result is uncertain, refresh and reconcile resource state before trying again. Bytecraft keeps queue and acknowledgment states distinct. [OpenAPI](openapi.json)
+Destructive actions and secret reveals require a JSON confirmation and session CSRF. ByteCraft sends each write once, with the user's JWT and the configured deadline. If the result is uncertain, refresh and reconcile resource state before trying again. ByteCraft keeps queue and acknowledgment states distinct. [OpenAPI](openapi.json)
 
 ### Monitoring, live views and search (M8)
 
@@ -164,7 +164,7 @@ All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `
 | Method | Route (relative to /api/v1) | Purpose |
 |---|---|---|
 | POST | /auth/login | Authenticate against ChirpStack, set cookie |
-| POST | /auth/logout | Invalidate Bytecraft session, clear cookie |
+| POST | /auth/logout | Invalidate ByteCraft session, clear cookie |
 | GET | /auth/me | Authenticated upstream profile + authorized tenant memberships |
 | POST | /auth/password | Supported password workflow; self only unless admin route |
 | GET | /auth/settings | Safe login capabilities, never secrets |
@@ -227,7 +227,7 @@ All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `
 
 Ellipses stand for complete tenant/application path from the preceding family, not literal paths. The [M0 action matrix](CHIRPSTACK_PARITY.md) records the proposed exact paths and version-specific additions. It supersedes candidate route families where release discovery changed a resource or a path, including vendor/device profile browsing and scoped FUOTA. Verify the route contract in the implementing milestone. Do not implement endpoints unsupported by baseline; record approved exceptions. Expose system liveness /health/live and readiness /health/ready separately with low-detail body.
 
-## Examples (Bytecraft contract, not actual upstream message)
+## Examples (ByteCraft contract, not actual upstream message)
 
 ```http
 GET /api/v1/tenants/86de573b-6d80-4f7d-b022-7a5784c5a60e/gateways?limit=25&offset=0
@@ -254,7 +254,7 @@ Sample data for illustrating shapes only, not runtime fixtures. Response should 
 }
 ```
 
-| gRPC status | HTTP | Bytecraft code |
+| gRPC status | HTTP | ByteCraft code |
 |---|---:|---|
 | INVALID_ARGUMENT / OUT_OF_RANGE | 400 | VALIDATION_ERROR |
 | UNAUTHENTICATED | 401 | AUTH_REQUIRED |

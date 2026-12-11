@@ -281,7 +281,7 @@ test("registration normalises the ID and names duplicates and tenant limits", as
     expect(visible.statusCode).toBe(409);
     expect(user.createGateway).not.toHaveBeenCalled();
 
-    // Invisible duplicate: v4.20.2 answers INTERNAL; Bytecraft says 409.
+    // Invisible duplicate: v4.20.2 answers INTERNAL; ByteCraft says 409.
     user.getGateway.mockRejectedValueOnce(
       new ChirpStackError(grpc.PERMISSION_DENIED),
     );

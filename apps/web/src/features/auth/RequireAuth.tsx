@@ -3,7 +3,7 @@ import { isApiError } from "@/lib/api";
 import { useMe } from "@/lib/queries";
 import { PageSkeleton, RequestFailed } from "@/features/status/states";
 
-/** Renders protected routes only for a live Bytecraft session. */
+/** Renders protected routes only for a live ByteCraft session. */
 export function RequireAuth() {
   const me = useMe();
   const location = useLocation();

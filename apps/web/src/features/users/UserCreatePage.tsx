@@ -110,7 +110,7 @@ export function UserCreatePage() {
               label="Initial password"
               required
               error={errors.password?.message}
-              help="8 to 128 characters. Share it with the user through a secure channel. Bytecraft does not keep it."
+              help="8 to 128 characters. Share it with the user through a secure channel. ByteCraft does not keep it."
             >
               <Input
                 id="password"

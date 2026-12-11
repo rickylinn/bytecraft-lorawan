@@ -6,7 +6,7 @@ type FocusHandlers = {
 };
 
 /**
- * Radix returns focus on close only to its own Trigger. Bytecraft opens most
+ * Radix returns focus on close only to its own Trigger. ByteCraft opens most
  * dialogs from ordinary buttons and menu items, so remember whatever had focus
  * when the dialog opened and return focus there (WCAG 2.4.3).
  */

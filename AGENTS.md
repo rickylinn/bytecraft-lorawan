@@ -1,19 +1,19 @@
-# AI coding agent instructions — Bytecraft LoRaWAN
+# AI coding agent instructions — ByteCraft LoRaWAN
 
 ## Mission
-Build Bytecraft LoRaWAN, an independently designed web management platform for ChirpStack v4. Read all relevant docs before writing code. Follow the owner-confirmed product scope and implementation gates.
+Build ByteCraft LoRaWAN, an independently designed web management platform for ChirpStack v4. Read all relevant docs before writing code. Follow the owner-confirmed product scope and implementation gates.
 
 ## Non-negotiable rules
 - Inspect the existing repository, Git status, local instructions, toolchain, available tests and prior PoC before making changes. Never overwrite or delete unrelated work. Do not assume the former Nordris repository is accessible.
 - Start at M0 (see docs/MVP_PLAN.md); implement only the current owner-approved milestone. Stop after its report and request explicit approval for the next milestone. Approval to build one milestone does not authorize the next.
 - No source modification or fork of ChirpStack, no direct reads/writes of its PostgreSQL or Redis, no network-server implementation. Use official gRPC services; isolate version-dependent internal RPCs and document their risk.
-- No new Bytecraft persistence database, independent accounts or role system in Phase 1 unless owner explicitly approves a change. Authentication must preserve ChirpStack user identity and permission boundaries. Never substitute a global service token for an end user's RPC.
+- No new ByteCraft persistence database, independent accounts or role system in Phase 1 unless owner explicitly approves a change. Authentication must preserve ChirpStack user identity and permission boundaries. Never substitute a global service token for an end user's RPC.
 - Do not use dummy data, invented RPC names/fields or mock UI as evidence of real integration. Mock fixtures may exist strictly in tests or clearly labeled development stories.
 - Pin versions and generate clients from the matching immutable upstream release. Verify exact request/response and authorization against the running pinned release. No floating tags in production assets. Do not treat master/main as a compatibility contract.
 - Never store secrets in Git, frontend bundles, browser storage, screenshots or test logs. Do not print raw tokens, credentials, device keys, session keys or integration secrets.
 - UI must be visually distinct, not a pixel-level copy of ChirpStack. Use React, TypeScript, Fastify, shadcn/ui, Tailwind and Docker Compose. Follow TS strict mode, typed schemas, modular architecture and accessibility.
 - Do not execute real downlinks, key resets, destructive changes, deploy to production, push outside the confirmed repository, publish images or contact external people without appropriate owner approval. Use disposable fixtures and sandbox gateways.
-- Keep dependencies minimal; justify additions in DECISIONS. Preserve upstream licensing/notices. The confirmed public GitHub repository is `bytecraft-lorawan`. Image publication and a Bytecraft software license require separate owner approval.
+- Keep dependencies minimal; justify additions in DECISIONS. Preserve upstream licensing/notices. The confirmed public GitHub repository is `bytecraft-lorawan`. Image publication and a ByteCraft software license require separate owner approval.
 - Never bypass upstream restrictions or invent unsupported capabilities. Report gaps explicitly. A feature is complete only when UI, API, authorization, error handling, tests and evidence are complete.
 
 ## Git and cross-agent continuity

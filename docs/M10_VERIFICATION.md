@@ -41,7 +41,7 @@ Problems found and fixed during M10:
 - **Redis restore.** In append-only mode, Redis ignores a restored snapshot. Shown with a disposable key; `restore.sh` now loads the snapshot first and then turns append-only on.
 - **Web image file modes.** Built from a checkout made under umask 077, the nginx configuration was unreadable and the web container restarted in a loop. Found by the rehearsal; the image now sets the modes itself.
 - **Compose override.** An override file on services that use `extends` dropped their ports and dependencies. The rehearsal renders the previous release's configuration instead.
-- **FUOTA probe.** The M9 firmware-limit probe failed once at `73e9df9`: pinned DeleteFuotaDeployment answered NOT_FOUND for a deployment created moments before. This also happened once during M9. The probe measures create acceptance, so it now accepts this only when a follow-up read confirms the deployment is gone. Bytecraft's own delete route would show the same response as "not found".
+- **FUOTA probe.** The M9 firmware-limit probe failed once at `73e9df9`: pinned DeleteFuotaDeployment answered NOT_FOUND for a deployment created moments before. This also happened once during M9. The probe measures create acceptance, so it now accepts this only when a follow-up read confirms the deployment is gone. ByteCraft's own delete route would show the same response as "not found".
 - **Accessibility.** Four issues: badge contrast, an inline link marked only by colour, a skeleton labelled without a role, and dialogs not returning focus.
 
 ## Keyboard walk-through

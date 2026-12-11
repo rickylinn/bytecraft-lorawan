@@ -1,7 +1,7 @@
 # Fictional vendor for tests and demonstrations; not a LoRa Alliance member.
 [vendor]
 id = "6a0e5c1e-4b7d-4f3a-9c1e-0b5d2f7a8c01"
-name = "Bytecraft Fixture Devices"
+name = "ByteCraft Fixture Devices"
 vendor_id = 65001
 ouis = []
 

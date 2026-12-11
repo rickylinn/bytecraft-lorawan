@@ -764,7 +764,7 @@ export function openApiDocument() {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Bytecraft LoRaWAN API",
+      title: "ByteCraft LoRaWAN API",
       version: "0.2.0",
       description:
         "Same-origin BFF contract. State-changing requests require a same-origin Origin and JSON bodies; signed-in writes also need the session CSRF token.",

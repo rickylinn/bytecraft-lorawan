@@ -1,7 +1,7 @@
 # Fictional vendor that tests may delete (admin "delete vendor" path).
 [vendor]
 id = "6a0e5c1e-4b7d-4f3a-9c1e-0b5d2f7a8c02"
-name = "Bytecraft Fixture Retired Vendor"
+name = "ByteCraft Fixture Retired Vendor"
 vendor_id = 65002
 ouis = []
 

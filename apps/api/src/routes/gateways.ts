@@ -1,6 +1,6 @@
 // M4 gateway routes. Every call runs as the signed-in user, so ChirpStack's
 // GatewayAccess / GatewaysAccess rules decide who may do what (ADR 017).
-// Gateways are addressed under their tenant; Bytecraft refuses a gateway
+// Gateways are addressed under their tenant; ByteCraft refuses a gateway
 // that belongs to a different tenant than the path names (ADR 043).
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -186,7 +186,7 @@ export function registerGatewayRoutes(
       const { tenantId } = params.tenant.parse(request.params);
       const body = gatewayCreate.parse(request.body);
       await asUser(request, reply, async (user, options) => {
-        // ChirpStack refuses these with a bare INVALID_ARGUMENT; Bytecraft
+        // ChirpStack refuses these with a bare INVALID_ARGUMENT; ByteCraft
         // checks first so the reason can be named (ADR 043).
         const { tenant } = await user.getTenant(tenantId, options);
         if (tenant && !tenant.canHaveGateways) {

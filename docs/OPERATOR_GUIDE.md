@@ -1,11 +1,11 @@
 # Operator guide
 
-This guide is for people who install and run Bytecraft LoRaWAN 0.1.0-rc.1, a web management interface for ChirpStack v4.20.2. Bytecraft keeps no data of its own. Every user signs in with their ChirpStack account, and every action runs with that user's ChirpStack permissions. For what is supported, see the [support matrix](RELEASE_READINESS.md#supported-versions-and-platforms).
+This guide is for people who install and run ByteCraft LoRaWAN 0.1.0-rc.1, a web management interface for ChirpStack v4.20.2. ByteCraft keeps no data of its own. Every user signs in with their ChirpStack account, and every action runs with that user's ChirpStack permissions. For what is supported, see the [support matrix](RELEASE_READINESS.md#supported-versions-and-platforms).
 
 ## What you need
 
 - Linux on amd64 or arm64 with Docker Engine and the Docker Compose v2 plugin. Docker Desktop on macOS also works for evaluation.
-- Enough host capacity for your fleet. Local arm64 testing ran with Docker limited to 8 CPUs and 4 GiB of memory, and the bundled stack and test suite fit within it. The Bytecraft API used 60–210 MiB of memory under the M10 load baseline. Size production hosts from your own measurements.
+- Enough host capacity for your fleet. Local arm64 testing ran with Docker limited to 8 CPUs and 4 GiB of memory, and the bundled stack and test suite fit within it. The ByteCraft API used 60–210 MiB of memory under the M10 load baseline. Size production hosts from your own measurements.
 - A TLS-terminating reverse proxy, such as nginx, Caddy or Traefik, for any access from outside the host.
 - For standalone mode: an existing ChirpStack v4.20.2 whose gRPC API is reachable over TLS.
 
@@ -13,10 +13,10 @@ This guide is for people who install and run Bytecraft LoRaWAN 0.1.0-rc.1, a web
 
 | | Bundled | Standalone |
 |---|---|---|
-| Runs | Bytecraft web and API, ChirpStack, PostgreSQL, Redis, Mosquitto, optional UDP gateway bridge | Bytecraft web and API only |
+| Runs | ByteCraft web and API, ChirpStack, PostgreSQL, Redis, Mosquitto, optional UDP gateway bridge | ByteCraft web and API only |
 | Compose file | `compose.yaml` | `compose.standalone.yaml` |
 | ChirpStack connection | Private network, plaintext gRPC | Your endpoint, TLS with certificate and hostname checks |
-| You back up | PostgreSQL, Redis, Mosquitto data and secrets (see below) | Nothing from Bytecraft; back up ChirpStack as you already do |
+| You back up | PostgreSQL, Redis, Mosquitto data and secrets (see below) | Nothing from ByteCraft; back up ChirpStack as you already do |
 
 Both modes use the same `bytecraft-web` and `bytecraft-api` images.
 
@@ -74,7 +74,7 @@ docker compose -f compose.standalone.yaml config --quiet
 docker compose -f compose.standalone.yaml up -d --wait
 ```
 
-ChirpStack serves plaintext gRPC on its API port, so terminate TLS in front of it with a gRPC-capable proxy. Bytecraft verifies the certificate chain and the host name, and has no option to skip those checks.
+ChirpStack serves plaintext gRPC on its API port, so terminate TLS in front of it with a gRPC-capable proxy. ByteCraft verifies the certificate chain and the host name, and has no option to skip those checks.
 
 ## Remote access
 
@@ -121,7 +121,7 @@ The [Docker specification](DOCKER_SPEC.md#4-config-contract-proposal) has the va
 | `docker compose ps` | The API container's health check uses readiness. |
 | `docker compose exec -T api node dist/probe.js` | Reads `{"email","password","tenantId"}` on stdin and proves sign-in, Profile, ListGateways and, for administrators, the ChirpStack version. Feed it from a file, never from shell arguments. |
 
-API logs are JSON on standard output. They include sanitized audit events such as `tenant-user-add` and `fuota-start`, plus a request ID. They never contain passwords, tokens, keys or payloads. Collect and keep them with your usual log tooling; Bytecraft keeps no audit database.
+API logs are JSON on standard output. They include sanitized audit events such as `tenant-user-add` and `fuota-start`, plus a request ID. They never contain passwords, tokens, keys or payloads. Collect and keep them with your usual log tooling; ByteCraft keeps no audit database.
 
 ## Backup and restore (bundled)
 
@@ -144,11 +144,11 @@ To restore, use a new project or one whose volumes you removed, and an empty sec
 BYTECRAFT_SECRETS_DIR=./secrets-restored sh infra/scripts/restore.sh backups/<time> -p <new project>
 ```
 
-The script checks the sums, puts the secrets back, restores PostgreSQL, Mosquitto and Redis, and starts the stack. The Redis step loads the snapshot before it turns append-only files back on: Redis started in append-only mode would ignore the snapshot. In standalone mode Bytecraft has nothing to back up.
+The script checks the sums, puts the secrets back, restores PostgreSQL, Mosquitto and Redis, and starts the stack. The Redis step loads the snapshot before it turns append-only files back on: Redis started in append-only mode would ignore the snapshot. In standalone mode ByteCraft has nothing to back up.
 
 ## Upgrade and rollback
 
-Bytecraft has no database and no migrations, so an upgrade or rollback of Bytecraft only replaces the two images:
+ByteCraft has no database and no migrations, so an upgrade or rollback of ByteCraft only replaces the two images:
 
 1. Take a backup.
 2. Build the new release (or load its archive) and set `BYTECRAFT_IMAGE_TAG` to it.
@@ -157,7 +157,7 @@ Bytecraft has no database and no migrations, so an upgrade or rollback of Bytecr
 
 `infra/scripts/rehearse-upgrade.sh <previous commit>` runs this whole procedure against disposable projects: install, data, backup, upgrade, rollback and restore. Run it before upgrading production.
 
-Upgrading ChirpStack, PostgreSQL or Redis is a separate change. Each Bytecraft release supports exactly one ChirpStack version. A ChirpStack upgrade runs database migrations that may not be reversible, so roll it back by restoring a backup, not by switching image tags.
+Upgrading ChirpStack, PostgreSQL or Redis is a separate change. Each ByteCraft release supports exactly one ChirpStack version. A ChirpStack upgrade runs database migrations that may not be reversible, so roll it back by restoring a backup, not by switching image tags.
 
 ## Security checklist
 

@@ -1,6 +1,6 @@
 # Disposable ChirpStack fixture
 
-From the Bytecraft repository root, set `CHIRPSTACK_SOURCE` to the extracted upstream commit recorded in [CHIRPSTACK_API](../../docs/CHIRPSTACK_API.md). Set `bytecraft_project` to a unique Compose project name. The example EU868 configuration exercises startup without radio hardware. It is a test fixture.
+From the ByteCraft repository root, set `CHIRPSTACK_SOURCE` to the extracted upstream commit recorded in [CHIRPSTACK_API](../../docs/CHIRPSTACK_API.md). Set `bytecraft_project` to a unique Compose project name. The example EU868 configuration exercises startup without radio hardware. It is a test fixture.
 
 ```sh
 umask 077

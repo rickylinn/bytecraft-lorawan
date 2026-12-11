@@ -346,7 +346,7 @@ test("every integration kind round-trips; ChirpStack returns credentials in full
         await admin.createIntegration(kind, config[kind]);
       }
       // Upstream returns every credential to anyone who may read the
-      // application: Bytecraft must never pass these through (ADR 055).
+      // application: ByteCraft must never pass these through (ADR 055).
       expect(await admin.getIntegration(kind, id), kind).toEqual(sent);
       await expect(
         admin.createIntegration(kind, config[kind]),

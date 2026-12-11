@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api";
 
 /**
  * Failed write. A timeout or lost connection means the outcome is unknown:
- * ChirpStack may have applied it, and Bytecraft never retries writes.
+ * ChirpStack may have applied it, and ByteCraft never retries writes.
  */
 export function mutationMessage(
   error: unknown,

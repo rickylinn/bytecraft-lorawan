@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the versioned Bytecraft images from a clean checkout and writes local
+# Builds the versioned ByteCraft images from a clean checkout and writes local
 # release artifacts. It never pushes or publishes anything (ADR 071).
 set -eu
 cd "$(dirname "$0")/../.."

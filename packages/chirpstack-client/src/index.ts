@@ -90,7 +90,7 @@ import type {
   ThingsBoardIntegration,
 } from "./generated/api/application.js";
 
-/** Per-application integration messages, by Bytecraft's URL name. */
+/** Per-application integration messages, by ByteCraft's URL name. */
 export type IntegrationMessages = {
   http: HttpIntegration;
   influxdb: InfluxDbIntegration;
@@ -323,7 +323,7 @@ export function createChirpStackClient(config: ConnectionOptions) {
             options,
             token,
           ),
-        /** The password is sent once and never kept by Bytecraft. */
+        /** The password is sent once and never kept by ByteCraft. */
         createUser: (
           user: User,
           password: string,

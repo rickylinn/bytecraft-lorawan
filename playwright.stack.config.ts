@@ -1,5 +1,5 @@
 // Real-upstream browser suite. Started by infra/scripts/test-stack.sh against a
-// running Bytecraft deployment backed by a disposable ChirpStack v4.20.2.
+// running ByteCraft deployment backed by a disposable ChirpStack v4.20.2.
 import { defineConfig } from "@playwright/test";
 
 const baseURL = process.env.BYTECRAFT_STACK_WEB;

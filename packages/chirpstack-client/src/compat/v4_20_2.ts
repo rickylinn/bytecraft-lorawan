@@ -34,7 +34,7 @@ export type UniqueOperation = keyof typeof uniqueConstraints;
  *
  * Only the empty-message case on an authorized resource call becomes a
  * denial. Every other UNAUTHENTICATED stays an authentication failure, so a
- * different upstream behaviour can only make Bytecraft end a session or deny
+ * different upstream behaviour can only make ByteCraft end a session or deny
  * access, never grant it. The upstream message text is never retained.
  */
 export function upstreamStatus(

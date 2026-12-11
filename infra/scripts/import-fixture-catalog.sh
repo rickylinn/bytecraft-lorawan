@@ -1,6 +1,6 @@
 #!/bin/sh
 # Imports the fictional fixture catalog (vendors, devices, global device
-# profiles) into a running Bytecraft ChirpStack with ChirpStack's own
+# profiles) into a running ByteCraft ChirpStack with ChirpStack's own
 # `import-device-profiles` command (ADR 051). For disposable test stacks and
 # the local demo only. Usage: sh import-fixture-catalog.sh <docker compose args>
 # e.g.  sh infra/scripts/import-fixture-catalog.sh -p bytecraft-demo

@@ -32,7 +32,7 @@ const ENDED: Record<StreamEndReason, string> = {
   "signed-out": "Your session ended. Sign in again to continue.",
   "upstream-closed": "ChirpStack closed the live view.",
   "upstream-unavailable": "ChirpStack could not be reached.",
-  "server-shutdown": "Bytecraft is restarting.",
+  "server-shutdown": "ByteCraft is restarting.",
 };
 
 function StatusBadge({ state }: { state: LiveState }) {
@@ -95,7 +95,7 @@ function Row({ item }: { item: LogItem }) {
         {item.truncated ? (
           <p className="mt-2 text-xs text-muted-foreground">
             This item is larger than {STREAM_LIMITS.maxItemBytes / 1024} KiB, so
-            Bytecraft did not forward its content.
+            ByteCraft did not forward its content.
           </p>
         ) : (
           <pre className="mt-2 max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">

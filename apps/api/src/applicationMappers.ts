@@ -1,7 +1,7 @@
 // Application and integration mapping between the pinned v4.20.2 protobuf
-// shapes and the Bytecraft contract. Integration credentials only ever flow
+// shapes and the ByteCraft contract. Integration credentials only ever flow
 // towards ChirpStack: reads report whether each is set, never its value
-// (ADR 055). Updates start from the stored message, so nothing Bytecraft
+// (ADR 055). Updates start from the stored message, so nothing ByteCraft
 // does not send is reset.
 import {
   Encoding,
@@ -39,7 +39,7 @@ const upstreamShape = (what: string) =>
   new AppError(
     502,
     "UPSTREAM_ERROR",
-    `ChirpStack returned ${what} Bytecraft cannot read.`,
+    `ChirpStack returned ${what} ByteCraft cannot read.`,
   );
 
 function nameOf(values: Enum, value: number): string {
@@ -402,7 +402,7 @@ export function writeIntegration<K extends IntegrationName>(
   return codecs[kind].write(base, config, secrets);
 }
 
-/** ChirpStack IntegrationKind names to Bytecraft's URL names. */
+/** ChirpStack IntegrationKind names to ByteCraft's URL names. */
 export const kindNames: Record<string, IntegrationKind> = {
   HTTP: "http",
   INFLUX_DB: "influxdb",
