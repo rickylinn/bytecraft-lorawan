@@ -46,13 +46,8 @@ export function Brand({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
       <BrandMark />
-      <span className="flex flex-col leading-none">
-        <span className="text-[15px] font-semibold tracking-tight">
-          Byte<span className="text-primary-text">Craft</span>
-        </span>
-        <span className="mt-0.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          LoRaWAN
-        </span>
+      <span className="text-[17px] font-semibold leading-none tracking-tight">
+        Byte<span className="text-primary-text">Craft</span>
       </span>
     </span>
   );
