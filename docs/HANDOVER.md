@@ -1,6 +1,6 @@
 # Bytecraft LoRaWAN — Agent Handover
 
-Last updated 2026-12-10 by Claude Code.
+Last updated 2026-12-11.
 
 ## Current state
 
@@ -9,7 +9,7 @@ Last updated 2026-12-10 by Claude Code.
 - M3 (administration): **Approved** with ADR 042; squash-merged into `main` through PR #4. Evidence: [M3 verification](M3_VERIFICATION.md).
 - M4 (gateway management): **Approved** with ADRs 043–047; squash-merged into `main` through PR #5. Physical gateway and radio traffic verification remain pending hardware testing. Evidence: [M4 verification](M4_VERIFICATION.md).
 - M5 (device profiles): **Approved** with ADRs 048–053; squash-merged into `main` through PR #6. Evidence: [M5 verification](M5_VERIFICATION.md).
-- M6 (applications and integrations): authorized by the owner; in progress on `milestone/m6-applications`. Do not merge M6 or start M7 without explicit owner approval.
+- M6 (applications and integrations): owner-approved after manual review and full acceptance. M7 (device management) is authorized after M6 merges. M8 requires separate approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -92,7 +92,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Implement M6 (applications and integrations) on `milestone/m6-applications` per [MVP_PLAN](MVP_PLAN.md); this file is updated on that branch as M6 progresses.
+Close M6 through PR #7 once the approval checkpoint passes CI. Then start M7 on milestone/m7-devices per [MVP_PLAN](MVP_PLAN.md).
 
 ## Local demo deployment
 
@@ -102,6 +102,6 @@ The owner reviews milestones on a bundled stack run as Compose project `bytecraf
 
 ## M6 resumption checkpoint
 
-On 2026-12-11, confirmed M5 merge 836d33b, synchronized M6 tip 72d8689, repository-local noreply identity and the running demo. Preserved Claude's API and query work. The first backend fix verification passed 43/43 real integration tests. Commit 8e7f5d8 completes the application and integration UI. The local regression passed 96 unit tests, two smoke tests and the full pinned stack (43 integration, 29 bundled browser, 16 standalone browser). See [M6 verification](M6_VERIFICATION.md) for the checks, upstream status mapping, certificate handling and limits. The work remains on milestone/m6-applications for owner review. Find the draft PR and hosted checks with gh pr view and gh pr checks. M7 requires separate approval.
+On 2026-12-11, confirmed M5 merge 836d33b, synchronized M6 tip 72d8689, repository-local noreply identity and the running demo. Preserved Claude's API and query work. The first backend fix verification passed 43/43 real integration tests. Commit 8e7f5d8 completes the application and integration UI. The local regression passed 96 unit tests, two smoke tests and the full pinned stack (43 integration, 29 bundled browser, 16 standalone browser). See [M6 verification](M6_VERIFICATION.md) for the checks, upstream status mapping, certificate handling and limits. The owner approved M6 after manual review and authorized M7. Linux amd64 Foundation passed on 851617e (run 48594388936).
 
 The existing bytecraft-demo project completed an in-place rebuild on 2026-12-11. The before/after volume names and four resource counts matched. Two sample applications were added without integration destinations. Readiness and authenticated browser navigation passed. The stack is running at http://127.0.0.1:3000 for the owner's review.

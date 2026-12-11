@@ -23,7 +23,7 @@ The confirmation requires the application's name and explains the cascade and un
 | pnpm audit --audit-level high | No known vulnerabilities reported. |
 | sh infra/scripts/test-stack.sh | 43 native integration tests, 29 bundled browser tests and 16 standalone browser tests passed. The script checked shared images, Compose startup, restart invalidation, the Gateway Bridge listener, readiness recovery and service logs. |
 
-The M6 browser suite covers application CRUD, confirmation and search, every integration form, read-write and read-only assignments, a foreign tenant, and a dark mobile viewport. HTTP credential readback checks omission, replacement and removal against actual upstream state. The MQTT browser test observes no-store and the one-time dialog lifecycle. No screenshots or traces are captured for credential flows. The CI run on the draft PR contains the independent Linux amd64 execution.
+The M6 browser suite covers application CRUD, confirmation and search, every integration form, read-write and read-only assignments, a foreign tenant, and a dark mobile viewport. HTTP credential readback checks omission, replacement and removal against actual upstream state. The MQTT browser test observes no-store and the one-time dialog lifecycle. No screenshots or traces are captured for credential flows. Linux amd64 Foundation passed on 851617e, including the expanded integration-secret and MQTT PEM log scan. The owner approved M6 after manual review. [CI run](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48594388936)
 
 ## Limits
 
