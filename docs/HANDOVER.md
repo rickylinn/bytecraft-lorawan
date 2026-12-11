@@ -1,4 +1,4 @@
-# Bytecraft LoRaWAN — Agent Handover
+# ByteCraft LoRaWAN — Agent Handover
 
 Last updated 2026-12-11.
 
@@ -36,7 +36,7 @@ Last updated 2026-12-11.
 - `apps/web`: tenant create/edit/delete (typed-name confirmation), tenant users list and member permission editor, global users (create, edit, set password, delete), global and tenant API keys with a one-time token reveal. Shared primitives: dialogs, confirm dialog, pager, mutation error (unknown outcome after timeouts), unsaved-changes guard.
 - `packages/shared` `newPassword` mirrors upstream's 8–128 byte rule (ADR 040), also used by the M2 account form.
 - Tests: `apps/api/src/admin.test.ts`, `packages/shared/src/index.test.ts`, `packages/chirpstack-client/src/admin.integration.ts` and `tests/e2e-stack/admin.spec.ts`; the stack fixture now seeds a spare user in no tenant.
-- Upstream defect (ADR 042): GetTenantUser returns every member's application links and every UpdateTenantUser replaces them; no RPC lets an admin read a member's own assignments. Bytecraft fails closed: membership updates need the complete list plus `replaceApplications: true` (else 428), and the editor requires typing `replace` in a confirmation that lists the resulting assignments.
+- Upstream defect (ADR 042): GetTenantUser returns every member's application links and every UpdateTenantUser replaces them; no RPC lets an admin read a member's own assignments. ByteCraft fails closed: membership updates need the complete list plus `replaceApplications: true` (else 428), and the editor requires typing `replace` in a confirmation that lists the resulting assignments.
 - `infra/scripts/test-stack.sh` runs each bundled browser spec file against a freshly restarted API: all identities sign in from one lab address, and the in-memory login throttle (ADR 032) stays at its approved limit instead of being relaxed for tests.
 - Gaps (ADR 041): no "tenants of a user" view, no search in user or API key lists, no key creation time or last use.
 
@@ -57,7 +57,7 @@ Last updated 2026-12-11.
 - `apps/web/src/features/device-profiles`: list with search and pager, tabbed editor (general, join, class B/C, codec, relay, measurements, tags, app layer) with conditional fields, per-tab error markers, region data rates and "use region defaults" from ChirpStack, a changed-fields-only PATCH, typed-name delete stating the device cascade (ADR 052), the profile library (global profiles, vendors, catalog devices, copy to tenant) and admin-only catalog deletes. `form.ts` and `rights.ts` are pure and unit-tested. New `Tabs` and `NativeSelect` primitives use the existing `radix-ui` package (no new dependency). Codec scripts are plain text (ADR 053). `M5` added to `DELIVERED`.
 - Fixture catalog `infra/chirpstack/fixture-catalog` (fictional) and `infra/scripts/import-fixture-catalog.sh` using ChirpStack's CLI (ADR 051); `test-stack.sh` imports it.
 - Tests: `apps/api/src/profiles.test.ts`, `apps/web/src/features/device-profiles/profile.test.ts`, `packages/chirpstack-client/src/profiles.integration.ts`, `tests/e2e-stack/device-profiles.spec.ts`; the stack fixture now exports `deviceAdmin`, `profileAdmin` and the seeded profile.
-- Gaps: no device count before deleting a profile (ListDevices needs an application, ADR 052); v4.20.2 accepts unknown region configuration IDs and mismatched region/revision pairs, so Bytecraft validates choices itself; the web bundle exceeds Vite's 500 kB warning (762 kB before M5, 816 kB now), route-level code splitting is a later improvement.
+- Gaps: no device count before deleting a profile (ListDevices needs an application, ADR 052); v4.20.2 accepts unknown region configuration IDs and mismatched region/revision pairs, so ByteCraft validates choices itself; the web bundle exceeds Vite's 500 kB warning (762 kB before M5, 816 kB now), route-level code splitting is a later improvement.
 
 ## 401/403 contract (ADR 029)
 
@@ -77,7 +77,7 @@ Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
 ## Repository audit (M1 close)
 
-No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. Bytecraft's own licence awaits the owner (ADR 019).
+No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. ByteCraft's own licence awaits the owner (ADR 019).
 
 ## Technical debt
 
@@ -89,7 +89,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 - Sessions live in one API process; a restart signs everyone out and the API must not be scaled out.
 - Global search and operator map/branding settings are not implemented yet.
 - Missing and foreign resources both surface as 403; the UI must not present this as "not found".
-- Upstream JWTs last one day and cannot be revoked (no Logout RPC); Bytecraft sessions must bound lifetime and drop the token on logout.
+- Upstream JWTs last one day and cannot be revoked (no Logout RPC); ByteCraft sessions must bound lifetime and drop the token on logout.
 - No physical gateway, RF, Basics Station or backup/restore evidence.
 
 ## Exact next steps
@@ -127,7 +127,7 @@ The owner authorized M9 on 2026-12-11 and set four binding decisions:
 3. The firmware limit is measured on the running server.
 4. Multicast keys are handled like M7 device keys.
 
-Branch `milestone/m9-advanced` starts at the M8 merge `7c14f24`. The typed adapter is `packages/chirpstack-client/src/advanced.ts`, and the BFF is `apps/api/src/routes/advanced.ts` (ADRs 067–070). The web pages are in `apps/web/src/features/advanced`: application Multicast groups, Relays and Firmware updates; tenant Relay gateways; device-list "Add to…" selection actions. The real gRPC suite (`advanced.integration.ts`) measured the firmware limits: 4,177,920 B accepted with a fixed timeout, and 655,360 B with a calculated Class C/DR3 timeout. Bytecraft caps images at 4,128,768 B. The demo at http://127.0.0.1:3000 runs the M9 build (volumes kept). The owner approved M9 and ADRs 067–070 on 2026-12-11; it is squash-merged through PR #10. M10 requires separate owner approval before any work starts.
+Branch `milestone/m9-advanced` starts at the M8 merge `7c14f24`. The typed adapter is `packages/chirpstack-client/src/advanced.ts`, and the BFF is `apps/api/src/routes/advanced.ts` (ADRs 067–070). The web pages are in `apps/web/src/features/advanced`: application Multicast groups, Relays and Firmware updates; tenant Relay gateways; device-list "Add to…" selection actions. The real gRPC suite (`advanced.integration.ts`) measured the firmware limits: 4,177,920 B accepted with a fixed timeout, and 655,360 B with a calculated Class C/DR3 timeout. ByteCraft caps images at 4,128,768 B. The demo at http://127.0.0.1:3000 runs the M9 build (volumes kept). The owner approved M9 and ADRs 067–070 on 2026-12-11; it is squash-merged through PR #10. M10 requires separate owner approval before any work starts.
 
 ## M10 development checkpoint
 

@@ -133,7 +133,7 @@ export function useLiveLog(path: string, limit = STREAM_LIMITS.clientBuffer) {
         if (controller.signal.aborted) return;
         setState({
           status: "failed",
-          error: new ApiError(0, "OFFLINE", "Bytecraft could not be reached."),
+          error: new ApiError(0, "OFFLINE", "ByteCraft could not be reached."),
         });
         retry();
         return;

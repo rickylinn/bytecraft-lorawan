@@ -116,7 +116,7 @@ export function ClientCertificateDialog({
               <TriangleAlert />
               <AlertTitle>Save the private key now.</AlertTitle>
               <AlertDescription>
-                ChirpStack returns it only once and Bytecraft does not store it.
+                ChirpStack returns it only once and ByteCraft does not store it.
                 If it is lost, issue a new certificate.
               </AlertDescription>
             </Alert>

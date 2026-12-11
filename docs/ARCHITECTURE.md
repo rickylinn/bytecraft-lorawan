@@ -13,7 +13,7 @@ flowchart TD
   M <--> G["Gateway Bridge / gateway"]
 ```
 
-Bytecraft web and API are the only Bytecraft runtime services. The other components belong to the LoRaWAN network stack; existing-server deployments omit them. In bundled mode use official upstream images and release-matched configuration. No optional upstream REST gateway is necessary: the BFF speaks native gRPC. Neither database is exposed to Bytecraft.
+ByteCraft web and API are the only ByteCraft runtime services. The other components belong to the LoRaWAN network stack; existing-server deployments omit them. In bundled mode use official upstream images and release-matched configuration. No optional upstream REST gateway is necessary: the BFF speaks native gRPC. Neither database is exposed to ByteCraft.
 
 ## Stack and responsibilities
 
@@ -101,7 +101,7 @@ Web imports shared browser-safe contracts, never imports server adapters, Node m
 ```mermaid
 sequenceDiagram
   participant B as Browser
-  participant A as Bytecraft API
+  participant A as ByteCraft API
   participant C as ChirpStack
   B->>A: GET tenant gateways + session cookie
   A->>A: Validate session and request scope
@@ -119,4 +119,4 @@ Validate configuration before opening the server. Startup requires a valid confi
 
 ## Testing and future changes
 
-PoC reuse: inspect any existing gateway-listing Fastify code before M1; salvage compatible transport or schemas if tests pass. Do not depend on its unverified files being present. Phase 2 may add a separate MQTT ingestion service; Phase 3 may add Bytecraft database, independent data retention and analytics, via new ADRs. No premature persistence abstractions. If stateless/memory session limits become unacceptable, propose a separately owned session store without touching ChirpStack Redis; approval required.
+PoC reuse: inspect any existing gateway-listing Fastify code before M1; salvage compatible transport or schemas if tests pass. Do not depend on its unverified files being present. Phase 2 may add a separate MQTT ingestion service; Phase 3 may add ByteCraft database, independent data retention and analytics, via new ADRs. No premature persistence abstractions. If stateless/memory session limits become unacceptable, propose a separately owned session store without touching ChirpStack Redis; approval required.

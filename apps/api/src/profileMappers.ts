@@ -1,6 +1,6 @@
 // Device profile mapping between the pinned v4.20.2 protobuf shapes and the
-// Bytecraft contract. Enums travel by their proto names. An update always
-// starts from the stored upstream message, so fields Bytecraft does not edit
+// ByteCraft contract. Enums travel by their proto names. An update always
+// starts from the stored upstream message, so fields ByteCraft does not edit
 // (vendor-catalog links, firmware) are written back unchanged (ADR 049).
 import {
   CadPeriodicity,
@@ -58,7 +58,7 @@ const upstreamShape = () =>
   new AppError(
     502,
     "UPSTREAM_ERROR",
-    "ChirpStack returned a device profile Bytecraft cannot read.",
+    "ChirpStack returned a device profile ByteCraft cannot read.",
   );
 
 /** Proto enum value to its name; an unknown value is an upstream mismatch. */

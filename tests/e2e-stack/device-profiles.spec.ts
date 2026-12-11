@@ -189,7 +189,7 @@ test("a device administrator creates, edits and deletes a profile with condition
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText("every device that uses it");
     await expect(dialog).toContainText(
-      "Bytecraft cannot show how many devices will be deleted",
+      "ByteCraft cannot show how many devices will be deleted",
     );
     await dialog.getByRole("textbox").fill(`${name}-renamed`);
     await dialog
@@ -213,7 +213,7 @@ test("a tenant administrator copies a library profile from the vendor catalog", 
   await page.goto(base);
   await page.getByRole("link", { name: "Copy from library" }).click();
   await page.getByRole("link", { name: "Browse vendors" }).click();
-  await page.getByRole("link", { name: "Bytecraft Fixture Devices" }).click();
+  await page.getByRole("link", { name: "ByteCraft Fixture Devices" }).click();
   await expect(page.getByText("65001")).toBeVisible();
   // Catalog deletes are for global administrators only.
   await expect(page.getByRole("button", { name: /Delete/ })).toHaveCount(0);

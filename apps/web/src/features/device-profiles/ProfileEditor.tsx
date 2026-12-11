@@ -1,8 +1,8 @@
 // Tabbed editor for a tenant or global device profile (create, edit or
 // read-only). Field names, ranges and conditions follow the pinned v4.20.2
-// proto and ChirpStack's own form; the wording and layout are Bytecraft's.
+// proto and ChirpStack's own form; the wording and layout are ByteCraft's.
 // Editing sends only changed fields, so nothing hidden is reset (ADR 049).
-// The codec script is text: Bytecraft never runs it.
+// The codec script is text: ByteCraft never runs it.
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { codecRuntimes } from "@bytecraft/shared";
@@ -917,8 +917,8 @@ function CodecTab({ form }: FormProps) {
               <RadioTower />
               <AlertTitle>Runs in ChirpStack only</AlertTitle>
               <AlertDescription>
-                Bytecraft stores this script as text and sends it to ChirpStack.
-                It is never executed in your browser or by Bytecraft; syntax
+                ByteCraft stores this script as text and sends it to ChirpStack.
+                It is never executed in your browser or by ByteCraft; syntax
                 errors appear when ChirpStack runs it.
               </AlertDescription>
             </Alert>

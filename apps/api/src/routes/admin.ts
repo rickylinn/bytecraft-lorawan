@@ -51,7 +51,7 @@ const params = {
 
 /**
  * ChirpStack v4.20.2 reports unique-key conflicts (a duplicate email or
- * membership) as INTERNAL, which reads as a server failure. Bytecraft looks
+ * membership) as INTERNAL, which reads as a server failure. ByteCraft looks
  * first with the caller's own permissions and answers 409 (ADR 037). A race
  * between the check and the write still surfaces as the upstream error.
  */
@@ -70,7 +70,7 @@ export function registerAdminRoutes(
    * Membership links may only point at this tenant's own applications and
    * device profiles. ChirpStack v4.20.2 rejects a foreign link with NOT_FOUND,
    * which AddUser callers cannot tell apart from an unknown email, so
-   * Bytecraft checks each link first and names the problem (ADR 036).
+   * ByteCraft checks each link first and names the problem (ADR 036).
    */
   async function checkLinks(
     user: ChirpStackUser,

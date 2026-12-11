@@ -1,5 +1,5 @@
 // Relay (mesh) gateways of a tenant (F21). ChirpStack creates them when a
-// border gateway reports a relay; Bytecraft can list, rename, retune and
+// border gateway reports a relay; ByteCraft can list, rename, retune and
 // delete them. Without mesh hardware the list stays empty (ADR 068).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";

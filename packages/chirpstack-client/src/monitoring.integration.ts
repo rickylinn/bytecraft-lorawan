@@ -341,7 +341,7 @@ test("global search returns only what each user may open", async () => {
   });
   // Pinned behaviour: `key:value` is cut from the text and OR'ed with a name
   // match, so a tag-only search matches every name (`ilike '%%'`). It widens
-  // rather than filters, which is why Bytecraft does not offer tag search.
+  // rather than filters, which is why ByteCraft does not offer tag search.
   const tagOnly = await admin.globalSearch({
     search: `site:dock-${tag}`,
     limit: 100,

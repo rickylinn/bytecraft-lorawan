@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Bytecraft palette: neutral slate surfaces with a teal primary and a blue
+/* ByteCraft palette: neutral slate surfaces with a teal primary and a blue
    informational accent. Original design; not derived from the upstream UI. */
 :root {
   --radius: 0.625rem;

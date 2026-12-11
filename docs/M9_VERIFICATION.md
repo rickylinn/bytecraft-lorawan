@@ -6,7 +6,7 @@ Base `7c14f24` (the approved M8 squash merge). Development branch `milestone/m9-
 
 1. Multicast enqueue/flush and FUOTA start run only in the disposable test stack, whose gateways never connect. On the demo the controls exist but are not pressed. Connecting real hardware needs new approval (ADR 070).
 2. No relay, mesh or physical gateway hardware is available. Relay forwarding, relay gateway reports and the radio delivery of multicast and FUOTA are named untested exceptions (ADR 068).
-3. The firmware limit is measured on the running server, and Bytecraft's limit sits just below it (ADR 069).
+3. The firmware limit is measured on the running server, and ByteCraft's limit sits just below it (ADR 069).
 4. Multicast session keys are handled like M7 device keys. They never appear in ordinary responses, are revealed only by a confirmed read-access request, and are kept out of logs and browser storage (ADR 067).
 
 ## Acceptance evidence
@@ -19,9 +19,9 @@ Base `7c14f24` (the approved M8 squash merge). Development branch `milestone/m9-
 | F16 relays | List relays, then list, add and remove relayed devices. Upstream refuses non-relay devices and devices from another tenant; application readers and regular members are refused. |
 | F21 relay gateways | List for every tenant member (empty without mesh hardware); outsiders refused; unknown relay ID is not found; regular members cannot delete. Edit and delete UI for tenant and gateway administrators. |
 | F21 FUOTA | All 13 FuotaService RPCs. Role matrix for create/read/start, profile and tenant scope for devices and gateways, start once (409 on repeat), edits refused after start (409), CREATE_MC_GROUP job after start. The browser uploads an image, shows its size and SHA-256 (the image is never returned), adds devices, starts and deletes a deployment. |
-| Firmware limit (measured) | Fixed timeout: 4,177,920 B accepted and read back intact; 4,194,304 B refused (gRPC 11). Calculated timeout at Class C, DR3, 10 % redundancy: 655,360 B accepted, 671,744 B refused (gRPC 13, now explained to the user). Bytecraft cap: 4,128,768 B. Stable over three runs. |
+| Firmware limit (measured) | Fixed timeout: 4,177,920 B accepted and read back intact; 4,194,304 B refused (gRPC 11). Calculated timeout at Class C, DR3, 10 % redundancy: 655,360 B accepted, 671,744 B refused (gRPC 13, now explained to the user). ByteCraft cap: 4,128,768 B. Stable over three runs. |
 | Secret handling | Key and firmware values are checked against the DOM, every API response and browser storage; generated keys are added to the stack's log credential scan. |
-| T17 parity | The M9 trace in CHIRPSTACK_PARITY maps each RPC to its Bytecraft route, role check and test. |
+| T17 parity | The M9 trace in CHIRPSTACK_PARITY maps each RPC to its ByteCraft route, role check and test. |
 
 ## Recorded checks
 
@@ -47,7 +47,7 @@ Open an application on [the loopback demo](http://127.0.0.1:3000) and use **Mult
 
 ## Limits
 
-Radio delivery of multicast downlinks and FUOTA fragments, device-side FUOTA progress, relay forwarding and relay gateway reports were not exercised (no hardware). The demo has no relay-enabled devices or relay gateways, so those pages show their empty states. Upstream offers gateway multicast/FUOTA membership from a gateway-list selection; Bytecraft uses the group and deployment pages for the same RPCs. Group and deployment pickers list the first 100 devices or gateways; identifiers can also be typed.
+Radio delivery of multicast downlinks and FUOTA fragments, device-side FUOTA progress, relay forwarding and relay gateway reports were not exercised (no hardware). The demo has no relay-enabled devices or relay gateways, so those pages show their empty states. Upstream offers gateway multicast/FUOTA membership from a gateway-list selection; ByteCraft uses the group and deployment pages for the same RPCs. Group and deployment pickers list the first 100 devices or gateways; identifiers can also be typed.
 
 ## Approval
 

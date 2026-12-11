@@ -4,14 +4,14 @@ Date 2026-12-11. Branch `milestone/m10-release`, based on the approved M9 merge 
 
 ## Summary
 
-Bytecraft covers every pinned ChirpStack v4.20.2 web UI action listed in the [parity inventory](CHIRPSTACK_PARITY.md), in both deployment modes, with per-user ChirpStack authorization. M10 added:
+ByteCraft covers every pinned ChirpStack v4.20.2 web UI action listed in the [parity inventory](CHIRPSTACK_PARITY.md), in both deployment modes, with per-user ChirpStack authorization. M10 added:
 - hardened, versioned images;
 - WCAG 2.2 AA checks;
 - a measured performance baseline;
 - backup, restore, upgrade and rollback scripts with a passing rehearsal;
 - an operator guide.
 
-Before a production release the owner must decide the items under [Open decisions](#open-decisions). The main ones are the third-party image findings that Bytecraft cannot fix, the license, and publication.
+Before a production release the owner must decide the items under [Open decisions](#open-decisions). The main ones are the third-party image findings that ByteCraft cannot fix, the license, and publication.
 
 ## Supported versions and platforms
 
@@ -22,7 +22,7 @@ Before a production release the owner must decide the items under [Open decision
 | PostgreSQL / Redis / Mosquitto | 18.7 / 8.12 / 2.1, digest-pinned (bundled) | Stack runs; backup and restore rehearsal |
 | Host | linux/amd64 and linux/arm64, Docker Engine with Compose v2 | amd64 in hosted CI (Ubuntu 24.04); arm64 locally (Docker Desktop on macOS, Linux VM) |
 | Browsers | Current Chromium (tested). Firefox and Safari: expected to work, not tested | Playwright Chromium |
-| Bytecraft images | `bytecraft-api` / `bytecraft-web` 0.1.0-rc.1, built locally | `build-release.sh` manifest |
+| ByteCraft images | `bytecraft-api` / `bytecraft-web` 0.1.0-rc.1, built locally | `build-release.sh` manifest |
 | Deployment modes | Bundled; standalone over TLS gRPC with CA and host-name checks | Both run every shared browser spec |
 
 Not supported: other ChirpStack versions, more than one API replica, and federated (OIDC/OAuth2) sign-in.
@@ -40,12 +40,12 @@ Not supported: other ChirpStack versions, more than one API replica, and federat
 | T13 | UI | Pass | axe-core WCAG 2.2 A/AA on 28 pages in light and dark themes, device tabs, a dialog and a phone layout; keyboard sign-in, skip link and dialog focus return (ADR 072) |
 | T14 | Docker | Pass | Fresh bundled and standalone installs on new volumes each run; identical images in both modes; health checks; restart; backup, restore, upgrade and rollback rehearsal; secret scan of service logs |
 | T15 | Performance | Pass | 1,000-device fleet; every p95 at or below 107 ms against a 1 s budget; API memory bounded (below) |
-| T16 | Security | Pass with open items | Negative test suite complete; Bytecraft images patched; third-party image findings listed below for owner decision |
+| T16 | Security | Pass with open items | Negative test suite complete; ByteCraft images patched; third-party image findings listed below for owner decision |
 | T17 | Parity | Pass | Every pinned UI action traced to RPC, route, role and test. The named hardware exceptions were approved by the owner. |
 
 ## Security
 
-Bytecraft's own code:
+ByteCraft's own code:
 - `pnpm audit` reports no known vulnerabilities.
 - The browser stores only the theme choice.
 - Markup in user-supplied names is rendered as text.
@@ -57,14 +57,14 @@ Image findings at critical and high severity (`docker scout cves`, 2026-12-11):
 | Image | Before M10 | Now | Remaining, and why |
 |---|---|---|---|
 | bytecraft-web | 36 critical, 107 high | 0 critical, 2 high | musl CVE-2026-107891 and busybox CVE-2026-140044. The fixed packages are not yet in Alpine 3.24. nginx does not run either through untrusted input. Fixes arrive with a rebuild once Alpine ships them. |
-| bytecraft-api | 0 critical, 32 high | 0 critical, 1 high | perl CVE-2026-148636, CPAN::Meta::YAML quadratic parsing. Debian has no fix. Bytecraft never runs Perl or parses YAML. |
+| bytecraft-api | 0 critical, 32 high | 0 critical, 1 high | perl CVE-2026-148636, CPAN::Meta::YAML quadratic parsing. Debian has no fix. ByteCraft never runs Perl or parses YAML. |
 | chirpstack 4.20.2 | 1 critical, 12 high (Alpine base) | unchanged | Upstream image; already the newest 4.20.2 build. Only the maintainers can fix it, or the owner can approve a newer ChirpStack. |
 | chirpstack-gateway-bridge 4.1.2 | 7 critical, 39 high (Go standard library, OpenSSL) | unchanged | Newest upstream release. It runs only with the optional `gateway-udp` profile. |
 | postgres 18.7 | 4 critical, 30 high | unchanged | All in the Go standard library of the bundled `gosu` helper, which only switches users at startup. A newer image digest scans the same. |
 | eclipse-mosquitto 2.1.4 | 0 critical, 13 high | unchanged | OpenSSL, cJSON, musl, busybox. Newest tag. The broker sits only on the internal backend network. |
 | redis 8.12.2 | 0 critical, 1 high | unchanged | busybox |
 
-A newer image digest of these upstream components would not lower the counts. Bytecraft does not rebuild third-party images: it would then be distributing modified upstream builds.
+A newer image digest of these upstream components would not lower the counts. ByteCraft does not rebuild third-party images: it would then be distributing modified upstream builds.
 
 ## Accessibility
 

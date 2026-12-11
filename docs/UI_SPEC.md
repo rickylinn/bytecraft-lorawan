@@ -2,7 +2,7 @@
 
 ## Product identity
 
-Brand: Bytecraft LoRaWAN. Repository: bytecraft-lorawan. Tagline (optional): Engineering connected systems. Create a visually distinct design from the upstream UI; functional parity does not mean visual cloning. Use a clean, neutral SaaS dashboard with restrained blue/teal accents, consistent spacing, sidebar navigation, strong typography and compact engineering data tables. Light, dark and system theme; store only non-sensitive theme preference locally. No invented logo assets required for M0.
+Brand: ByteCraft LoRaWAN. Repository: bytecraft-lorawan. Tagline (optional): Engineering connected systems. Create a visually distinct design from the upstream UI; functional parity does not mean visual cloning. Use a clean, neutral SaaS dashboard with restrained blue/teal accents, consistent spacing, sidebar navigation, strong typography and compact engineering data tables. Light, dark and system theme; store only non-sensitive theme preference locally. No invented logo assets required for M0.
 
 Desktop-first for network administration, responsive at tablet/mobile sizes: collapsible sidebar, horizontally scrollable tables with accessible labels, mobile-friendly forms, no hidden mandatory controls. Use semantic landmarks, keyboard navigation, focus rings, focus restoration on dialogs, proper input labels, descriptions and error associations. Respect reduced motion. Never convey status by color alone.
 

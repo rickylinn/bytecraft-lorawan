@@ -18,7 +18,7 @@ const STATES: Record<
 
 /**
  * ChirpStack's own state: online when the last status report is newer than
- * twice the stats interval. Bytecraft does not compute it.
+ * twice the stats interval. ByteCraft does not compute it.
  */
 export function GatewayStateBadge({ state }: { state: GatewayState }) {
   const { label, variant, icon: Icon } = STATES[state];

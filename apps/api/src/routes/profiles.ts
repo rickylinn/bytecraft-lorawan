@@ -1,7 +1,7 @@
 // M5 device profile routes. Every call runs as the signed-in user, so
 // ChirpStack's DeviceProfile(s)Access and catalog rules decide who may do
 // what (ADR 017). Tenant profiles are addressed under their tenant and global
-// profiles under /global-device-profiles; Bytecraft refuses a profile whose
+// profiles under /global-device-profiles; ByteCraft refuses a profile whose
 // owner differs from the path (ADR 048).
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";

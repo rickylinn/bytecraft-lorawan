@@ -237,7 +237,7 @@ test("tenant admins manage their own tenant's members only", async () => {
   ).rejects.toMatchObject(missing);
 });
 
-test("v4.20.2 behaviours Bytecraft compensates for (ADR 036)", async () => {
+test("v4.20.2 behaviours ByteCraft compensates for (ADR 036)", async () => {
   // 1. AddUser resolves the email before authorizing: a plain member learns
   //    whether an account exists (404) versus a denial (403).
   const probe = (email: string) =>
@@ -290,7 +290,7 @@ test("v4.20.2 behaviours Bytecraft compensates for (ADR 036)", async () => {
 
   // 3. GetTenantUser returns every member's application links (no user_id
   //    filter, and the response carries no owner), so a member's own links
-  //    cannot be read; Bytecraft never writes them back (ADR 042).
+  //    cannot be read; ByteCraft never writes them back (ADR 042).
   await as("tenant-admin").updateTenantUser({
     ...current,
     applications: [{ applicationId: appA, isReadOnly: true }],
@@ -469,7 +469,7 @@ test("global users are administrator-only, except a user reading themself", asyn
 // Regression for ADR 042 with an existing scoped user: the member's real
 // assignments are visible only to the member (Profile, caller-only), every
 // UpdateTenantUser replaces them, so an update that does not restate them
-// revokes access. Bytecraft therefore refuses unconfirmed updates.
+// revokes access. ByteCraft therefore refuses unconfirmed updates.
 test("existing scoped users: assignments are caller-only and every update replaces them", async () => {
   const scoped = await person("scoped", { tenantId: tenantA });
   const membership = (

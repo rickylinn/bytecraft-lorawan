@@ -1,6 +1,6 @@
 // M8 monitoring: network summaries, device metrics, global search, server
 // version and live frame/event streams. Every upstream call runs as the
-// signed-in user; nothing is stored (no Bytecraft telemetry, ADR 063/064).
+// signed-in user; nothing is stored (no ByteCraft telemetry, ADR 063/064).
 import { once } from "node:events";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";

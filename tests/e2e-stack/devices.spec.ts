@@ -306,7 +306,7 @@ test("scoped and global requests reject a manually substituted DevEUI in another
   baseURL,
 }) => {
   const eui = deviceId();
-  if (!baseURL) throw new Error("The loopback Bytecraft origin is required.");
+  if (!baseURL) throw new Error("The loopback ByteCraft origin is required.");
   const context = await browser.newContext({ baseURL });
   const reader = await context.newPage();
   const globalContext = await browser.newContext({ baseURL });

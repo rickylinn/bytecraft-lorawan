@@ -61,7 +61,7 @@ const stored = (tenantId: string, id = PROFILE) =>
     rx1Delay: 3,
     appLayerParams: { ts003FPort: 202 },
     supportedUplinkDataRates: [0, 1, 2],
-    // Vendor-catalog fields Bytecraft never edits.
+    // Vendor-catalog fields ByteCraft never edits.
     deviceId: id === GLOBAL ? CATALOG_DEVICE : "",
     firmwareVersion: id === GLOBAL ? "1.2.0" : "",
   });

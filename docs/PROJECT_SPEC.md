@@ -1,4 +1,4 @@
-# Product specification — Bytecraft LoRaWAN
+# Product specification — ByteCraft LoRaWAN
 
 Version 1.0 | Phase 1 target | 2026-12-10
 
@@ -6,23 +6,23 @@ Version 1.0 | Phase 1 target | 2026-12-10
 
 Build a self-hosted web application to manage a LoRaWAN network powered by ChirpStack v4. The application should be a useful replacement management experience, not a network server or simple iframe/wrapper. It is suitable for an engineer operating a deployment, a tenant administrator managing devices, and a limited tenant user observing authorized resources.
 
-Success: a user can deploy Bytecraft with the underlying network services or connect it to an existing server, authenticate using ChirpStack credentials, and perform the supported management and monitoring operations available in the selected release's upstream UI. Both interfaces reflect the same data. Development is tracked in the public GitHub repository.
+Success: a user can deploy ByteCraft with the underlying network services or connect it to an existing server, authenticate using ChirpStack credentials, and perform the supported management and monitoring operations available in the selected release's upstream UI. Both interfaces reflect the same data. Development is tracked in the public GitHub repository.
 
 ## 2. Confirmed product decisions
 
 - Phase 1: complete ChirpStack web UI functional parity at an explicitly pinned v4 baseline, rather than a CRUD-only MVP. A parity inventory is mandatory before implementation.
 - React + TypeScript + Fastify + shadcn/ui.
 - Reuse ChirpStack users, tenants, roles and permissions where supported. Verify with real identities and tokens; no universal admin key behind normal requests.
-- No separate Bytecraft database initially. ChirpStack owns all network resources.
+- No separate ByteCraft database initially. ChirpStack owns all network resources.
 - All-in-one and standalone Docker deployments.
 - Original modern SaaS UI with light and dark themes.
 - Public GitHub repository and milestone-based implementation with explicit approval between stages. A software license and publication of container images require separate approval.
 
 ## 3. Scope boundaries
 
-Phase 1 includes upstream dashboard/monitoring, existing metrics and gRPC live diagnostics. It does not require new storage of sensor history, direct MQTT consumers in Bytecraft or custom IoT business dashboards. ChirpStack itself requires its MQTT broker in bundled mode. Phase 2 may add MQTT application events and real-time extensible data processing. Phase 3 may add retained history, custom dashboards, alerts, reports and analytics. Neither future phase authorizes additional implementation now.
+Phase 1 includes upstream dashboard/monitoring, existing metrics and gRPC live diagnostics. It does not require new storage of sensor history, direct MQTT consumers in ByteCraft or custom IoT business dashboards. ChirpStack itself requires its MQTT broker in bundled mode. Phase 2 may add MQTT application events and real-time extensible data processing. Phase 3 may add retained history, custom dashboards, alerts, reports and analytics. Neither future phase authorizes additional implementation now.
 
-Not in Phase 1: custom network server, gateway firmware management, cloud multi-server control plane, billing, independent identity or roles, custom automation engine, mobile application, custom packet codec execution in Bytecraft, arbitrary gRPC browser proxy, direct DB access. One configured ChirpStack server per Bytecraft instance; no UI-driven server switching.
+Not in Phase 1: custom network server, gateway firmware management, cloud multi-server control plane, billing, independent identity or roles, custom automation engine, mobile application, custom packet codec execution in ByteCraft, arbitrary gRPC browser proxy, direct DB access. One configured ChirpStack server per ByteCraft instance; no UI-driven server switching.
 
 Functional parity is with the **pinned release's visible supported UI workflows** and enabled capabilities, not every obscure upstream API including non-UI endpoints. Include upstream UI-only workflows discovered in M0. Capture global settings, regional metadata and feature flags as applicable. Upstream internal services are version-dependent; a blocked function is an explicit parity gap requiring owner disposition, not a silently dropped requirement or insecure workaround. Upstream deployment-file changes/CLI tasks are documented operator activities, never arbitrary browser-managed shell execution.
 

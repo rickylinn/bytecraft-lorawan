@@ -1,3 +1,3 @@
-# Bytecraft LoRaWAN — Claude Code Instructions
+# ByteCraft LoRaWAN — Claude Code Instructions
 
 @AGENTS.md

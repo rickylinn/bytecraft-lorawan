@@ -1,5 +1,5 @@
 /**
- * Browser-safe Bytecraft API contracts shared by the web app and the BFF.
+ * Browser-safe ByteCraft API contracts shared by the web app and the BFF.
  * Never reference ChirpStack credentials or server-only modules here.
  */
 import { z } from "zod";
@@ -389,7 +389,7 @@ export const gatewayId = z
   .transform((value) => value.toLowerCase());
 
 /**
- * ChirpStack stores "no location" as 0, 0, 0; Bytecraft reports that as
+ * ChirpStack stores "no location" as 0, 0, 0; ByteCraft reports that as
  * null instead of a point in the Gulf of Guinea (ADR 044).
  */
 export const gatewayLocation = z
@@ -507,7 +507,7 @@ export const gatewayDutyCycle = z.object({
 });
 export type GatewayDutyCycle = z.infer<typeof gatewayDutyCycle>;
 
-/** Returned once; Bytecraft never stores, logs or caches it (ADR 046). */
+/** Returned once; ByteCraft never stores, logs or caches it (ADR 046). */
 export const gatewayCertificate = z.object({
   tlsCert: z.string(),
   tlsKey: z.string(),
@@ -921,7 +921,7 @@ const webUrl = z
 const text = (max = 255) => z.string().trim().max(max);
 const required = (label: string, max = 255) =>
   z.string().trim().min(1, `Enter ${label}.`).max(max);
-/** A write-only credential; never returned by Bytecraft. */
+/** A write-only credential; never returned by ByteCraft. */
 const secret = (label: string, max = 4096) =>
   z.string().min(1, `Enter ${label}.`).max(max);
 /** An optional credential: "" removes it. */
@@ -944,7 +944,7 @@ export const influxDbVersions = [
 export const influxDbPrecisions = ["NS", "U", "MS", "S", "M", "H"] as const;
 
 /**
- * Per kind: `config` holds fields Bytecraft returns; `secrets` holds
+ * Per kind: `config` holds fields ByteCraft returns; `secrets` holds
  * write-only credentials. HTTP header values are all treated as secrets.
  */
 export const integrationConfig = {
@@ -1098,7 +1098,7 @@ export function integrationPatch<K extends IntegrationKind>(kind: K) {
     );
 }
 
-/** What Bytecraft returns: config plus which credentials are set. */
+/** What ByteCraft returns: config plus which credentials are set. */
 export const integrationDetail = z.object({
   kind: integrationKind,
   config: z.record(z.string(), z.unknown()),
@@ -1693,7 +1693,7 @@ export const relayGatewayPatch = z
   );
 
 /**
- * Largest firmware image Bytecraft forwards (ADR 069): below the 4 MiB gRPC
+ * Largest firmware image ByteCraft forwards (ADR 069): below the 4 MiB gRPC
  * message limit on both sides, which also carries the image back on read.
  */
 export const FUOTA_MAX_PAYLOAD_BYTES = 4 * 1024 * 1024 - 64 * 1024;

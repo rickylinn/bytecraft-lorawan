@@ -1,5 +1,5 @@
 // Display labels for the v4.20.2 device profile enums. Values are the proto
-// names the API uses; only the wording is Bytecraft's.
+// names the API uses; only the wording is ByteCraft's.
 import type { DeviceProfileInput } from "@bytecraft/shared";
 
 type Labels<K extends string> = Record<K, string>;

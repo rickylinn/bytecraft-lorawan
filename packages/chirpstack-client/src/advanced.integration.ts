@@ -380,7 +380,7 @@ test("multicast queue writes need tenant or device administration", async () => 
   expect(queue.items.length).toBeGreaterThan(0);
   expect(queue.items[0]).toMatchObject({ fPort: 10, fCnt: 0 });
   // Pinned upstream lets any tenant member list the queue, even without
-  // read access to the group; Bytecraft loads the group first (ADR 067).
+  // read access to the group; ByteCraft loads the group first (ADR 067).
   await expect(as("regular").getMulticastGroup(id)).rejects.toMatchObject(
     denied,
   );
@@ -598,7 +598,7 @@ test("FUOTA image size limits are measured on the pinned server", async () => {
     `M9 FUOTA limit, calculated timeout (Class C, DR3, 10%): accepted ${calculated.low} B, refused ${calculated.high} B (${calculated.refusal})`,
   );
   expect(readBack).toBe(fixed.low);
-  // Bytecraft's FUOTA_MAX_PAYLOAD_BYTES (4 MiB - 64 KiB) must stay below it.
+  // ByteCraft's FUOTA_MAX_PAYLOAD_BYTES (4 MiB - 64 KiB) must stay below it.
   expect(fixed.low).toBeGreaterThanOrEqual(4 * 1024 * 1024 - 64 * 1024);
   expect(calculated.low).toBeLessThanOrEqual(fixed.low);
 });

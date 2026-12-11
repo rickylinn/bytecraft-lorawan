@@ -3,7 +3,7 @@
 // who may do what (ADR 017), including read-only and read-write application
 // links. Applications are addressed under their tenant (ADR 054).
 // Integration credentials are write-only (ADR 055); MQTT client certificates
-// are opt-in per deployment (ADR 056). Bytecraft never contacts an
+// are opt-in per deployment (ADR 056). ByteCraft never contacts an
 // integration endpoint itself: ChirpStack does, when device events arrive.
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";

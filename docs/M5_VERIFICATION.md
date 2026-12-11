@@ -2,7 +2,7 @@
 
 Status: **Approved** by the owner on 2026-12-10, including ADRs 048–053, after the pre-merge checks below. A local demo (`bytecraft-demo`) holds six realistic tenant profiles and the fictional catalog for manual review.
 
-Scope: [MVP_PLAN](MVP_PLAN.md) M5 (F07 device profiles, F08 profile library and vendor catalog, the region and ADR metadata of F18) against ChirpStack v4.20.2 (`fbdd5bf`, digest-pinned in `compose.yaml`). Every runtime result below comes from a disposable stack started by `sh infra/scripts/test-stack.sh`: real ChirpStack, PostgreSQL, Redis, Mosquitto and Gateway Bridge containers, random fixture identities and a fictional vendor catalog imported with ChirpStack's own CLI (ADR 051), all removed on exit. Bytecraft never touches ChirpStack's database and never runs codec scripts. Applications and devices are M6 and M7.
+Scope: [MVP_PLAN](MVP_PLAN.md) M5 (F07 device profiles, F08 profile library and vendor catalog, the region and ADR metadata of F18) against ChirpStack v4.20.2 (`fbdd5bf`, digest-pinned in `compose.yaml`). Every runtime result below comes from a disposable stack started by `sh infra/scripts/test-stack.sh`: real ChirpStack, PostgreSQL, Redis, Mosquitto and Gateway Bridge containers, random fixture identities and a fictional vendor catalog imported with ChirpStack's own CLI (ADR 051), all removed on exit. ByteCraft never touches ChirpStack's database and never runs codec scripts. Applications and devices are M6 and M7.
 
 ## Fields and operations checked against v4.20.2
 
@@ -15,7 +15,7 @@ Every `DeviceProfile` field in `api/device_profile.proto` is editable and round-
 | Listing, search and pagination | Integration: members list only their tenant (`tenant_only`), search matches profile, vendor and device names, global lists use `global_only` and the catalog-device filter. Unit: query bounds and mapping. Browser: list shows region, LoRaWAN version, activation and class badges. |
 | Create, edit, delete | Integration: tenant and device administrators create, update and delete. Browser (bundled): a device administrator creates a profile through every tab, edits it, and deletes it after typing the name. The dialog states that devices using it are deleted too; the integration suite proves that cascade (ADR 052). |
 | Unedited fields preserved | Unit: PATCH merges over the stored profile and writes back every other field; a global PATCH keeps the catalog link. Integration: the catalog link survives an update that sends it empty. Browser: renaming sends exactly `{ name }`, and the stored profile is otherwise identical afterwards (ADR 049). |
-| Region, MAC version, revision | Browser: saving without them is refused on the General tab ("Select a region.") with no guessed defaults; only regions this server runs are offered. Data-rate checkboxes come from `GetRegion` for the selected region. "Use region defaults" fills the ABP RX fields from ChirpStack's region. Integration: upstream accepts an unknown region configuration ID and odd region/revision pairs, which Bytecraft's own validation covers (ADR 049). |
+| Region, MAC version, revision | Browser: saving without them is refused on the General tab ("Select a region.") with no guessed defaults; only regions this server runs are offered. Data-rate checkboxes come from `GetRegion` for the selected region. "Use region defaults" fills the ABP RX fields from ChirpStack's region. Integration: upstream accepts an unknown region configuration ID and odd region/revision pairs, which ByteCraft's own validation covers (ADR 049). |
 | Conditional fields | Browser: ABP RX fields appear only when OTAA is off; ping-slot fields only with class B; relay end-device fields (relay only, activation mode) appear only for a relay-capable end device, and relay-only fields (relay enabled, CAD periodicity) stay hidden for it, as in ChirpStack; invalid submit jumps to the first tab with errors; duplicate measurement keys are refused. Unit: changed-field diff and form conversion. |
 | Codec | Browser: JavaScript codec saved verbatim; the page shows that it runs in ChirpStack only; a script that would set a global flag is never executed. Unit: 200 KB scripts accepted, scripts over 256 KiB rejected (400), bodies over 1 MiB 413 (ADR 053, ADR 049). |
 | Measurements, tags, relay, app layer | Integration: every field round-trips. Browser: measurements and tags saved as maps. |
@@ -39,8 +39,8 @@ Every `DeviceProfile` field in `api/device_profile.proto` is editable and round-
 
 | Check | Result |
 |---|---|
-| Delete warnings | Profile and catalog delete dialogs state that devices using the profile are deleted too, and now also state that Bytecraft cannot show how many (ChirpStack lists devices only per application; ADR 052). The browser test asserts both sentences. |
-| Exposed demo credentials | During M5 a command printed part of the git-ignored demo credentials file into the agent's tool output (nothing was committed or sent anywhere). The two affected disposable logins (the demo global administrator and the Harbour tenant administrator) were rotated through Bytecraft's own password routes; each new password was proven by signing in, and the old ones now get 401. The API was restarted, which ends every in-memory Bytecraft session; ChirpStack JWTs held by those sessions never left the server. |
+| Delete warnings | Profile and catalog delete dialogs state that devices using the profile are deleted too, and now also state that ByteCraft cannot show how many (ChirpStack lists devices only per application; ADR 052). The browser test asserts both sentences. |
+| Exposed demo credentials | During M5 a command printed part of the git-ignored demo credentials file into the agent's tool output (nothing was committed or sent anywhere). The two affected disposable logins (the demo global administrator and the Harbour tenant administrator) were rotated through ByteCraft's own password routes; each new password was proven by signing in, and the old ones now get 401. The API was restarted, which ends every in-memory ByteCraft session; ChirpStack JWTs held by those sessions never left the server. |
 | Credentials in Git | All 13 current demo secrets were searched for in every commit and message on all local and remote branches: no match. No `secrets/` path has ever been tracked, and no demo login address appears in tracked files. The two old values were not searched for directly (their temporary copy was deleted first); they existed only in the git-ignored `secrets/` folder. |
 | Frontend bundle size | Recorded as technical debt in [HANDOVER](HANDOVER.md). |
 | GitHub CI | Re-run on the final M5 commit before merging. |
@@ -48,7 +48,7 @@ Every `DeviceProfile` field in `api/device_profile.proto` is editable and round-
 ## Not covered in M5
 
 - Applications and devices (M6, M7): the device-count warning before deleting a profile is not possible in v4.20.2 without walking every application, so the dialog states the cascade instead (ADR 052).
-- Codec syntax checks and test decoding: ChirpStack runs codecs; Bytecraft does not (ADR 053).
+- Codec syntax checks and test decoding: ChirpStack runs codecs; ByteCraft does not (ADR 053).
 - Real vendor catalogs: tests and the demo use a small fictional catalog (ADR 051).
 - The web bundle exceeds Vite's 500 kB warning (762 kB on `main`, 816 kB now); route-level splitting is a later improvement.
 

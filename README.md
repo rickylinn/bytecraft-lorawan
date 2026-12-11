@@ -1,8 +1,8 @@
-# Bytecraft LoRaWAN
+# ByteCraft LoRaWAN
 
 A self-hosted web console for [ChirpStack](https://www.chirpstack.io/) v4 LoRaWAN networks.
 
-Bytecraft is a new web interface and API for managing ChirpStack. ChirpStack remains the network server and the source of truth. Bytecraft talks to it only through ChirpStack's official gRPC API, signed in as each user, so every person sees and changes exactly what their ChirpStack account allows. Bytecraft stores no data and has no user database of its own.
+ByteCraft is a new web interface and API for managing ChirpStack. ChirpStack remains the network server and the source of truth. ByteCraft talks to it only through ChirpStack's official gRPC API, signed in as each user, so every person sees and changes exactly what their ChirpStack account allows. ByteCraft stores no data and has no user database of its own.
 
 **Status:** release candidate **0.1.0-rc.1**, for ChirpStack **v4.20.2**. All planned milestones (M0–M10) are complete and pass automated tests against a real ChirpStack. Nothing is published yet: there are no prebuilt images and no software license. See [Project status](#project-status).
 
@@ -34,8 +34,8 @@ There are two deployment modes, both using the same two images:
 
 | Mode | What runs | Use it when |
 |---|---|---|
-| **Bundled** | Bytecraft plus ChirpStack, PostgreSQL, Redis, Mosquitto and an optional UDP gateway bridge | You are starting a new network |
-| **Standalone** | Bytecraft only, connected to your ChirpStack over TLS gRPC | You already run ChirpStack v4.20.2 |
+| **Bundled** | ByteCraft plus ChirpStack, PostgreSQL, Redis, Mosquitto and an optional UDP gateway bridge | You are starting a new network |
+| **Standalone** | ByteCraft only, connected to your ChirpStack over TLS gRPC | You already run ChirpStack v4.20.2 |
 
 ## Quick start (bundled)
 
@@ -99,14 +99,14 @@ The [release readiness report](docs/RELEASE_READINESS.md) gives the full evidenc
 
 ## Documentation
 
-**Using Bytecraft**
+**Using ByteCraft**
 - [Operator guide](docs/OPERATOR_GUIDE.md): install, configure, back up, upgrade and troubleshoot.
 - [Release readiness](docs/RELEASE_READINESS.md): supported platforms, test evidence and known limits.
 
 **Design**
 - [Project specification](docs/PROJECT_SPEC.md): scope and requirements.
 - [Architecture](docs/ARCHITECTURE.md): stack and package boundaries.
-- [API specification](docs/API_SPEC.md): Bytecraft's HTTP and streaming API.
+- [API specification](docs/API_SPEC.md): ByteCraft's HTTP and streaming API.
 - [UI specification](docs/UI_SPEC.md): design, navigation and workflows.
 - [Security](docs/SECURITY.md): identity, permissions and secret handling.
 - [Docker specification](docs/DOCKER_SPEC.md): both deployment modes.
@@ -125,4 +125,4 @@ The [release readiness report](docs/RELEASE_READINESS.md) gives the full evidenc
 
 There is no license yet, so all rights are reserved until one is chosen. The options are in the [licensing review](docs/LICENSING_REVIEW.md). ChirpStack and every other bundled component remain under their own licenses.
 
-Bytecraft is an independent project, not affiliated with or endorsed by the ChirpStack project.
+ByteCraft is an independent project, not affiliated with or endorsed by the ChirpStack project.

@@ -125,7 +125,7 @@ export function LoginPage() {
               <Info />
               <AlertTitle>Single sign-on is configured upstream</AlertTitle>
               <AlertDescription>
-                Bytecraft does not support federated sign-in yet. Use a
+                ByteCraft does not support federated sign-in yet. Use a
                 ChirpStack password account.
               </AlertDescription>
             </Alert>

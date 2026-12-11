@@ -81,7 +81,7 @@ type LogLevel = (typeof logLevels)[number];
 const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /**
- * The browser origin users load Bytecraft from. HTTPS is required except on
+ * The browser origin users load ByteCraft from. HTTPS is required except on
  * loopback, which browsers treat as a secure context; the cookie is marked
  * Secure with the __Host- prefix exactly when the origin is HTTPS.
  */

@@ -107,7 +107,7 @@ function CreateKey({ scope, global }: { scope: string; global: boolean }) {
               <TriangleAlert />
               <AlertTitle>Copy the token now.</AlertTitle>
               <AlertDescription>
-                ChirpStack shows it only once. Bytecraft does not store it. If
+                ChirpStack shows it only once. ByteCraft does not store it. If
                 it is lost, revoke the key and create a new one.
               </AlertDescription>
             </Alert>

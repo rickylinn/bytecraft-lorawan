@@ -1,6 +1,6 @@
 import type { ErrorCode } from "@bytecraft/shared";
 
-/** A Bytecraft-originated failure with a safe, user-facing message. */
+/** A ByteCraft-originated failure with a safe, user-facing message. */
 export class AppError extends Error {
   constructor(
     readonly statusCode: number,

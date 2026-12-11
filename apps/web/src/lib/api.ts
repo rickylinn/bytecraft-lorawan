@@ -51,7 +51,7 @@ export async function api<T = void>(
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new ApiError(0, "OFFLINE", "Bytecraft could not be reached.");
+    throw new ApiError(0, "OFFLINE", "ByteCraft could not be reached.");
   }
   if (!response.ok) {
     const parsed = errorBody.safeParse(await response.json().catch(() => null));

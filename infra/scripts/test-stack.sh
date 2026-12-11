@@ -52,13 +52,13 @@ sh infra/scripts/init-bundled.sh
 mkdir "$BYTECRAFT_M1_LAB_DIR/tls" "$BYTECRAFT_STANDALONE_CA_DIR"
 chmod 755 "$BYTECRAFT_STANDALONE_CA_DIR"
 openssl rand -hex 32 > "$BYTECRAFT_M1_LAB_DIR/operator"
-openssl req -new -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Bytecraft M1 fixture CA'     -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign'     -keyout "$BYTECRAFT_M1_LAB_DIR/ca.key" -out "$BYTECRAFT_M1_LAB_DIR/test-ca.pem" 2>/dev/null
+openssl req -new -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=ByteCraft M1 fixture CA'     -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign'     -keyout "$BYTECRAFT_M1_LAB_DIR/ca.key" -out "$BYTECRAFT_M1_LAB_DIR/test-ca.pem" 2>/dev/null
 openssl req -new -newkey rsa:2048 -nodes -subj '/CN=tls-fixture'     -keyout "$BYTECRAFT_M1_LAB_DIR/tls/server.key" -out "$BYTECRAFT_M1_LAB_DIR/server.csr" 2>/dev/null
 printf 'subjectAltName=DNS:localhost,DNS:tls-fixture\nextendedKeyUsage=serverAuth\n' > "$BYTECRAFT_M1_LAB_DIR/extensions"
 openssl x509 -req -in "$BYTECRAFT_M1_LAB_DIR/server.csr"     -CA "$BYTECRAFT_M1_LAB_DIR/test-ca.pem" -CAkey "$BYTECRAFT_M1_LAB_DIR/ca.key"     -CAcreateserial -days 1 -extfile "$BYTECRAFT_M1_LAB_DIR/extensions"     -out "$BYTECRAFT_M1_LAB_DIR/tls/server.pem" 2>/dev/null
 mkdir "$BYTECRAFT_M1_LAB_DIR/gateway-ca"
 openssl req -new -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 \
-    -subj '/CN=Bytecraft lab gateway CA' -addext 'basicConstraints=critical,CA:TRUE' \
+    -subj '/CN=ByteCraft lab gateway CA' -addext 'basicConstraints=critical,CA:TRUE' \
     -addext 'keyUsage=critical,keyCertSign,cRLSign' \
     -keyout "$BYTECRAFT_M1_LAB_DIR/gateway-ca/ca.key" -out "$BYTECRAFT_M1_LAB_DIR/gateway-ca/ca.pem" 2>/dev/null
 chmod 755 "$BYTECRAFT_M1_LAB_DIR/gateway-ca"
@@ -186,7 +186,7 @@ for web in "$bundled_web" "$standalone_web"; do
 done
 test "$(probe standalone)" = "$expected"
 
-# No credential material may reach the Bytecraft service logs.
+# No credential material may reach the ByteCraft service logs.
 node -e '
     const fs = require("node:fs");
     const directory = process.env.BYTECRAFT_M1_LAB_DIR;

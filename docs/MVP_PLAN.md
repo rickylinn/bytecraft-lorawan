@@ -29,7 +29,7 @@ F07/F08/F18. Implement tenant profile workflows with release fields (region, MAC
 **Acceptance:** T07, create from template/global selection tested, conditionals and parameter validation, preserve upstream-only fields, no local codec execution.
 
 ## M6 — Applications and integrations
-F09/F10. Application lifecycle and typed integration forms for all baseline-exposed types; manage credentials and certificates safely. No Bytecraft MQTT ingestion service.
+F09/F10. Application lifecycle and typed integration forms for all baseline-exposed types; manage credentials and certificates safely. No ByteCraft MQTT ingestion service.
 **Acceptance:** T08, actual configured integrations round-trip, no external live secrets or unauthorized egress tests; permission-aware UI.
 
 ## M7 — Devices, activation and queue

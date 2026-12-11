@@ -177,7 +177,7 @@ export function GlobalSearch() {
               </span>
             ) : results.isError ? (
               isApiError(results.error, 0) ? (
-                "Bytecraft could not be reached."
+                "ByteCraft could not be reached."
               ) : (
                 "Search failed. Try again."
               )

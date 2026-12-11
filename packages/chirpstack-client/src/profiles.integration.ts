@@ -424,11 +424,11 @@ test("the imported catalog is browsable by every user", async () => {
   const vendors = await user.listProfileVendors(page);
   const vendor = vendors.result.find((item) => item.id === VENDOR);
   expect(vendor).toMatchObject({
-    name: "Bytecraft Fixture Devices",
+    name: "ByteCraft Fixture Devices",
     vendorId: 65001,
   });
   expect((await user.getProfileVendor(VENDOR)).vendor?.name).toBe(
-    "Bytecraft Fixture Devices",
+    "ByteCraft Fixture Devices",
   );
   const catalog = await user.listProfileDevices({ ...page, vendorId: VENDOR });
   expect(catalog.result.map((item) => item.name)).toEqual(
@@ -454,7 +454,7 @@ test("the imported catalog is browsable by every user", async () => {
     ]),
   );
   expect(profiles.result[0]).toMatchObject({
-    vendorName: "Bytecraft Fixture Devices",
+    vendorName: "ByteCraft Fixture Devices",
     deviceName: "Fixture Climate Sensor",
   });
   const byId = await user.getDeviceProfileByProfileId(65001, 101);

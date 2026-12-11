@@ -24,7 +24,7 @@ Implementation checkpoint `8986766`, Node 24.24.0 and pnpm 11.29.0.
 | `pnpm test:e2e` | Two Chromium smoke tests passed. |
 | `docker compose -f compose.dev.yaml config --quiet` | Passed. |
 | `pnpm audit --audit-level moderate` | No known vulnerabilities reported. |
-| `sh infra/scripts/test-stack.sh` | Passed on Linux arm64. 47 real gRPC integration tests, 33 bundled browser tests and 19 standalone browser tests. Session restart invalidation, identical Bytecraft images, UDP listener, readiness recovery and service-log credential scans passed. |
+| `sh infra/scripts/test-stack.sh` | Passed on Linux arm64. 47 real gRPC integration tests, 33 bundled browser tests and 19 standalone browser tests. Session restart invalidation, identical ByteCraft images, UDP listener, readiness recovery and service-log credential scans passed. |
 | GitHub Foundation on Linux amd64 | Passed on exact head `a201b16` in draft PR #8 (run 48683327841, 4 min 51 s). |
 
 The role cases use native DeviceService calls and concurrent browser BFF requests. Every role used its own logged-in JWT.
@@ -44,11 +44,11 @@ Foreign DevEUI reads, credential actions, device deletion and queue changes fail
 
 ## Manual demo review
 
-Use the existing demo login at [the loopback demo](http://127.0.0.1:3000). The demo was rebuilt in place on 2026-12-11 with the M7 images; the postgres, redis and mosquitto volumes and all earlier tenants, gateways, profiles and applications were kept. Eleven sample devices were registered through the Bytecraft API as the tenant administrators: three reefer probes and a power relay in **Harbour Logistics → Cold-chain sensors**, two vehicle trackers in **Yard tracking**, and three soil probes, an irrigation valve and an ABP weather mast in **Northfield Farms → Soil moisture**. They use the existing demo profiles and tags, have no keys or activation set, and receive no radio traffic. Open one, review Details and Tags and variables, then the OTAA keys, Activation and Downlink queue tabs. Use a disposable environment for credential replacement, activation, nonce resets and queue mutations.
+Use the existing demo login at [the loopback demo](http://127.0.0.1:3000). The demo was rebuilt in place on 2026-12-11 with the M7 images; the postgres, redis and mosquitto volumes and all earlier tenants, gateways, profiles and applications were kept. Eleven sample devices were registered through the ByteCraft API as the tenant administrators: three reefer probes and a power relay in **Harbour Logistics → Cold-chain sensors**, two vehicle trackers in **Yard tracking**, and three soil probes, an irrigation valve and an ABP weather mast in **Northfield Farms → Soil moisture**. They use the existing demo profiles and tags, have no keys or activation set, and receive no radio traffic. Open one, review Details and Tags and variables, then the OTAA keys, Activation and Downlink queue tabs. Use a disposable environment for credential replacement, activation, nonce resets and queue mutations.
 
 ## Limits
 
-Physical-device join, nonce recovery, uplink, RF transmission and acknowledgment, and hardware-backed gateway behavior require separate review. Camera and QR-image decoding depend on the browser and device. The pasted LoRaWAN provisioning-code and real catalog lookup workflows are in the browser suite. Device configuration updates are serialized within one Bytecraft process. ChirpStack DeviceService provides no revision precondition across independent writers. Monitoring, streams and advanced membership workflows remain under their later milestones.
+Physical-device join, nonce recovery, uplink, RF transmission and acknowledgment, and hardware-backed gateway behavior require separate review. Camera and QR-image decoding depend on the browser and device. The pasted LoRaWAN provisioning-code and real catalog lookup workflows are in the browser suite. Device configuration updates are serialized within one ByteCraft process. ChirpStack DeviceService provides no revision precondition across independent writers. Monitoring, streams and advanced membership workflows remain under their later milestones.
 
 The initial browser run exposed a disposable variable marker in a local Playwright failure page snapshot. That artifact was removed. The isolated stack script now disables failure page snapshots in addition to screenshots and traces, and scans both deployments’ service logs for fixture credential markers.
 

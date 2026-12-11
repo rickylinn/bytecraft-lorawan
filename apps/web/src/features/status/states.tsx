@@ -56,7 +56,7 @@ export function NotFound() {
         </Button>
       }
     >
-      This address does not match a Bytecraft page.
+      This address does not match a ByteCraft page.
     </StatusPanel>
   );
 }
@@ -86,7 +86,7 @@ export function RequestFailed({
       }
     >
       {offline
-        ? "Bytecraft or the ChirpStack server is not reachable right now."
+        ? "ByteCraft or the ChirpStack server is not reachable right now."
         : "The request could not be completed."}
       {error instanceof ApiError && error.requestId && (
         <p className="mt-2 font-mono text-xs">Request {error.requestId}</p>

@@ -1,5 +1,5 @@
 // Device profile form model: validation, defaults and conversion to the
-// Bytecraft contract. Kept free of UI imports so it is unit-testable.
+// ByteCraft contract. Kept free of UI imports so it is unit-testable.
 import {
   deviceProfileInput,
   macVersions,
@@ -135,7 +135,7 @@ export const blank: ProfileForm = {
   supportedUplinkDataRates: [],
 };
 
-export const CODEC_TEMPLATE = `// Runs inside ChirpStack, never in Bytecraft.
+export const CODEC_TEMPLATE = `// Runs inside ChirpStack, never in ByteCraft.
 // Decode an uplink: input.bytes (number[]), input.fPort, input.variables.
 function decodeUplink(input) {
   return { data: {} };

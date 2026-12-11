@@ -9,7 +9,7 @@ async function start() {
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
       void app.close().catch(() => {
-        console.error("Bytecraft API shutdown failed.");
+        console.error("ByteCraft API shutdown failed.");
         process.exitCode = 1;
       });
     });
@@ -19,7 +19,7 @@ async function start() {
     await app.listen({ host: config.host, port: config.port });
   } catch {
     await app.close();
-    throw new Error("Bytecraft API failed to listen.");
+    throw new Error("ByteCraft API failed to listen.");
   }
 }
 
@@ -29,7 +29,7 @@ try {
   console.error(
     error instanceof ConfigurationError
       ? error.message
-      : "Bytecraft API startup failed.",
+      : "ByteCraft API startup failed.",
   );
   process.exitCode = 1;
 }
