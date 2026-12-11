@@ -11,7 +11,7 @@ Last updated 2026-12-11.
 - M5 (device profiles): **Approved** with ADRs 048–053; squash-merged into `main` through PR #6. Evidence: [M5 verification](M5_VERIFICATION.md).
 - M6 (applications and integrations): approved after manual review and final hosted acceptance, then squash-merged through PR #7 at `5a15c3c`. M7 and M8 were approved and squash-merged through PRs #8 and #9.
 - M9 (multicast, relays, relay gateways, FUOTA): **Approved** with ADRs 067–070; squash-merged into `main` through PR #10. Radio, relay and mesh paths remain named untested exceptions. Evidence: [M9 verification](M9_VERIFICATION.md).
-- M10 (release readiness): **Awaiting approval** on `milestone/m10-release`. Release candidate 0.1.0-rc.1 with ADRs 071–075 proposed. Evidence: [M10 verification](M10_VERIFICATION.md), [release readiness](RELEASE_READINESS.md).
+- M10 (release readiness): **Approved** with ADRs 071–075; squash-merged into `main` through PR #11. Release candidate 0.1.0-rc.1, not published. Evidence: [M10 verification](M10_VERIFICATION.md), [release readiness](RELEASE_READINESS.md).
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -94,7 +94,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-M10 is awaiting owner approval on `milestone/m10-release` (PR against `main`). On approval: confirm ADRs 071–075, merge by squash on the noreply identity, and rebuild the demo if needed. The owner must still decide on the remaining upstream image findings, a software license, publication and the final version; the [release readiness report](RELEASE_READINESS.md#open-decisions) lists them. Nothing may be published without approval. No later milestone is defined. Phase 2 and 3 need new specifications first (MVP_PLAN).
+All MVP milestones (M0–M10) are approved and merged. Nothing further is authorized. Before a final release the owner must decide on the remaining third-party image findings, a software license (with the web third-party notices file), publication and the final version; see the [release readiness report](RELEASE_READINESS.md#open-decisions). Nothing may be published without approval. Phase 2 and 3 need new specifications and separate approval (MVP_PLAN).
 
 ## Local demo deployment
 
@@ -150,3 +150,4 @@ Release scripts are in `infra/scripts`:
 
 The demo runs this candidate; its volumes are unchanged.
 
+Hosted Linux amd64 Foundation passed on `0f7856d` (run 48724374042). The owner approved M10 and ADRs 071–075 on 2026-12-11, and it is squash-merged through PR #11.
