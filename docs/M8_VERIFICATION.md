@@ -40,3 +40,7 @@ Sign in to [the loopback demo](http://127.0.0.1:3000) as the global administrato
 ## Limits
 
 Frames and events from physical gateways and radio devices were not exercised: stream evidence uses a synthetic loopback UDP packet to the disposable lab bridge. Upstream authorizes a stream once at open, so access lost mid-stream is noticed at the next 30 s re-check. Stream limits are held per API process. Tenant summaries count devices in every application, including ones a member cannot open; only counts are shown. Pinned `key:value` search widens results, so it is not offered. No telemetry is stored and no MQTT data is ingested.
+
+## Approval
+
+The owner approved M8 and ADRs 063–066 on 2026-12-11 after the hosted Linux amd64 Foundation passed on `e1cda40` (run 48693755189) and on `797645a` (run 48694406673). PR #9 is squash-merged into `main` with the owner's GitHub noreply identity.
