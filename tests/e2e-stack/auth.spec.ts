@@ -190,8 +190,12 @@ test("@both theme preference persists and the shell works on a phone", async ({
   page,
 }) => {
   await signIn(page, users.regular);
-  await page.getByRole("button", { name: /^Theme:/ }).click();
-  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  // The toggle starts from the system theme; force light so one click is dark.
+  await page.emulateMedia({ colorScheme: "light" });
+  const theme = page.getByRole("switch", { name: "Dark theme" });
+  await expect(theme).not.toBeChecked();
+  await theme.click();
+  await expect(theme).toBeChecked();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
