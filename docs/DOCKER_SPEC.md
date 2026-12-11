@@ -7,7 +7,7 @@ The M0 development image uses `compose.dev.yaml`. The [disposable ChirpStack fix
 
 ## M1 deployment
 
-Both modes use the same locally built `bytecraft-web:local` and `bytecraft-api:local` images. Run from the repository root with Docker Engine and the Compose plugin. The HTTP web entrance defaults to loopback. Put a trusted HTTPS reverse proxy in front of Bytecraft for remote browser access.
+Both modes use the same locally built `bytecraft-web` and `bytecraft-api` images, tagged `local` by default. `BYTECRAFT_IMAGE_TAG` selects a versioned release built by `infra/scripts/build-release.sh` (ADR 071). The [operator guide](OPERATOR_GUIDE.md) covers installation, remote access, backup, restore, upgrade and rollback. Run from the repository root with Docker Engine and the Compose plugin. The HTTP web entrance defaults to loopback. Put a trusted HTTPS reverse proxy in front of Bytecraft for remote browser access.
 
 ### All-in-one
 

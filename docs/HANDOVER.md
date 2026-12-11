@@ -11,6 +11,7 @@ Last updated 2026-12-11.
 - M5 (device profiles): **Approved** with ADRs 048–053; squash-merged into `main` through PR #6. Evidence: [M5 verification](M5_VERIFICATION.md).
 - M6 (applications and integrations): approved after manual review and final hosted acceptance, then squash-merged through PR #7 at `5a15c3c`. M7 and M8 were approved and squash-merged through PRs #8 and #9.
 - M9 (multicast, relays, relay gateways, FUOTA): **Approved** with ADRs 067–070; squash-merged into `main` through PR #10. Radio, relay and mesh paths remain named untested exceptions. Evidence: [M9 verification](M9_VERIFICATION.md).
+- M10 (release readiness): **Awaiting approval** on `milestone/m10-release`. Release candidate 0.1.0-rc.1 with ADRs 071–075 proposed. Evidence: [M10 verification](M10_VERIFICATION.md), [release readiness](RELEASE_READINESS.md).
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -93,7 +94,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-M9 is approved (ADRs 067–070 confirmed) and squash-merged through PR #10. Local `main` matches `origin/main`. M10 requires separate owner approval before any work starts. The demo at http://127.0.0.1:3000 runs the approved M9 build; its downlink-generating controls must not be pressed without new approval.
+M10 is awaiting owner approval on `milestone/m10-release` (PR against `main`). On approval: confirm ADRs 071–075, merge by squash on the noreply identity, and rebuild the demo if needed. The owner must still decide on the remaining upstream image findings, a software license, publication and the final version; the [release readiness report](RELEASE_READINESS.md#open-decisions) lists them. Nothing may be published without approval. No later milestone is defined. Phase 2 and 3 need new specifications first (MVP_PLAN).
 
 ## Local demo deployment
 
@@ -127,3 +128,25 @@ The owner authorized M9 on 2026-12-11 and set four binding decisions:
 4. Multicast keys are handled like M7 device keys.
 
 Branch `milestone/m9-advanced` starts at the M8 merge `7c14f24`. The typed adapter is `packages/chirpstack-client/src/advanced.ts`, and the BFF is `apps/api/src/routes/advanced.ts` (ADRs 067–070). The web pages are in `apps/web/src/features/advanced`: application Multicast groups, Relays and Firmware updates; tenant Relay gateways; device-list "Add to…" selection actions. The real gRPC suite (`advanced.integration.ts`) measured the firmware limits: 4,177,920 B accepted with a fixed timeout, and 655,360 B with a calculated Class C/DR3 timeout. Bytecraft caps images at 4,128,768 B. The demo at http://127.0.0.1:3000 runs the M9 build (volumes kept). The owner approved M9 and ADRs 067–070 on 2026-12-11; it is squash-merged through PR #10. M10 requires separate owner approval before any work starts.
+
+## M10 development checkpoint
+
+The owner authorized M10 on 2026-12-11 with four decisions:
+1. Images are built locally only.
+2. M10 drafts the license options and the owner chooses.
+3. Supported: ChirpStack v4.20.2 on linux/amd64 and linux/arm64.
+4. Targets: WCAG 2.2 AA through axe-core plus keyboard passes, and measured performance budgets.
+
+Release scripts are in `infra/scripts`:
+- `build-release.sh` writes artifacts to the git-ignored `release/` and never pushes;
+- `backup.sh` and `restore.sh` cover bundled installations;
+- `rehearse-upgrade.sh <previous commit>` rehearses install, backup, upgrade, rollback and restore;
+- `performance.mjs` runs from `test-stack.sh`.
+
+`BYTECRAFT_IMAGE_TAG` selects the image tag (default `local`). Pitfalls already solved:
+- Redis ignores a restored snapshot while in append-only mode.
+- Compose override files drop attributes that services inherit through `extends`.
+- Image file modes depended on the builder's umask.
+
+The demo runs this candidate; its volumes are unchanged.
+
