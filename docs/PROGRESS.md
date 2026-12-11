@@ -10,8 +10,8 @@ The fresh checkout contained the specification archive. No previous implementati
 | M3 Administration | Approved | Owner approved M3 and ADR 042 (fail-closed membership application assignments). Local arm64 and GitHub amd64 runtime suites pass (run 48557170755). Squash-merged via PR #4. [M3 verification](M3_VERIFICATION.md) |
 | M4 Gateways | Approved | Owner approved M4 and ADRs 043–047 on 2026-12-10. Local arm64 and GitHub amd64 runtime suites pass (run 48564251320). Squash-merged via PR #5. Physical gateway and radio traffic verification pending hardware testing. [M4 verification](M4_VERIFICATION.md) |
 | M5 Device profiles | Approved | Owner approved M5 and ADRs 048–053 on 2026-12-10. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #6. Frontend bundle size recorded as technical debt. [M5 verification](M5_VERIFICATION.md) |
-| M6 Applications | Approved | Owner accepted manual review after the full local and Linux amd64 suites passed. [M6 evidence](M6_VERIFICATION.md) |
-| M7 Devices | Pending | Activation and queue |
+| M6 Applications | Approved | Owner approved after manual review and final Linux amd64 CI passed. Squash-merged via PR #7 at `5a15c3c`. [M6 evidence](M6_VERIFICATION.md) |
+| M7 Devices | In progress | F11–F13 and T09 on `milestone/m7-devices`. |
 | M8 Monitoring | Pending | Scoped summaries and streams |
 | M9 Advanced parity | Pending | Multicast, relay and remaining actions |
 | M10 Release readiness | Pending | Both Docker modes and full acceptance |
