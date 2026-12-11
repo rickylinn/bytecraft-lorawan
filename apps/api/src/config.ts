@@ -226,6 +226,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     );
   }
 
+  // Operator declaration: the upstream [integration.mqtt.client] CA is
+  // configured, so MQTT client certificates can be issued (ADR 056).
+  const mqttCertificates = env.BYTECRAFT_MQTT_CERTIFICATES ?? "false";
+  if (mqttCertificates !== "true" && mqttCertificates !== "false") {
+    throw new ConfigurationError(
+      "BYTECRAFT_MQTT_CERTIFICATES must be true or false.",
+    );
+  }
+
   const host = env.BYTECRAFT_API_HOST ?? "127.0.0.1";
   if (!isIP(host))
     throw new ConfigurationError("BYTECRAFT_API_HOST must be an IP address.");
@@ -247,6 +256,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     trustProxy: trustedProxies(env.BYTECRAFT_TRUST_PROXY ?? ""),
     logLevel: logLevel as LogLevel,
     gatewayCertificates: certificates === "true",
+    mqttCertificates: mqttCertificates === "true",
     host,
     port: integer(
       env.BYTECRAFT_API_PORT ?? "3001",

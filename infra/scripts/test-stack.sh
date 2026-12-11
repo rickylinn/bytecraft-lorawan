@@ -14,6 +14,7 @@ export CHIRPSTACK_GRPC_HOST=tls-fixture:8443
 export CHIRPSTACK_GRPC_CA_FILE=/run/bytecraft/ca/test-ca.pem
 # The lab ChirpStack gets a disposable gateway CA (ADR 046).
 export BYTECRAFT_GATEWAY_CERTIFICATES=true
+export BYTECRAFT_MQTT_CERTIFICATES=true
 
 # Fixed loopback ports so each deployment knows its browser origin up front.
 free_port() {
@@ -174,9 +175,10 @@ node -e '
     const { users } = JSON.parse(fs.readFileSync(directory + "/e2e.json", "utf8"));
     const secrets = [fs.readFileSync(directory + "/operator", "utf8").trim()];
     for (const user of Object.values(users)) secrets.push(user.password, user.password + "-rotated");
-    // Gateway private keys issued through the BFF by the browser suite.
-    const issued = directory + "/issued-keys";
-    if (fs.existsSync(issued)) secrets.push(...fs.readFileSync(issued, "utf8").split("\n").filter(Boolean));
+    for (const file of ["issued-keys", "integration-secrets"]) {
+      const path = directory + "/" + file;
+      if (fs.existsSync(path)) secrets.push(...fs.readFileSync(path, "utf8").split("\n").filter(Boolean));
+    }
     fs.writeFileSync(directory + "/known-secrets", secrets.join("\n") + "\n", { mode: 0o600 });
 '
 for mode in bundled standalone; do

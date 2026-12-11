@@ -348,6 +348,16 @@ beforeAll(async () => {
     },
     createToken,
   );
+  const scopedWriter = await seedActor(
+    "scoped-writer",
+    {
+      tenantId: tenantA.tenantId,
+      applications: [
+        { applicationId: scopedApplication.id, isReadOnly: false },
+      ],
+    },
+    createToken,
+  );
   // An account in no tenant, for the administration browser flows.
   const spare = {
     email: `spare-${tag}@example.invalid`,
@@ -378,6 +388,7 @@ beforeAll(async () => {
         password: passwordUser.credential,
         spare,
         scoped: scopedUser.credential,
+        scopedWriter: scopedWriter.credential,
         deviceAdmin: actors.get("device-admin")!.credential,
         // Member whose only right is a link to tenant A's seeded profile.
         profileAdmin: actors.get("profile-admin")!.credential,

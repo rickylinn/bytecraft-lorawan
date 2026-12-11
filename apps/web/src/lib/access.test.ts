@@ -86,8 +86,12 @@ test.each([
   expect(tenantCapabilities(access).map((c) => c.allowed)).toEqual(allowed);
 });
 
-test("navigation follows roles and hides undelivered pages", () => {
-  expect(ids(visibleNavigation(me(false, [{}]), A))).toEqual([
+test("navigation follows roles and delivery gates", () => {
+  expect(
+    ids(
+      visibleNavigation(me(false, [{}]), A, new Set(["M2", "M3", "M4", "M5"])),
+    ),
+  ).toEqual([
     "tenants",
     "profile-library",
     "overview",
@@ -147,14 +151,14 @@ test.each([
   expect(safeNext(value)).toBe(expected);
 });
 
-test("this build delivers M3 administration, M4 gateway and M5 profile pages", () => {
-  // Default DELIVERED set: M2 to M5 pages; applications (M6) stay hidden.
+test("this build delivers tenant applications with the existing administration pages", () => {
   expect(ids(visibleNavigation(me(true), A))).toEqual([
     "tenants",
     "profile-library",
     "overview",
     "gateways",
     "device-profiles",
+    "applications",
     "tenant-users",
     "tenant-api-keys",
     "admin-users",
@@ -166,6 +170,7 @@ test("this build delivers M3 administration, M4 gateway and M5 profile pages", (
     "overview",
     "gateways",
     "device-profiles",
+    "applications",
     "tenant-users",
     "tenant-api-keys",
   ]);
@@ -177,6 +182,7 @@ test("this build delivers M3 administration, M4 gateway and M5 profile pages", (
     "overview",
     "gateways",
     "device-profiles",
+    "applications",
   ]);
   // Every member may read gateways and device profiles; ChirpStack still
   // decides each request.
@@ -186,6 +192,7 @@ test("this build delivers M3 administration, M4 gateway and M5 profile pages", (
     "overview",
     "gateways",
     "device-profiles",
+    "applications",
   ]);
   // Not a member of this tenant: only the library every user may read.
   expect(ids(visibleNavigation(me(false, []), A))).toEqual([

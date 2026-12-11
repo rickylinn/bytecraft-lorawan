@@ -1,6 +1,19 @@
 import { z } from "zod";
 import type { ZodType } from "zod";
 import {
+  applicationCreated,
+  applicationDetail,
+  applicationInput,
+  applicationList,
+  applicationPatch,
+  applicationUsage,
+  integrationCreate,
+  integrationDetail,
+  integrationKind,
+  integrationKinds,
+  integrationList,
+  integrationPatch,
+  mqttCertificate,
   adrAlgorithms,
   apiKeyCreate,
   apiKeyCreated,
@@ -38,7 +51,6 @@ import {
   regionConfigId,
   regionDetail,
   regionOptions,
-  resourceOptionList,
   tenantDetail,
   tenantInput,
   tenantList,
@@ -136,6 +148,7 @@ export const apiRoutes: Route[] = [
   ...adminRoutes(),
   ...gatewayRoutes(),
   ...profileRoutes(),
+  ...applicationRoutes(),
 ];
 
 function gatewayRoutes(): Route[] {
@@ -398,15 +411,6 @@ function adminRoutes(): Route[] {
       summary: "Revoke a tenant API key",
       params: z.object({ tenantId: uuid, keyId: uuid }),
       errors: write,
-    }),
-    route({
-      method: "get",
-      path: "/api/v1/tenants/{tenantId}/applications",
-      summary: "Application names for membership links",
-      params: tenant,
-      query: listQuery,
-      response: resourceOptionList,
-      errors: read,
     }),
   ];
 }
@@ -705,3 +709,137 @@ export function openApiDocument() {
 
 export const renderOpenApi = () =>
   `${JSON.stringify(openApiDocument(), null, 2)}\n`;
+
+function applicationRoutes(): Route[] {
+  const tenant = z.object({ tenantId: uuid });
+  const application = z.object({ tenantId: uuid, applicationId: uuid });
+  const integration = z.object({
+    tenantId: uuid,
+    applicationId: uuid,
+    kind: integrationKind,
+  });
+  const read = [400, 401, 403, 404, 503, 504];
+  const write = [400, 401, 403, 404, 409, 502, 503, 504];
+  const route = (r: Omit<Route, "session" | "csrf">): Route => ({
+    ...r,
+    session: true,
+    ...(r.method !== "get" && { csrf: true }),
+  });
+  const base = "/api/v1/tenants/{tenantId}/applications";
+  const one = `${base}/{applicationId}`;
+  const creates = z.union(
+    integrationKinds.map((kind) => integrationCreate(kind)),
+  );
+  const patches = z.union(
+    integrationKinds.map((kind) => integrationPatch(kind)),
+  );
+  return [
+    route({
+      method: "get",
+      path: base,
+      summary:
+        "Applications the user may see (administrators: all; others: linked applications)",
+      params: tenant,
+      query: listQuery,
+      response: applicationList,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: base,
+      summary:
+        "Create an application (global, tenant or device administrators)",
+      params: tenant,
+      body: applicationInput,
+      response: applicationCreated,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: one,
+      summary: "Application; 404 when it belongs to another tenant",
+      params: application,
+      response: applicationDetail,
+      errors: read,
+    }),
+    route({
+      method: "patch",
+      path: one,
+      summary: "Update name, description or tags; others keep their values",
+      params: application,
+      body: applicationPatch,
+      response: applicationDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: one,
+      summary:
+        "Delete the application with its devices, integrations and multicast groups",
+      params: application,
+      errors: write,
+    }),
+    route({
+      method: "get",
+      path: `${one}/usage`,
+      summary:
+        "Device profiles and device tags used by the application's devices",
+      params: application,
+      response: applicationUsage,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: `${one}/integrations`,
+      summary: "Configured integrations and MQTT certificate availability",
+      params: application,
+      response: integrationList,
+      errors: read,
+    }),
+    route({
+      method: "get",
+      path: `${one}/integrations/{kind}`,
+      summary:
+        "Integration settings; credentials are reported as set or not, never returned",
+      params: integration,
+      response: integrationDetail,
+      errors: read,
+    }),
+    route({
+      method: "post",
+      path: `${one}/integrations/{kind}`,
+      summary: "Configure an integration (application writers)",
+      params: integration,
+      body: creates,
+      response: integrationDetail,
+      status: 201,
+      errors: write,
+    }),
+    route({
+      method: "patch",
+      path: `${one}/integrations/{kind}`,
+      summary: "Change settings; omitted credentials keep their stored values",
+      params: integration,
+      body: patches,
+      response: integrationDetail,
+      errors: write,
+    }),
+    route({
+      method: "delete",
+      path: `${one}/integrations/{kind}`,
+      summary: "Remove an integration",
+      params: integration,
+      errors: write,
+    }),
+    route({
+      method: "post",
+      path: `${one}/integrations/mqtt/certificate`,
+      summary:
+        "Issue an MQTT client certificate; returned once with no-store (ADR 056)",
+      params: application,
+      response: mqttCertificate,
+      errors: [...write, 501],
+    }),
+  ];
+}

@@ -27,6 +27,7 @@ import { AppError, authRequired } from "./http/errors.ts";
 import { toMe, toTenantDetail, toTenantList } from "./mappers.ts";
 import { registerAdminRoutes } from "./routes/admin.ts";
 import { registerGatewayRoutes } from "./routes/gateways.ts";
+import { registerApplicationRoutes } from "./routes/applications.ts";
 import { registerProfileRoutes } from "./routes/profiles.ts";
 import { SessionStore, csrfMatches } from "./session/store.ts";
 import type { Session } from "./session/store.ts";
@@ -45,6 +46,7 @@ export type AppOptions = Pick<
   logStream?: { write(line: string): void };
   /** ADR 046: the upstream issues gateway client certificates. */
   gatewayCertificates?: boolean;
+  mqttCertificates?: boolean;
   now?: () => number;
   /** Login throttles: attempts per source, failures per account. */
   throttle?: { perSource: number; perAccount: number };
@@ -485,6 +487,11 @@ export function createApp(upstream: Upstream, options: AppOptions) {
     certificates: options.gatewayCertificates ?? false,
   });
   registerProfileRoutes(app, { requireSession, asUser });
+  registerApplicationRoutes(app, {
+    requireSession,
+    asUser,
+    mqttCertificates: options.mqttCertificates ?? false,
+  });
 
   return app;
 }

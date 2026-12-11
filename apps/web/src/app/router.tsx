@@ -1,6 +1,11 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createBrowserRouter } from "react-router";
 import { ApiError, setCsrfToken } from "@/lib/api";
+import { ApplicationsPage } from "@/features/applications/ApplicationsPage";
+import { ApplicationPage } from "@/features/applications/ApplicationPage";
+import { ApplicationFormPage } from "@/features/applications/ApplicationFormPage";
+import { IntegrationsPage } from "@/features/applications/IntegrationsPage";
+import { IntegrationPage } from "@/features/applications/IntegrationPage";
 import { AccountPage } from "@/features/account/AccountPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
@@ -103,6 +108,34 @@ export const router = createBrowserRouter([
           {
             path: "tenants/:tenantId/device-profiles/:profileId",
             element: <ProfilePage />,
+          },
+          {
+            path: "tenants/:tenantId/applications",
+            element: <ApplicationsPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/new",
+            element: <ApplicationFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId",
+            element: <ApplicationPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/edit",
+            element: <ApplicationFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/integrations",
+            element: <IntegrationsPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/integrations/:kind",
+            element: <IntegrationPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/integrations/:kind/new",
+            element: <IntegrationPage create />,
           },
           { path: "device-profiles/global", element: <LibraryPage /> },
           { path: "device-profiles/global/new", element: <ProfilePage /> },
