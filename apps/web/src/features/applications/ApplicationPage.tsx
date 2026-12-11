@@ -76,6 +76,15 @@ export function ApplicationPage() {
             <Button asChild variant="outline">
               <Link to={`${href}/integrations`}>Integrations</Link>
             </Button>
+            <Button asChild variant="outline">
+              <Link to={`${href}/multicast-groups`}>Multicast groups</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to={`${href}/relays`}>Relays</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to={`${href}/fuota`}>Firmware updates</Link>
+            </Button>
             {rights.edit && (
               <Button asChild variant="outline">
                 <Link to={`${href}/edit`}>Edit application</Link>

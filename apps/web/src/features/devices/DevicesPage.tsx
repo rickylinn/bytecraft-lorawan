@@ -24,6 +24,7 @@ import { PageSkeleton, QueryFailure } from "@/features/status/states";
 import { api } from "@/lib/api";
 import { applicationQuery, applicationUsageQuery } from "@/lib/queries";
 import { formatTimestamp } from "@/lib/utils";
+import { SelectionActions } from "@/features/advanced/SelectionActions";
 import { confirmed, useDeviceAction } from "./DeviceAction";
 import { deviceListQuery, useDeviceScope } from "./deviceQueries";
 
@@ -49,6 +50,7 @@ export function DevicesPage() {
   });
   const [selected, setSelected] = useState<string[]>([]);
   const [result, setResult] = useState<DeviceBulkResult>();
+  const [added, setAdded] = useState("");
   const action = useDeviceAction();
 
   function changePage(next: URLSearchParams) {
@@ -214,7 +216,20 @@ export function DevicesPage() {
           <Button size="sm" variant="outline" onClick={() => changeState(true)}>
             Disable selected
           </Button>
+          <SelectionActions
+            applicationPath={scope.listPath.replace(/\/devices$/, "")}
+            devEuis={selected}
+            onDone={(message) => {
+              setAdded(message);
+              setSelected([]);
+            }}
+          />
         </div>
+      )}
+      {added && (
+        <p role="status" className="mb-3 text-sm">
+          {added}
+        </p>
       )}
       {list.isPending ? (
         <PageSkeleton />

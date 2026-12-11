@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import {
+  ChirpStackError,
   ListGatewaysRequest_OrderBy,
   MulticastGroupSchedulingType,
   MulticastGroupType,
@@ -287,6 +288,22 @@ function serialized() {
     }
   };
 }
+
+/**
+ * With a calculated multicast timeout, pinned ChirpStack refuses an image
+ * whose Class C/B session would exceed 2^15 s or beacon periods with gRPC
+ * INTERNAL (measured: 640 KiB at Class C, DR3, 10 % redundancy; ADR 069).
+ * Keep the 502 but say what usually causes it.
+ */
+const sessionTooLong = (calculated: boolean) => (error: unknown) => {
+  if (calculated && error instanceof ChirpStackError && error.grpcStatus === 13)
+    throw new AppError(
+      502,
+      "UPSTREAM_ERROR",
+      "ChirpStack could not save the deployment. With a calculated multicast timeout this happens when the image needs a longer multicast session than LoRaWAN allows: use a higher data rate, less redundancy, a smaller image or a fixed timeout.",
+    );
+  throw error;
+};
 
 export function registerAdvancedRoutes(
   app: FastifyInstance,
@@ -755,20 +772,22 @@ export function registerAdvancedRoutes(
     const input = fuotaInput.parse(request.body);
     const { id } = await asUser(request, reply, async (user, options) => {
       await application(user, path, options);
-      return user.createFuotaDeployment(
-        {
-          ...(toUpstreamDeployment(input) as FuotaDeployment),
-          id: "",
-          applicationId: path.applicationId,
-          // Fragmentation session details ChirpStack's own form leaves at
-          // their defaults.
-          fragmentationSessionIndex: 0,
-          fragmentationMatrix: 0,
-          fragmentationBlockAckDelay: 1,
-          fragmentationDescriptor: Buffer.alloc(4),
-        },
-        options,
-      );
+      return user
+        .createFuotaDeployment(
+          {
+            ...(toUpstreamDeployment(input) as FuotaDeployment),
+            id: "",
+            applicationId: path.applicationId,
+            // Fragmentation session details ChirpStack's own form leaves at
+            // their defaults.
+            fragmentationSessionIndex: 0,
+            fragmentationMatrix: 0,
+            fragmentationBlockAckDelay: 1,
+            fragmentationDescriptor: Buffer.alloc(4),
+          },
+          options,
+        )
+        .catch(sessionTooLong(input.calculateMulticastTimeout));
     });
     audit(request, "fuota-create", { ...path, deploymentId: id });
     return reply.code(201).send(createdResponse.parse({ id }));
@@ -792,10 +811,10 @@ export function registerAdvancedRoutes(
           path,
           options,
         );
-        await user.updateFuotaDeployment(
-          { ...current, ...toUpstreamDeployment(patch) },
-          options,
-        );
+        const next = { ...current, ...toUpstreamDeployment(patch) };
+        await user
+          .updateFuotaDeployment(next, options)
+          .catch(sessionTooLong(next.calculateMulticastTimeout));
       }),
     );
     audit(request, "fuota-update", path);

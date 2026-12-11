@@ -1677,6 +1677,7 @@ export const relayGatewayDetail = z.object({
   createdAt: z.iso.datetime().nullable(),
   updatedAt: z.iso.datetime().nullable(),
 });
+export type RelayGatewayDetail = z.infer<typeof relayGatewayDetail>;
 export const relayGatewayPatch = z
   .object({
     name,
@@ -1763,6 +1764,7 @@ export const fuotaSummary = z.object({
   completedAt: z.iso.datetime().nullable(),
 });
 export const fuotaList = page(fuotaSummary);
+export type FuotaSummary = z.infer<typeof fuotaSummary>;
 export const fuotaDetail = z.object({
   ...fuotaSummary.shape,
   applicationId: uuid,

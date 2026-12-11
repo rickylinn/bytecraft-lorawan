@@ -10,6 +10,7 @@ import {
   AppWindow,
   Gauge,
   Globe,
+  Waypoints,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
@@ -26,6 +27,7 @@ const icons: Record<string, ReactNode> = {
   tenants: <Building2 />,
   overview: <LayoutDashboard />,
   gateways: <Radio />,
+  "relay-gateways": <Waypoints />,
   "device-profiles": <SlidersHorizontal />,
   "profile-library": <Library />,
   applications: <AppWindow />,

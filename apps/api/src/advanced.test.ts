@@ -423,6 +423,24 @@ test("FUOTA create decodes the image and enforces the size cap", async () => {
   expect(user.createFuotaDeployment).toHaveBeenCalledTimes(1);
 });
 
+test("a session ChirpStack cannot time is explained, not hidden", async () => {
+  const { call, user } = await signedIn();
+  user.createFuotaDeployment.mockRejectedValueOnce(new ChirpStackError(13));
+  const refused = await call("POST", `${A}/fuota-deployments`, {
+    ...fuotaInput,
+    calculateMulticastTimeout: true,
+  });
+  expect(refused.statusCode).toBe(502);
+  expect(refused.json().error.message).toMatch(/longer multicast session/);
+  user.createFuotaDeployment.mockRejectedValueOnce(new ChirpStackError(13));
+  const fixed = await call("POST", `${A}/fuota-deployments`, {
+    ...fuotaInput,
+    calculateMulticastTimeout: false,
+  });
+  expect(fixed.statusCode).toBe(502);
+  expect(fixed.json().error.message).not.toMatch(/multicast session/);
+});
+
 test("starting a deployment is confirmed and scoped; restarts map to 409", async () => {
   const { call, user } = await signedIn();
   const url = `${A}/fuota-deployments/${FUOTA}/start`;

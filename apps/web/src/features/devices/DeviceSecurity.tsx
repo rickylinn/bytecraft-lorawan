@@ -23,9 +23,9 @@ import { api } from "@/lib/api";
 import { confirmed, useDeviceAction } from "./DeviceAction";
 import type { DeviceScope } from "./deviceQueries";
 
-type Secret = { label: string; value: string | null };
+export type Secret = { label: string; value: string | null };
 
-function Reveal({
+export function Reveal({
   title,
   secrets,
   onClose,
@@ -64,7 +64,7 @@ function Reveal({
   );
 }
 
-function KeyInput({
+export function KeyInput({
   label,
   name,
   required,

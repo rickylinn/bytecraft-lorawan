@@ -9,6 +9,17 @@ import { ApplicationPage } from "@/features/applications/ApplicationPage";
 import { ApplicationFormPage } from "@/features/applications/ApplicationFormPage";
 import { IntegrationsPage } from "@/features/applications/IntegrationsPage";
 import { IntegrationPage } from "@/features/applications/IntegrationPage";
+import { FuotaDeploymentPage } from "@/features/advanced/FuotaDeploymentPage";
+import { FuotaDeploymentsPage } from "@/features/advanced/FuotaDeploymentsPage";
+import { FuotaFormPage } from "@/features/advanced/FuotaFormPage";
+import { MulticastGroupFormPage } from "@/features/advanced/MulticastGroupFormPage";
+import { MulticastGroupPage } from "@/features/advanced/MulticastGroupPage";
+import { MulticastGroupsPage } from "@/features/advanced/MulticastGroupsPage";
+import {
+  RelayGatewayPage,
+  RelayGatewaysPage,
+} from "@/features/advanced/RelayGatewaysPage";
+import { RelayPage, RelaysPage } from "@/features/advanced/RelaysPage";
 import { AccountPage } from "@/features/account/AccountPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
@@ -160,6 +171,54 @@ export const router = createBrowserRouter([
           {
             path: "tenants/:tenantId/applications/:applicationId/integrations/:kind/new",
             element: <IntegrationPage create />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/multicast-groups",
+            element: <MulticastGroupsPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/multicast-groups/new",
+            element: <MulticastGroupFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/multicast-groups/:groupId",
+            element: <MulticastGroupPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/multicast-groups/:groupId/edit",
+            element: <MulticastGroupFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/relays",
+            element: <RelaysPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/relays/:relayDevEui",
+            element: <RelayPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/fuota",
+            element: <FuotaDeploymentsPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/fuota/new",
+            element: <FuotaFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/fuota/:deploymentId",
+            element: <FuotaDeploymentPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/fuota/:deploymentId/edit",
+            element: <FuotaFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/relay-gateways",
+            element: <RelayGatewaysPage />,
+          },
+          {
+            path: "tenants/:tenantId/relay-gateways/:relayId",
+            element: <RelayGatewayPage />,
           },
           { path: "device-profiles/global", element: <LibraryPage /> },
           { path: "device-profiles/global/new", element: <ProfilePage /> },
