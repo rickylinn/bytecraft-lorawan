@@ -15,3 +15,5 @@ playwright-report
 test-results
 
 packages/chirpstack-client/src/generated
+release
+backups
