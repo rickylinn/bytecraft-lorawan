@@ -51,3 +51,7 @@ Use the existing demo login at [the loopback demo](http://127.0.0.1:3000). The d
 Physical-device join, nonce recovery, uplink, RF transmission and acknowledgment, and hardware-backed gateway behavior require separate review. Camera and QR-image decoding depend on the browser and device. The pasted LoRaWAN provisioning-code and real catalog lookup workflows are in the browser suite. Device configuration updates are serialized within one Bytecraft process. ChirpStack DeviceService provides no revision precondition across independent writers. Monitoring, streams and advanced membership workflows remain under their later milestones.
 
 The initial browser run exposed a disposable variable marker in a local Playwright failure page snapshot. That artifact was removed. The isolated stack script now disables failure page snapshots in addition to screenshots and traces, and scans both deployments’ service logs for fixture credential markers.
+
+## Approval
+
+The owner approved M7 and ADRs 059–062 on 2026-12-11 after the hosted Linux amd64 Foundation passed on `a201b16` (run 48683327841) and on `2d5ae2a` (run 48684873583). PR #8 is squash-merged into `main` with the owner's GitHub noreply identity.
