@@ -6,7 +6,6 @@ import {
   CircleAlert,
   Info,
   LoaderCircle,
-  Lock,
   RadioTower,
   ShieldCheck,
 } from "lucide-react";
@@ -132,9 +131,6 @@ export function LoginPage() {
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/80">
-          Management console for ChirpStack v4
-        </p>
       </aside>
 
       <div className="flex min-h-svh flex-col bg-background">
@@ -205,10 +201,6 @@ export function LoginPage() {
                 Sign in
               </Button>
             </form>
-            <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
-              <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-              Sign in with your ChirpStack credentials.
-            </p>
             {federated && (
               <Alert className="mt-4">
                 <Info />
