@@ -28,7 +28,7 @@ Rotate the upstream initial administrator password using its interactive prompt 
 docker compose exec chirpstack /usr/bin/chirpstack -c /run/chirpstack set-password --email admin
 ```
 
-For temporary local access to the upstream UI, add `-f compose.yaml -f infra/chirpstack/loopback.yaml` to the project commands after password rotation. That publishes only ChirpStack's loopback port. For a separately approved gateway setup, the optional `--profile gateway-udp` runs the pinned Semtech UDP bridge. Its default UDP port is loopback. Set `BYTECRAFT_GATEWAY_UDP_BIND` deliberately on a trusted private interface for a lab gateway. Basics Station and RF tests are separate work.
+For temporary local access to the upstream UI, add `-f compose.yaml -f infra/chirpstack/loopback.yaml` to the project commands after password rotation, and open http://127.0.0.1:8080 (`BYTECRAFT_CHIRPSTACK_LOOPBACK_PORT` changes the port). ChirpStack is only on internal networks, and Docker does not publish ports for such containers, so the override adds a `chirpstack-ui` nginx proxy instead. The proxy joins the management network and its own non-internal network, publishes on loopback only, runs unprivileged with all capabilities dropped, and carries its configuration inline. ChirpStack keeps no route outside. Remove the proxy with `docker compose … rm -sf chirpstack-ui` when done. For a separately approved gateway setup, the optional `--profile gateway-udp` runs the pinned Semtech UDP bridge. Its default UDP port is loopback. Set `BYTECRAFT_GATEWAY_UDP_BIND` deliberately on a trusted private interface for a lab gateway. Basics Station and RF tests are separate work.
 
 ### Standalone
 

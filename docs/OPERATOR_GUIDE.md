@@ -61,6 +61,15 @@ Then, before anyone else can reach the installation:
 2. Put the reverse proxy in front (see [Remote access](#remote-access)).
 3. Take a first backup.
 
+To reach ChirpStack's own web UI from the host, for example to rotate its credential there, add the loopback override and open http://127.0.0.1:8080:
+
+```sh
+docker compose -f compose.yaml -f infra/chirpstack/loopback.yaml up -d --wait chirpstack-ui
+docker compose -f compose.yaml -f infra/chirpstack/loopback.yaml rm -sf chirpstack-ui   # close it again
+```
+
+It starts a small proxy bound to `127.0.0.1` only; ChirpStack itself stays on its internal networks.
+
 The UDP gateway bridge starts only with `--profile gateway-udp`. Its port is bound to loopback until you set `BYTECRAFT_GATEWAY_UDP_BIND` to a trusted interface on purpose. Basics Station and MQTT-connected gateways are configured in ChirpStack as upstream documents.
 
 ## Install: standalone
