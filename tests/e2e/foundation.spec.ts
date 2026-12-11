@@ -5,7 +5,9 @@ import { expect, test } from "@playwright/test";
 test("signed-out visitors land on the login page", async ({ page }) => {
   await page.goto("/tenants");
   await expect(page).toHaveURL(/\/login\?next=%2Ftenants$/);
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
   await expect(page.getByLabel("Email or username")).toBeFocused();
 });
 
