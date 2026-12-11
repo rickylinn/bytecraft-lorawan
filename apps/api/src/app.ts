@@ -29,6 +29,8 @@ import { registerAdminRoutes } from "./routes/admin.ts";
 import { registerGatewayRoutes } from "./routes/gateways.ts";
 import { registerApplicationRoutes } from "./routes/applications.ts";
 import { registerDeviceRoutes } from "./routes/devices.ts";
+import { registerMonitoringRoutes } from "./routes/monitoring.ts";
+import type { StreamLimits } from "./routes/monitoring.ts";
 import { registerProfileRoutes } from "./routes/profiles.ts";
 import { SessionStore, csrfMatches } from "./session/store.ts";
 import type { Session } from "./session/store.ts";
@@ -49,6 +51,8 @@ export type AppOptions = Pick<
   gatewayCertificates?: boolean;
   mqttCertificates?: boolean;
   now?: () => number;
+  /** Test hook: live stream bridge limits (ADR 064). */
+  streamLimits?: Partial<StreamLimits>;
   /** Login throttles: attempts per source, failures per account. */
   throttle?: { perSource: number; perAccount: number };
 };
@@ -493,6 +497,15 @@ export function createApp(upstream: Upstream, options: AppOptions) {
     requireSession,
     asUser,
     mqttCertificates: options.mqttCertificates ?? false,
+  });
+  registerMonitoringRoutes(app, {
+    requireSession,
+    asUser,
+    sessionLive: (id) => sessions.isLive(id),
+    onSessionEnd: (listener) => sessions.onEnd(listener),
+    // Before the server waits for open connections, end every live view.
+    onClose: (listener) => app.addHook("preClose", async () => listener()),
+    ...(options.streamLimits && { limits: options.streamLimits }),
   });
 
   return app;

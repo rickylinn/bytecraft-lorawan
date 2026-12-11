@@ -30,6 +30,7 @@ const token = () => randomBytes(32).toString("base64url");
  */
 export class SessionStore {
   private readonly sessions = new Map<string, Session>();
+  private readonly ended = new Set<(id: string) => void>();
   private readonly now: () => number;
 
   constructor(private readonly options: SessionOptions) {
@@ -75,8 +76,25 @@ export class SessionStore {
     return session;
   }
 
+  /**
+   * Whether a session is still live, without extending its idle window: a
+   * long-running stream must not keep an idle session alive (ADR 064).
+   */
+  isLive(id: string) {
+    const session = this.sessions.get(id);
+    return Boolean(session && !this.expired(session, this.now()));
+  }
+
+  /** Called with the ID of every session that is destroyed or cleared. */
+  onEnd(listener: (id: string) => void) {
+    this.ended.add(listener);
+    return () => this.ended.delete(listener);
+  }
+
   destroy(id: string | undefined) {
-    if (id) this.sessions.delete(id);
+    if (id && this.sessions.delete(id)) {
+      for (const listener of this.ended) listener(id);
+    }
   }
 
   idleExpiresAt(session: Session) {
@@ -99,7 +117,9 @@ export class SessionStore {
   }
 
   clear() {
+    const ids = [...this.sessions.keys()];
     this.sessions.clear();
+    for (const id of ids) for (const listener of this.ended) listener(id);
   }
 
   private expired(session: Session, now: number) {

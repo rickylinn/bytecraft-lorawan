@@ -1360,3 +1360,151 @@ export const deviceQueue = z.object({
   ),
 });
 export type DeviceQueue = z.infer<typeof deviceQueue>;
+
+// --- Monitoring, live streams and search (M8) --------------------------------
+// Pinned v4.20.2 InternalService summaries, GlobalSearch, DeviceService
+// GetMetrics/GetLinkMetrics and the three LogItem server streams.
+
+/** Upstream counts; per-tenant counts include every application (ADR 063). */
+export const networkSummary = z.object({
+  scope: z.enum(["server", "tenant"]),
+  devices: z.object({
+    active: z.number().int().nonnegative(),
+    inactive: z.number().int().nonnegative(),
+    neverSeen: z.number().int().nonnegative(),
+    /** Seen devices by last data rate, ascending. */
+    dataRates: z.array(
+      z.object({
+        dataRate: z.number().int().nonnegative(),
+        count: z.number().int().nonnegative(),
+      }),
+    ),
+  }),
+  gateways: z.object({
+    online: z.number().int().nonnegative(),
+    offline: z.number().int().nonnegative(),
+    neverSeen: z.number().int().nonnegative(),
+  }),
+});
+export type NetworkSummary = z.infer<typeof networkSummary>;
+
+/** Same bounded presets as gateway metrics (ADR 045). */
+export const deviceMetricsQuery = gatewayMetricsQuery;
+
+export const deviceMetrics = z.object({
+  range: z.enum(["24h", "31d", "1y"]),
+  aggregation: z.enum(["hour", "day", "month"]),
+  start: z.iso.datetime(),
+  end: z.iso.datetime(),
+  /** Numeric measurements declared by the device profile, by key. */
+  measurements: z.array(metric.extend({ key: z.string() })),
+  /** STRING measurements: the last value ChirpStack recorded. */
+  states: z.array(
+    z.object({ key: z.string(), name: z.string(), value: z.string() }),
+  ),
+});
+export type DeviceMetrics = z.infer<typeof deviceMetrics>;
+
+export const deviceLinkMetrics = z.object({
+  range: z.enum(["24h", "31d", "1y"]),
+  aggregation: z.enum(["hour", "day", "month"]),
+  start: z.iso.datetime(),
+  end: z.iso.datetime(),
+  rxPackets: metric,
+  gwRssi: metric,
+  gwSnr: metric,
+  rxPacketsPerFrequency: metric,
+  rxPacketsPerDataRate: metric,
+  errors: metric,
+});
+export type DeviceLinkMetrics = z.infer<typeof deviceLinkMetrics>;
+
+export const SEARCH_LIMIT = 20;
+export const searchQuery = z
+  .object({
+    q: z.string().trim().min(1, "Enter a search term.").max(100),
+    limit: z.coerce.number().int().min(1).max(SEARCH_LIMIT).default(10),
+  })
+  .strict();
+
+export const searchResult = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("tenant"),
+    score: z.number(),
+    tenantId: z.string(),
+    tenantName: z.string(),
+  }),
+  z.object({
+    kind: z.literal("application"),
+    score: z.number(),
+    tenantId: z.string(),
+    tenantName: z.string(),
+    applicationId: z.string(),
+    applicationName: z.string(),
+  }),
+  z.object({
+    kind: z.literal("device"),
+    score: z.number(),
+    tenantId: z.string(),
+    tenantName: z.string(),
+    applicationId: z.string(),
+    applicationName: z.string(),
+    devEui: z.string(),
+    deviceName: z.string(),
+  }),
+  z.object({
+    kind: z.literal("gateway"),
+    score: z.number(),
+    tenantId: z.string(),
+    tenantName: z.string(),
+    gatewayId: z.string(),
+    gatewayName: z.string(),
+  }),
+]);
+export type SearchResult = z.infer<typeof searchResult>;
+export const searchResponse = z.object({ items: z.array(searchResult) });
+
+/** Global administrators only (IsAdmin upstream). */
+export const serverVersion = z.object({ version: z.string() });
+
+/** Limits of the live stream bridge (ADR 064). */
+export const STREAM_LIMITS = {
+  perSession: 3,
+  perProcess: 100,
+  maxDurationMs: 10 * 60_000,
+  heartbeatMs: 15_000,
+  recheckMs: 30_000,
+  maxItemBytes: 64 * 1024,
+  clientBuffer: 200,
+} as const;
+
+export const streamKinds = [
+  "gateway-frames",
+  "device-frames",
+  "device-events",
+] as const;
+export type StreamKind = (typeof streamKinds)[number];
+
+/** One `item` event: an upstream LogItem with its body parsed when JSON. */
+export const logItem = z.object({
+  id: z.string(),
+  time: z.iso.datetime().nullable(),
+  description: z.string(),
+  properties: z.record(z.string(), z.string()),
+  /** Parsed JSON body, or null with `truncated` when over the item limit. */
+  body: z.unknown(),
+  truncated: z.boolean(),
+});
+export type LogItem = z.infer<typeof logItem>;
+
+/** The final `end` event; the connection closes after it. */
+export const streamEndReasons = [
+  "expired",
+  "permission-lost",
+  "signed-out",
+  "upstream-closed",
+  "upstream-unavailable",
+  "server-shutdown",
+] as const;
+export const streamEnd = z.object({ reason: z.enum(streamEndReasons) });
+export type StreamEndReason = (typeof streamEndReasons)[number];

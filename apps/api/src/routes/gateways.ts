@@ -44,7 +44,7 @@ const ORDER = {
 } as const;
 
 /** Bounded presets: each matches one ChirpStack aggregation (ADR 045). */
-const RANGES: Record<
+export const RANGES: Record<
   GatewayMetricsRange,
   {
     ms: number;
@@ -60,6 +60,24 @@ const RANGES: Record<
     label: "month",
   },
 };
+
+/** Loads a gateway only when it belongs to the path's tenant. */
+export async function loadGateway(
+  user: ChirpStackUser,
+  tenantId: string,
+  id: string,
+  options: RequestOptions,
+) {
+  const response = await user.getGateway(id, options);
+  if (!response.gateway || response.gateway.tenantId !== tenantId) {
+    throw new AppError(
+      404,
+      "NOT_FOUND",
+      "This tenant has no gateway with that ID.",
+    );
+  }
+  return { response, gateway: response.gateway };
+}
 
 const DUPLICATE =
   "This gateway ID is already registered, possibly in a tenant you cannot see.";
@@ -88,22 +106,6 @@ export function registerGatewayRoutes(
    * global administrator can read any gateway, so without this check a
    * tenant URL could show another tenant's gateway.
    */
-  async function load(
-    user: ChirpStackUser,
-    tenantId: string,
-    id: string,
-    options: RequestOptions,
-  ) {
-    const response = await user.getGateway(id, options);
-    if (!response.gateway || response.gateway.tenantId !== tenantId) {
-      throw new AppError(
-        404,
-        "NOT_FOUND",
-        "This tenant has no gateway with that ID.",
-      );
-    }
-    return { response, gateway: response.gateway };
-  }
 
   /** GetGateway has no state; ChirpStack computes it only for the list. */
   async function listed(
@@ -143,7 +145,12 @@ export function registerGatewayRoutes(
     id: string,
     options: RequestOptions,
   ) {
-    const { response, gateway } = await load(user, tenantId, id, options);
+    const { response, gateway } = await loadGateway(
+      user,
+      tenantId,
+      id,
+      options,
+    );
     const item = await listed(user, tenantId, gateway, options);
     return toGatewayDetail(response, item, certificates);
   }
@@ -276,7 +283,7 @@ export function registerGatewayRoutes(
       const { tenantId, gatewayId: id } = params.gateway.parse(request.params);
       const body = gatewayPatch.parse(request.body);
       const result = await asUser(request, reply, async (user, options) => {
-        const { gateway } = await load(user, tenantId, id, options);
+        const { gateway } = await loadGateway(user, tenantId, id, options);
         // UpdateGateway replaces every editable field: merge (ADR 038).
         await user.updateGateway(
           {
@@ -314,7 +321,7 @@ export function registerGatewayRoutes(
     async (request, reply) => {
       const { tenantId, gatewayId: id } = params.gateway.parse(request.params);
       await asUser(request, reply, async (user, options) => {
-        await load(user, tenantId, id, options);
+        await loadGateway(user, tenantId, id, options);
         await user.deleteGateway(id, options);
       });
       request.log.info(
@@ -335,7 +342,7 @@ export function registerGatewayRoutes(
       const end = new Date();
       const start = new Date(end.getTime() - preset.ms);
       const response = await asUser(request, reply, async (user, options) => {
-        await load(user, tenantId, id, options);
+        await loadGateway(user, tenantId, id, options);
         return user.getGatewayMetrics(
           { gatewayId: id, start, end, aggregation: preset.aggregation },
           options,
@@ -368,7 +375,7 @@ export function registerGatewayRoutes(
       const end = new Date();
       const start = new Date(end.getTime() - 3_600_000);
       const response = await asUser(request, reply, async (user, options) => {
-        await load(user, tenantId, id, options);
+        await loadGateway(user, tenantId, id, options);
         return user.getGatewayDutyCycleMetrics(
           { gatewayId: id, start, end },
           options,
@@ -399,7 +406,7 @@ export function registerGatewayRoutes(
         );
       }
       const response = await asUser(request, reply, async (user, options) => {
-        await load(user, tenantId, id, options);
+        await loadGateway(user, tenantId, id, options);
         return user.generateGatewayClientCertificate(id, options);
       });
       // The key material is never logged; only the event is.

@@ -87,6 +87,16 @@ import {
   userPatch,
   uuid,
   vendorProfileQuery,
+  devEui as devEuiSchema,
+  deviceLinkMetrics,
+  deviceMetrics,
+  deviceMetricsQuery,
+  logItem,
+  networkSummary,
+  searchQuery,
+  searchResponse,
+  serverVersion,
+  streamEnd,
 } from "@bytecraft/shared";
 
 type Route = {
@@ -102,6 +112,8 @@ type Route = {
   response?: ZodType;
   /** Success status when a response body is returned (default 200). */
   status?: 200 | 201;
+  /** Server-sent events: `item` events of this schema, then one `end` (ADR 064). */
+  eventStream?: boolean;
   errors: number[];
 };
 
@@ -172,6 +184,7 @@ export const apiRoutes: Route[] = [
   ...profileRoutes(),
   ...applicationRoutes(),
   ...deviceRoutes(),
+  ...monitoringRoutes(),
 ];
 
 function gatewayRoutes(): Route[] {
@@ -659,9 +672,21 @@ export function openApiDocument() {
       ? {
           [route.status ?? 200]: {
             description: "Success",
-            content: {
-              "application/json": { schema: schema(route.response, "output") },
-            },
+            content: route.eventStream
+              ? {
+                  "text/event-stream": {
+                    schema: { type: "string" },
+                    "x-bytecraft-events": {
+                      item: schema(route.response, "output"),
+                      end: schema(streamEnd, "output"),
+                    },
+                  },
+                }
+              : {
+                  "application/json": {
+                    schema: schema(route.response, "output"),
+                  },
+                },
           },
         }
       : { 204: { description: "No content" } };
@@ -988,6 +1013,93 @@ function deviceRoutes(): Route[] {
     ),
     route("delete", `${device}/queue`, "Flush the downlink queue", {
       body: deviceConfirmation,
+    }),
+  ];
+}
+
+function monitoringRoutes(): Route[] {
+  const read = [400, 401, 403, 404, 503, 504];
+  const stream = [400, 401, 403, 404, 429, 503, 504];
+  const tenant = z.object({ tenantId: uuid });
+  const device = z.object({
+    tenantId: uuid,
+    applicationId: uuid,
+    devEui: devEuiSchema,
+  });
+  const gateway = z.object({ tenantId: uuid, gatewayId });
+  const devicePath =
+    "/api/v1/tenants/{tenantId}/applications/{applicationId}/devices/{devEui}";
+  const get = (r: Omit<Route, "session" | "method">): Route => ({
+    ...r,
+    method: "get",
+    session: true,
+  });
+  return [
+    get({
+      path: "/api/v1/dashboard/summary",
+      summary: "Server-wide device and gateway counts (global administrators)",
+      response: networkSummary,
+      errors: read,
+    }),
+    get({
+      path: "/api/v1/tenants/{tenantId}/dashboard/summary",
+      summary: "Tenant device and gateway counts (any tenant member, ADR 063)",
+      params: tenant,
+      response: networkSummary,
+      errors: read,
+    }),
+    get({
+      path: "/api/v1/search",
+      summary: "Tenants, applications, devices and gateways the user may see",
+      query: searchQuery,
+      response: searchResponse,
+      errors: read,
+    }),
+    get({
+      path: "/api/v1/metadata/version",
+      summary: "ChirpStack server version (global administrators)",
+      response: serverVersion,
+      errors: read,
+    }),
+    get({
+      path: `${devicePath}/metrics`,
+      summary: "Device profile measurements over a bounded range",
+      params: device,
+      query: deviceMetricsQuery,
+      response: deviceMetrics,
+      errors: read,
+    }),
+    get({
+      path: `${devicePath}/link-metrics`,
+      summary: "Received packets, RSSI, SNR and errors over a bounded range",
+      params: device,
+      query: deviceMetricsQuery,
+      response: deviceLinkMetrics,
+      errors: read,
+    }),
+    get({
+      path: "/api/v1/tenants/{tenantId}/gateways/{gatewayId}/frames/stream",
+      summary: "Live gateway LoRaWAN frames (server-sent events, ADR 064)",
+      params: gateway,
+      response: logItem,
+      eventStream: true,
+      errors: stream,
+    }),
+    get({
+      path: `${devicePath}/frames/stream`,
+      summary: "Live device LoRaWAN frames (server-sent events, ADR 064)",
+      params: device,
+      response: logItem,
+      eventStream: true,
+      errors: stream,
+    }),
+    get({
+      path: `${devicePath}/events/stream`,
+      summary: "Live device events (server-sent events, ADR 064)",
+      params: device,
+      response: logItem,
+      eventStream: true,
+      errors: stream,
     }),
   ];
 }

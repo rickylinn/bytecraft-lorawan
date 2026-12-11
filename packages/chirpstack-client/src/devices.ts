@@ -7,6 +7,8 @@ import type {
   DeviceActivation,
   DeviceKeys,
   DeviceQueueItem,
+  GetDeviceLinkMetricsRequest,
+  GetDeviceMetricsRequest,
 } from "./generated/api/device.js";
 import type { RequestOptions, Transport } from "./transport.js";
 
@@ -15,6 +17,8 @@ export type {
   Device,
   DeviceActivation,
   DeviceKeys,
+  GetDeviceLinkMetricsResponse,
+  GetDeviceMetricsResponse,
   GetDeviceResponse,
 } from "./generated/api/device.js";
 
@@ -187,6 +191,30 @@ export function deviceClient(transport: Transport) {
         devices.flushQueue.bind(devices),
         { devEui },
         "write",
+        options,
+        token,
+      ),
+    /** Profile measurements over a window (DeviceAccess/Read). */
+    getDeviceMetrics: (
+      input: GetDeviceMetricsRequest,
+      options: RequestOptions = {},
+    ) =>
+      transport.unary(
+        devices.getMetrics.bind(devices),
+        input,
+        "read",
+        options,
+        token,
+      ),
+    /** Packets, RSSI, SNR and errors over a window (DeviceAccess/Read). */
+    getDeviceLinkMetrics: (
+      input: GetDeviceLinkMetricsRequest,
+      options: RequestOptions = {},
+    ) =>
+      transport.unary(
+        devices.getLinkMetrics.bind(devices),
+        input,
+        "read",
         options,
         token,
       ),

@@ -106,6 +106,74 @@ export class InternalService {
     );
   }
 
+  /** Upstream scopes results to the user (storage/search.rs). */
+  globalSearch(
+    token: string,
+    input: { search: string; limit: number; offset: number },
+    options: RequestOptions,
+  ) {
+    return this.transport.unary(
+      this.client.globalSearch.bind(this.client),
+      // int64 fields are strings in the generated messages.
+      {
+        search: input.search,
+        limit: String(input.limit),
+        offset: String(input.offset),
+      },
+      "read",
+      options,
+      token,
+    );
+  }
+
+  /** Empty tenantId: server-wide, global administrators only. */
+  devicesSummary(token: string, tenantId: string, options: RequestOptions) {
+    return this.transport.unary(
+      this.client.getDevicesSummary.bind(this.client),
+      { tenantId },
+      "read",
+      options,
+      token,
+    );
+  }
+
+  gatewaysSummary(token: string, tenantId: string, options: RequestOptions) {
+    return this.transport.unary(
+      this.client.getGatewaysSummary.bind(this.client),
+      { tenantId },
+      "read",
+      options,
+      token,
+    );
+  }
+
+  streamGatewayFrames(token: string, gatewayId: string, signal: AbortSignal) {
+    return this.transport.serverStream(
+      this.client.streamGatewayFrames.bind(this.client),
+      { gatewayId },
+      signal,
+      token,
+    );
+  }
+
+  streamDeviceFrames(token: string, devEui: string, signal: AbortSignal) {
+    return this.transport.serverStream(
+      this.client.streamDeviceFrames.bind(this.client),
+      { devEui },
+      signal,
+      token,
+    );
+  }
+
+  streamDeviceEvents(token: string, devEui: string, signal: AbortSignal) {
+    return this.transport.serverStream(
+      this.client.streamDeviceEvents.bind(this.client),
+      { devEui },
+      signal,
+      token,
+    );
+  }
+
   settings(options: RequestOptions) {
     return this.transport.unary(
       this.client.settings.bind(this.client),

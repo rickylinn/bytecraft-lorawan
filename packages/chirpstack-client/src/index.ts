@@ -27,6 +27,8 @@ export type {
   Device,
   DeviceActivation,
   DeviceKeys,
+  GetDeviceLinkMetricsResponse,
+  GetDeviceMetricsResponse,
   GetDeviceResponse,
 } from "./devices.js";
 export { ChirpStackError } from "./errors.js";
@@ -138,8 +140,13 @@ export {
   Ts005Version,
 } from "./generated/api/device_profile.js";
 export type {
+  GetDevicesSummaryResponse,
+  GetGatewaysSummaryResponse,
   GetRegionResponse,
+  GlobalSearchResponse,
+  GlobalSearchResult,
   ListRegionsResponse,
+  LogItem,
 } from "./generated/api/internal.js";
 export type {
   GenerateGatewayClientCertificateResponse,
@@ -800,6 +807,21 @@ export function createChirpStackClient(config: ConnectionOptions) {
           internal.listRegions(token, options),
         getRegion: (id: string, options: RequestOptions = {}) =>
           internal.getRegion(token, id, options),
+        // --- M8: summaries, search, live streams -----------------------
+        globalSearch: (
+          input: { search: string; limit: number; offset: number },
+          options: RequestOptions = {},
+        ) => internal.globalSearch(token, input, options),
+        getDevicesSummary: (tenantId: string, options: RequestOptions = {}) =>
+          internal.devicesSummary(token, tenantId, options),
+        getGatewaysSummary: (tenantId: string, options: RequestOptions = {}) =>
+          internal.gatewaysSummary(token, tenantId, options),
+        streamGatewayFrames: (gatewayId: string, signal: AbortSignal) =>
+          internal.streamGatewayFrames(token, gatewayId, signal),
+        streamDeviceFrames: (devEui: string, signal: AbortSignal) =>
+          internal.streamDeviceFrames(token, devEui, signal),
+        streamDeviceEvents: (devEui: string, signal: AbortSignal) =>
+          internal.streamDeviceEvents(token, devEui, signal),
       };
     },
   };

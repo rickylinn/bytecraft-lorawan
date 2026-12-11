@@ -4,6 +4,7 @@ import type {
   CallOptions,
   ChannelCredentials,
   ClientOptions,
+  ClientReadableStream,
   ClientUnaryCall,
   ServiceError,
 } from "@grpc/grpc-js";
@@ -28,6 +29,12 @@ export type Unary<Request, Response> = (
   options: Partial<CallOptions>,
   callback: (error: ServiceError | null, response?: Response) => void,
 ) => ClientUnaryCall;
+
+export type ServerStreaming<Request, Item> = (
+  request: Request,
+  metadata: Metadata,
+  options: Partial<CallOptions>,
+) => ClientReadableStream<Item>;
 
 /**
  * read: idempotent, read deadline, one retry on UNAVAILABLE.
@@ -106,6 +113,44 @@ export class Transport {
         throw new ChirpStackError(status.CANCELLED);
       }
       return attempt();
+    }
+  }
+
+  /**
+   * A server stream as the given user, without a deadline: the caller bounds
+   * its lifetime with the signal (ADR 064). Never retried. Ends quietly when
+   * the signal aborts; upstream failures surface as ChirpStackError.
+   */
+  async *serverStream<Request, Item>(
+    call: ServerStreaming<Request, Item>,
+    request: Request,
+    signal: AbortSignal,
+    token: string,
+  ): AsyncGenerator<Item, void, undefined> {
+    if (signal.aborted) return;
+    const metadata = new Metadata();
+    metadata.set("authorization", `Bearer ${token}`);
+    let active: ClientReadableStream<Item>;
+    try {
+      active = call(request, metadata, {});
+    } catch {
+      throw new ChirpStackError(status.UNAVAILABLE);
+    }
+    const cancel = () => active.cancel();
+    signal.addEventListener("abort", cancel, { once: true });
+    try {
+      for await (const item of active) {
+        if (signal.aborted) return;
+        yield item as Item;
+      }
+    } catch (error) {
+      if (signal.aborted) return;
+      throw new ChirpStackError(
+        upstreamStatus(error as ServiceError, "resource"),
+      );
+    } finally {
+      signal.removeEventListener("abort", cancel);
+      active.cancel();
     }
   }
 
