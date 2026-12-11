@@ -92,7 +92,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Continue M7 acceptance on `milestone/m7-devices`. Finish the real bundled and standalone stack and exact-head Linux amd64 CI, refresh the existing demo in place, and keep M7 open for owner review. M8 is gated on separate approval.
+M7 is complete and **awaiting owner approval** on draft PR #8 (`milestone/m7-devices`). Hosted Linux amd64 Foundation passed on `a201b16` (run 48683327841). On approval: record it in PROGRESS, DECISIONS and M7 verification, mark PR #8 ready, squash-merge with the noreply identity, and synchronize main. M8 (dashboard, streams and search) requires separate approval.
 
 ## Local demo deployment
 
@@ -110,4 +110,4 @@ The existing bytecraft-demo project completed an in-place rebuild on 2026-12-11.
 
 M6 PR #7 is merged at `5a15c3c` and local main matches origin/main. The M7 branch started at `979f882`. The typed DeviceService adapter is in `packages/chirpstack-client/src/devices.ts`. The app-scoped BFF and OpenAPI cover F11–F13, with authorization and secret handling in ADRs 059–062. The browser feature is in `apps/web/src/features/devices`. The isolated test stack exercises role-specific calls and real queue operations on disabled synthetic devices.
 
-Initial local v4.20.2 integration passed 46 tests. A browser selector failure left the registration name blank; the test now addresses the exact input. Playwright traces, screenshots and failure page snapshots are disabled on the stack credential suite. The final local regression passed on implementation checkpoint `8986766`: 100 unit, 2 smoke browser, 47 real gRPC integration, 33 bundled browser and 19 standalone browser checks. Hosted Linux amd64 acceptance is tracked on the draft PR. The demo is still the M6 build pending the completed M7 acceptance. See [M7 verification](M7_VERIFICATION.md) for current scope, review steps and limitations.
+Initial local v4.20.2 integration passed 46 tests. A browser selector failure left the registration name blank; the test now addresses the exact input. Playwright traces, screenshots and failure page snapshots are disabled on the stack credential suite. The final local regression passed on implementation checkpoint `8986766`: 100 unit, 2 smoke browser, 47 real gRPC integration, 33 bundled browser and 19 standalone browser checks. Hosted Linux amd64 acceptance is tracked on the draft PR. On 2026-12-11 the demo was rebuilt in place with the M7 build (volumes kept) and given eleven sample devices through the API by the git-ignored `secrets/demo-devices.mjs`, which prints only device names. See [M7 verification](M7_VERIFICATION.md) for current scope, review steps and limitations.

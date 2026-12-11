@@ -11,7 +11,7 @@ The fresh checkout contained the specification archive. No previous implementati
 | M4 Gateways | Approved | Owner approved M4 and ADRs 043–047 on 2026-12-10. Local arm64 and GitHub amd64 runtime suites pass (run 48564251320). Squash-merged via PR #5. Physical gateway and radio traffic verification pending hardware testing. [M4 verification](M4_VERIFICATION.md) |
 | M5 Device profiles | Approved | Owner approved M5 and ADRs 048–053 on 2026-12-10. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #6. Frontend bundle size recorded as technical debt. [M5 verification](M5_VERIFICATION.md) |
 | M6 Applications | Approved | Owner approved after manual review and final Linux amd64 CI passed. Squash-merged via PR #7 at `5a15c3c`. [M6 evidence](M6_VERIFICATION.md) |
-| M7 Devices | In progress | F11–F13 implemented and local acceptance passed on `milestone/m7-devices`. Hosted acceptance is pending. [M7 verification](M7_VERIFICATION.md) |
+| M7 Devices | Awaiting approval | F11–F13 implemented. Local acceptance passed (100 unit, 47 integration, 33 bundled and 19 standalone browser tests) and Linux amd64 Foundation passed on `a201b16` (run 48683327841). Draft PR #8. Demo refreshed with sample devices. [M7 verification](M7_VERIFICATION.md) |
 | M8 Monitoring | Pending | Scoped summaries and streams |
 | M9 Advanced parity | Pending | Multicast, relay and remaining actions |
 | M10 Release readiness | Pending | Both Docker modes and full acceptance |

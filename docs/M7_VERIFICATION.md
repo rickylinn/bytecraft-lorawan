@@ -25,7 +25,7 @@ Implementation checkpoint `8986766`, Node 24.24.0 and pnpm 11.29.0.
 | `docker compose -f compose.dev.yaml config --quiet` | Passed. |
 | `pnpm audit --audit-level moderate` | No known vulnerabilities reported. |
 | `sh infra/scripts/test-stack.sh` | Passed on Linux arm64. 47 real gRPC integration tests, 33 bundled browser tests and 19 standalone browser tests. Session restart invalidation, identical Bytecraft images, UDP listener, readiness recovery and service-log credential scans passed. |
-| GitHub Foundation on Linux amd64 | Pending draft PR and hosted execution. |
+| GitHub Foundation on Linux amd64 | Passed on exact head `a201b16` in draft PR #8 (run 48683327841, 4 min 51 s). |
 
 The role cases use native DeviceService calls and concurrent browser BFF requests. Every role used its own logged-in JWT.
 
@@ -44,7 +44,7 @@ Foreign DevEUI reads, credential actions, device deletion and queue changes fail
 
 ## Manual demo review
 
-Use the existing demo login at [the loopback demo](http://127.0.0.1:3000). Go to **Tenants → Harbour Logistics → Applications → Cold-chain sensors → Devices**. Open **Receiving dock temperature sensor** or **Cold-room door contact** after the demo refresh. Review Details and Tags and variables, then open the OTAA keys, Activation and Downlink queue tabs. The demo review uses disabled sample registrations. Use a disposable environment for credential replacement, activation, nonce resets and queue mutations.
+Use the existing demo login at [the loopback demo](http://127.0.0.1:3000). The demo was rebuilt in place on 2026-12-11 with the M7 images; the postgres, redis and mosquitto volumes and all earlier tenants, gateways, profiles and applications were kept. Eleven sample devices were registered through the Bytecraft API as the tenant administrators: three reefer probes and a power relay in **Harbour Logistics → Cold-chain sensors**, two vehicle trackers in **Yard tracking**, and three soil probes, an irrigation valve and an ABP weather mast in **Northfield Farms → Soil moisture**. They use the existing demo profiles and tags, have no keys or activation set, and receive no radio traffic. Open one, review Details and Tags and variables, then the OTAA keys, Activation and Downlink queue tabs. Use a disposable environment for credential replacement, activation, nonce resets and queue mutations.
 
 ## Limits
 
