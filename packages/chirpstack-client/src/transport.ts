@@ -9,7 +9,7 @@ import type {
 } from "@grpc/grpc-js";
 import { ChirpStackError } from "./errors.js";
 import { upstreamStatus } from "./compat/v4_20_2.js";
-import type { AuthContext } from "./compat/v4_20_2.js";
+import type { AuthContext, UniqueOperation } from "./compat/v4_20_2.js";
 
 export type ConnectionOptions = {
   endpoint: string;
@@ -71,7 +71,7 @@ export class Transport {
     options: RequestOptions,
     token?: string,
     auth: Exclude<AuthContext, "anonymous"> = "resource",
-    operation?: "createIntegration",
+    operation?: UniqueOperation,
   ): Promise<Response> {
     const budget =
       policy === "write"
@@ -116,7 +116,7 @@ export class Transport {
     auth: AuthContext,
     signal?: AbortSignal,
     token?: string,
-    operation?: "createIntegration",
+    operation?: UniqueOperation,
   ): Promise<Response> {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {

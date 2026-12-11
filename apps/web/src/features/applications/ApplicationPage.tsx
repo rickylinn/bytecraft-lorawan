@@ -71,6 +71,9 @@ export function ApplicationPage() {
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
+              <Link to={`${href}/devices`}>Devices</Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link to={`${href}/integrations`}>Integrations</Link>
             </Button>
             {rights.edit && (

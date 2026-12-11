@@ -56,3 +56,7 @@ Phase 1 release blocked by unapproved gaps, cross-tenant failures, credential ex
 ## M6 integration regression
 
 The full test-stack suite covers application roles, duplicate races, integration kinds and credential lifecycle. Destinations use reserved .invalid names, and the suite sends no application events. Browser credential checks compare against disposable upstream state without printing the values. [M6 verification](M6_VERIFICATION.md)
+
+## M7 device regression
+
+T09 uses disabled synthetic devices in the disposable pinned stack. DeviceService covers role and concurrent JWT cases across two tenants, OTAA root keys, ABP sessions and a real codec-backed queue. The browser suite checks registration and profile assignment, ordinary response redaction, explicit reveals, scoped authorization, queue semantics and uncertain writes. Dynamic credential markers are scanned in both API and web logs. Playwright failure page snapshots are disabled because they can include password-field values. RF delivery and physical-device behavior require separate authorized hardware evidence.

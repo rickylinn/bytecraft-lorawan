@@ -13,6 +13,14 @@ export const VERIFIED_UPSTREAM_VERSION = "4.20.2";
  */
 export type AuthContext = "anonymous" | "session" | "resource";
 
+const uniqueConstraints = {
+  createIntegration: "application_integration_pkey",
+  createDevice: "device_pkey",
+  createDeviceKeys: "device_keys_pkey",
+} as const;
+
+export type UniqueOperation = keyof typeof uniqueConstraints;
+
 /**
  * ChirpStack v4.20.2 signals both credential failures and permission denials
  * with UNAUTHENTICATED:
@@ -32,7 +40,7 @@ export type AuthContext = "anonymous" | "session" | "resource";
 export function upstreamStatus(
   error: Pick<ServiceError, "code" | "details">,
   auth: AuthContext,
-  operation?: "createIntegration",
+  operation?: UniqueOperation,
 ): status {
   if (
     auth === "resource" &&
@@ -41,13 +49,13 @@ export function upstreamStatus(
   ) {
     return status.PERMISSION_DENIED;
   }
-  // The released PostgreSQL schema enforces (application_id, kind) atomically.
-  // Its unique violation comes through Diesel as INTERNAL after authorization.
+  // The pinned PostgreSQL schema enforces these primary keys atomically.
+  // Diesel reports a unique violation as INTERNAL after authorization.
   if (
-    operation === "createIntegration" &&
+    operation !== undefined &&
     error.code === status.INTERNAL &&
     error.details ===
-      'duplicate key value violates unique constraint "application_integration_pkey"'
+      `duplicate key value violates unique constraint "${uniqueConstraints[operation]}"`
   ) {
     return status.ALREADY_EXISTS;
   }

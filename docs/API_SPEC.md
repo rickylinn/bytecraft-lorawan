@@ -101,6 +101,27 @@ Let A be `/tenants/:tenantId/applications/:applicationId`. Every detail, usage a
 
 Omitted PATCH fields preserve stored values. An HTTP headers object is the desired header set, with null preserving an existing value. Explicit empty strings clear optional InfluxDB credentials. Required credentials are removed by deleting the integration. [OpenAPI](openapi.json) · [M6 evidence](M6_VERIFICATION.md)
 
+### Devices, activation and downlink queues (M7)
+
+D is `A/devices/:devEui`, where DevEUI is 16 hexadecimal digits. The BFF resolves tenant and application ownership through the caller's JWT before using a device ID. A device move requires write access in both applications and stays within the tenant.
+
+| Route | Behavior |
+|---|---|
+| `GET/POST A/devices` | Page and sort by name, DevEUI, last seen or profile name. Search uses the ChirpStack name filter. Filter by device profile and exact tag. Registration returns 201 with DevEUI. |
+| `GET/PATCH/DELETE D` | Configuration and timestamps. PATCH preserves omitted fields. Variables accept set and remove operations. Detail returns variable names and presence. |
+| `POST A/devices/bulk-state` | Enable or disable up to ten explicitly listed DevEUIs. Returns an outcome for each device. |
+| `GET/POST/PATCH/DELETE D/keys` | Key presence, create, replace supplied keys and delete. |
+| `POST D/keys/reveal` | Confirmed OTAA root-key reveal with upstream device read permission. |
+| `GET/POST/DELETE D/activation` | Redacted session metadata, manual ABP activation and deactivation. |
+| `POST D/activation/reveal` | Confirmed session-key reveal. Wrapped application keys stay with the external Join Server. |
+| `POST D/random-dev-addr` | Generate a DevAddr using the device's tenant prefixes. |
+| `POST D/reset-nonces` | Confirmed reset of stored join nonces. |
+| `GET/POST/DELETE D/queue` | List upstream queue state, enqueue bytes or a codec object, or flush the queue. |
+| `GET D/queue/next-frame-counter` | Read the current downlink frame-counter estimate for an encrypted payload. |
+| `DELETE D/queue/:itemId` | Confirmed removal of a non-pending item with an exact UUID. |
+
+Destructive actions and secret reveals require a JSON confirmation and session CSRF. Bytecraft sends each write once, with the user's JWT and the configured deadline. If the result is uncertain, refresh and reconcile resource state before trying again. Bytecraft keeps queue and acknowledgment states distinct. [OpenAPI](openapi.json)
+
 All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
 
 ## Endpoint inventory
@@ -143,7 +164,7 @@ All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `
 | POST | .../applications/:applicationId/integrations/:type/certificate | Supported certificate operation |
 | GET/POST | .../applications/:applicationId/devices | Device list/create |
 | GET/PATCH/DELETE | .../devices/:devEui | Device detail/manage |
-| POST | .../applications/:applicationId/devices/bulk | Allowlisted upstream-supported bulk action, explicit IDs |
+| POST | .../applications/:applicationId/devices/bulk-state | Allowlisted upstream-supported bulk action, explicit IDs |
 | GET/POST/PATCH/DELETE | .../devices/:devEui/keys | Authorized explicit sensitive operations |
 | GET/POST/DELETE | .../devices/:devEui/activation | Read / activate / deactivate |
 | POST | .../devices/:devEui/random-dev-addr | Generate upstream address |

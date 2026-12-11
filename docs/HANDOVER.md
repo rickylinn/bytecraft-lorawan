@@ -9,7 +9,7 @@ Last updated 2026-12-11.
 - M3 (administration): **Approved** with ADR 042; squash-merged into `main` through PR #4. Evidence: [M3 verification](M3_VERIFICATION.md).
 - M4 (gateway management): **Approved** with ADRs 043–047; squash-merged into `main` through PR #5. Physical gateway and radio traffic verification remain pending hardware testing. Evidence: [M4 verification](M4_VERIFICATION.md).
 - M5 (device profiles): **Approved** with ADRs 048–053; squash-merged into `main` through PR #6. Evidence: [M5 verification](M5_VERIFICATION.md).
-- M6 (applications and integrations): owner-approved after manual review and full acceptance. M7 (device management) is authorized after M6 merges. M8 requires separate approval.
+- M6 (applications and integrations): approved after manual review and final hosted acceptance, then squash-merged through PR #7 at `5a15c3c`. M7 was then approved and squash-merged through PR #8. M8 requires separate approval.
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -92,7 +92,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Close M6 through PR #7 once the approval checkpoint passes CI. Then start M7 on milestone/m7-devices per [MVP_PLAN](MVP_PLAN.md).
+M7 is approved (ADRs 059–062 confirmed) and squash-merged through PR #8. Local `main` matches `origin/main`. M8 (dashboard, real-time diagnostics and search) requires separate owner approval before any work starts. The demo at http://127.0.0.1:3000 runs the approved M7 build.
 
 ## Local demo deployment
 
@@ -105,3 +105,9 @@ The owner reviews milestones on a bundled stack run as Compose project `bytecraf
 On 2026-12-11, confirmed M5 merge 836d33b, synchronized M6 tip 72d8689, repository-local noreply identity and the running demo. Preserved Claude's API and query work. The first backend fix verification passed 43/43 real integration tests. Commit 8e7f5d8 completes the application and integration UI. The local regression passed 96 unit tests, two smoke tests and the full pinned stack (43 integration, 29 bundled browser, 16 standalone browser). See [M6 verification](M6_VERIFICATION.md) for the checks, upstream status mapping, certificate handling and limits. The owner approved M6 after manual review and authorized M7. Linux amd64 Foundation passed on 851617e (run 48594388936).
 
 The existing bytecraft-demo project completed an in-place rebuild on 2026-12-11. The before/after volume names and four resource counts matched. Two sample applications were added without integration destinations. Readiness and authenticated browser navigation passed. The stack is running at http://127.0.0.1:3000 for the owner's review.
+
+## M7 development checkpoint
+
+M6 PR #7 is merged at `5a15c3c` and local main matches origin/main. The M7 branch started at `979f882`. The typed DeviceService adapter is in `packages/chirpstack-client/src/devices.ts`. The app-scoped BFF and OpenAPI cover F11–F13, with authorization and secret handling in ADRs 059–062. The browser feature is in `apps/web/src/features/devices`. The isolated test stack exercises role-specific calls and real queue operations on disabled synthetic devices.
+
+Initial local v4.20.2 integration passed 46 tests. A browser selector failure left the registration name blank; the test now addresses the exact input. Playwright traces, screenshots and failure page snapshots are disabled on the stack credential suite. The final local regression passed on implementation checkpoint `8986766`: 100 unit, 2 smoke browser, 47 real gRPC integration, 33 bundled browser and 19 standalone browser checks. Hosted Linux amd64 acceptance is tracked on the draft PR. On 2026-12-11 the demo was rebuilt in place with the M7 build (volumes kept) and given eleven sample devices through the API by the git-ignored `secrets/demo-devices.mjs`, which prints only device names. See [M7 verification](M7_VERIFICATION.md) for current scope, review steps and limitations.

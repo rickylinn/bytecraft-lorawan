@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { createHmac, randomBytes } from "node:crypto";
 import { status } from "@grpc/grpc-js";
 import { afterAll, beforeAll, expect, test } from "vitest";
@@ -24,6 +24,7 @@ import {
 } from "./generated/api/application.js";
 import { Device, DeviceServiceClient } from "./generated/api/device.js";
 import {
+  CodecRuntime,
   DeviceProfile,
   DeviceProfileServiceClient,
 } from "./generated/api/device_profile.js";
@@ -197,6 +198,7 @@ let tenantA: Awaited<ReturnType<typeof seedResources>>;
 let tenantB: typeof tenantA;
 let alternateApp: Application;
 let alternateProfile: DeviceProfile;
+let abpProfile: DeviceProfile;
 let otherUser: Actor;
 const actors = new Map<Role["name"], Actor>();
 
@@ -288,6 +290,17 @@ beforeAll(async () => {
       createToken,
     )
   ).id;
+
+  abpProfile = DeviceProfile.create({
+    ...tenantA.profile,
+    id: "",
+    name: `abp-${tag}`,
+    supportsOtaa: false,
+    payloadCodecRuntime: CodecRuntime.JS,
+    payloadCodecScript:
+      "function encodeDownlink(input) { return { bytes: [input.data.value] }; }",
+  });
+  abpProfile.id = (await admin.createDeviceProfile(abpProfile)).id;
 
   for (const role of roles) {
     const membership = TenantUser.create({
@@ -395,6 +408,12 @@ beforeAll(async () => {
       },
       scopedApplication,
       profile: { id: tenantA.profile.id, name: tenantA.profile.name },
+      abpProfile: { id: abpProfile.id, name: abpProfile.name },
+      foreignDevice: {
+        devEui: tenantB.device.devEui,
+        applicationId: tenantB.app.id,
+        profileId: tenantB.profile.id,
+      },
     }),
     { mode: 0o600 },
   );
@@ -740,4 +759,273 @@ test("real TLS verifies the CA and host and preserves native per-user permission
     wrongHost.close();
     unknownCa.close();
   }
+});
+
+test("DeviceService lifecycle preserves scope and accepts native list filters", async () => {
+  const writer = actors.get("app-write")!.user;
+  const devEui = randomBytes(8).toString("hex");
+  const name = `m7-device-${tag}`;
+  const value = Device.create({
+    devEui,
+    name,
+    applicationId: tenantA.app.id,
+    deviceProfileId: tenantA.profile.id,
+    isDisabled: true,
+    tags: { site: "fixture" },
+    variables: { calibration: "fixture" },
+  });
+  await writer.createDevice(value);
+  await expect(writer.createDevice(value)).rejects.toMatchObject({
+    code: "CONFLICT",
+  });
+  const filter = {
+    applicationId: tenantA.app.id,
+    deviceProfileId: tenantA.profile.id,
+    search: name,
+    tags: { site: "fixture" },
+    limit: 1,
+  };
+  const found = await writer.listDevices(filter);
+  expect(found.totalCount).toBe(1);
+  expect(found.result[0]?.devEui).toBe(devEui);
+  expect(
+    (await writer.listDevices({ ...filter, offset: 1 })).result,
+  ).toHaveLength(0);
+  const loaded = await writer.getDevice(devEui);
+  expect(loaded.device?.isDisabled).toBe(true);
+  await writer.updateDevice({ ...loaded.device!, description: "Updated" });
+  expect((await writer.getDevice(devEui)).device).toMatchObject({
+    description: "Updated",
+    tags: value.tags,
+    variables: value.variables,
+  });
+  await writer.deleteDevice(devEui);
+  expect((await writer.listDevices(filter)).totalCount).toBe(0);
+});
+
+test("DeviceService credentials, nonce reset, ABP session and queue round-trip", async () => {
+  const writer = actors.get("device-admin")!.user;
+  const eui = tenantA.device.devEui;
+  const [root, replacement, sessionKey, networkKey] = Array.from(
+    { length: 4 },
+    () => randomBytes(16).toString("hex"),
+  ) as [string, string, string, string];
+  appendFileSync(
+    `${fixtureDirectory}/device-secrets`,
+    [root, replacement, sessionKey, networkKey].join("\n") + "\n",
+    { mode: 0o600 },
+  );
+  const initial = {
+    devEui: eui,
+    nwkKey: root,
+    appKey: "0".repeat(32),
+    genAppKey: "0".repeat(32),
+  };
+  await writer.createDeviceKeys(initial);
+  await expect(writer.createDeviceKeys(initial)).rejects.toMatchObject({
+    code: "CONFLICT",
+  });
+  const reader = actors.get("app-read")!.user;
+  expect((await reader.getDeviceKeys(eui)).deviceKeys?.nwkKey === root).toBe(
+    true,
+  );
+  await writer.updateDeviceKeys({ ...initial, nwkKey: replacement });
+  expect(
+    (await writer.getDeviceKeys(eui)).deviceKeys?.nwkKey === replacement,
+  ).toBe(true);
+  await writer.resetDeviceNonces(eui);
+  await writer.deleteDeviceKeys(eui);
+  await expect(writer.getDeviceKeys(eui)).rejects.toMatchObject({
+    statusCode: 404,
+  });
+
+  const devEui = randomBytes(8).toString("hex");
+  await writer.createDevice(
+    Device.create({
+      devEui,
+      name: `m7-abp-${tag}`,
+      applicationId: tenantA.app.id,
+      deviceProfileId: abpProfile.id,
+      isDisabled: true,
+    }),
+  );
+  const { devAddr } = await writer.randomDeviceAddress(devEui);
+  expect(devAddr).toMatch(/^[a-f0-9]{8}$/);
+  const activation = {
+    devEui,
+    devAddr,
+    appSKey: sessionKey,
+    nwkSEncKey: networkKey,
+    sNwkSIntKey: networkKey,
+    fNwkSIntKey: networkKey,
+    fCntUp: 3,
+    nFCntDown: 4,
+    aFCntDown: 5,
+  };
+  await writer.activateDevice(activation);
+  const activated = await reader.getDeviceActivation(devEui);
+  expect(activated.deviceActivation?.appSKey === sessionKey).toBe(true);
+  expect(activated.deviceActivation?.devAddr).toBe(devAddr);
+  expect(activated.deviceActivation?.aFCntDown).toBe(5);
+  const base = {
+    id: "",
+    devEui,
+    fPort: 10,
+    isPending: false,
+    confirmed: true,
+    fCntDown: 0,
+    isEncrypted: false,
+    expiresAt: undefined,
+  };
+  const raw = await writer.enqueueDeviceDownlink({
+    ...base,
+    data: Buffer.from("0102", "hex"),
+    object: undefined,
+  });
+  const encoded = await writer.enqueueDeviceDownlink({
+    ...base,
+    data: Buffer.alloc(0),
+    object: { value: 67 },
+  });
+  const result = await reader.listDeviceQueue(devEui);
+  expect(result.totalCount).toBe(2);
+  expect(result.result.find((item) => item.id === raw.id)?.isPending).toBe(
+    false,
+  );
+  expect(
+    Array.from(
+      result.result.find((item) => item.id === encoded.id)?.data ?? [],
+    ),
+  ).toEqual([67]);
+  expect((await reader.nextDeviceDownlinkCounter(devEui)).fCntDown).toBe(4);
+  await expect(
+    reader.deleteDeviceQueueItem(devEui, raw.id),
+  ).rejects.toMatchObject(denied);
+  await expect(
+    writer.deleteDeviceQueueItem(tenantA.device.devEui, raw.id),
+  ).rejects.toMatchObject({ statusCode: 404 });
+  await writer.deleteDeviceQueueItem(devEui, raw.id);
+  expect((await reader.listDeviceQueue(devEui)).totalCount).toBe(1);
+  await writer.flushDeviceQueue(devEui);
+  expect((await reader.listDeviceQueue(devEui)).totalCount).toBe(0);
+  await writer.enqueueDeviceDownlink({
+    ...base,
+    data: Buffer.from([1]),
+    object: undefined,
+  });
+  await writer.deactivateDevice(devEui);
+  expect(
+    (await reader.getDeviceActivation(devEui)).deviceActivation,
+  ).toBeUndefined();
+  expect((await reader.listDeviceQueue(devEui)).totalCount).toBe(0);
+  await writer.deleteDevice(devEui);
+});
+
+test("LoRaWAN 1.1 manual activation preserves separate keys and downlink counters", async () => {
+  const user = actors.get("device-admin")!.user;
+  const devEui = randomBytes(8).toString("hex");
+  const { id } = await user.createDeviceProfile(
+    DeviceProfile.create({
+      ...abpProfile,
+      id: "",
+      name: `m7-abp-11-${tag}`,
+      macVersion: MacVersion.LORAWAN_1_1_0,
+    }),
+  );
+  await user.createDevice(
+    Device.create({
+      devEui,
+      name: `m7-device-11-${tag}`,
+      applicationId: tenantA.app.id,
+      deviceProfileId: id,
+      isDisabled: true,
+    }),
+  );
+  const appSKey = randomBytes(16).toString("hex");
+  const nwkSEncKey = randomBytes(16).toString("hex");
+  const sNwkSIntKey = randomBytes(16).toString("hex");
+  const fNwkSIntKey = randomBytes(16).toString("hex");
+  appendFileSync(
+    `${fixtureDirectory}/device-secrets`,
+    [appSKey, nwkSEncKey, sNwkSIntKey, fNwkSIntKey].join("\n") + "\n",
+    { mode: 0o600 },
+  );
+  const { devAddr } = await user.randomDeviceAddress(devEui);
+  await user.activateDevice({
+    devEui,
+    devAddr,
+    appSKey,
+    nwkSEncKey,
+    sNwkSIntKey,
+    fNwkSIntKey,
+    fCntUp: 3,
+    nFCntDown: 4,
+    aFCntDown: 5,
+  });
+  const { deviceActivation } = await user.getDeviceActivation(devEui);
+  expect(deviceActivation?.appSKey === appSKey).toBe(true);
+  expect(deviceActivation?.nwkSEncKey === nwkSEncKey).toBe(true);
+  expect(deviceActivation?.sNwkSIntKey === sNwkSIntKey).toBe(true);
+  expect(deviceActivation?.fNwkSIntKey === fNwkSIntKey).toBe(true);
+  expect(deviceActivation?.nFCntDown).toBe(4);
+  expect(deviceActivation?.aFCntDown).toBe(5);
+  expect((await user.nextDeviceDownlinkCounter(devEui)).fCntDown).toBe(5);
+  await user.deactivateDevice(devEui);
+  await user.deleteDevice(devEui);
+  await user.deleteDeviceProfile(id);
+});
+
+test("DeviceService reads, writes and queue permissions follow each JWT concurrently", async () => {
+  const eui = tenantA.device.devEui;
+  const foreign = tenantB.device.devEui;
+  const run = async (read: boolean, operation: Promise<unknown>) => {
+    if (read) await expect(operation).resolves.toBeDefined();
+    else await expect(operation).rejects.toMatchObject(denied);
+  };
+  await Promise.all(
+    roles.map(async (role) => {
+      const user = actors.get(role.name)!.user;
+      await Promise.all([
+        run(role.appRead, user.getDevice(eui)),
+        run(role.appRead, user.getDeviceActivation(eui)),
+        run(role.appRead, user.listDeviceQueue(eui)),
+        run(role.appRead, user.randomDeviceAddress(eui)),
+        run(false, user.getDevice(foreign)),
+        run(false, user.getDeviceKeys(foreign)),
+        run(false, user.getDeviceActivation(foreign)),
+        run(false, user.resetDeviceNonces(foreign)),
+        run(false, user.listDeviceQueue(foreign)),
+        run(false, user.flushDeviceQueue(foreign)),
+        run(false, user.deleteDevice(foreign)),
+      ]);
+      if (!role.appWrite) {
+        await Promise.all([
+          run(false, user.updateDevice(tenantA.device)),
+          run(false, user.deleteDevice(eui)),
+          run(false, user.deactivateDevice(eui)),
+          run(false, user.deleteDeviceKeys(eui)),
+          run(false, user.flushDeviceQueue(eui)),
+          run(
+            false,
+            user.enqueueDeviceDownlink({
+              id: "",
+              devEui: eui,
+              fPort: 1,
+              isPending: false,
+              confirmed: false,
+              isEncrypted: false,
+              fCntDown: 0,
+              expiresAt: undefined,
+              data: Buffer.from([1]),
+              object: undefined,
+            }),
+          ),
+        ]);
+      }
+    }),
+  );
+  await expect(admin.getDevice(foreign)).resolves.toMatchObject({
+    device: { devEui: foreign },
+  });
+  await expect(otherUser.user.getDevice(eui)).rejects.toMatchObject(denied);
 });

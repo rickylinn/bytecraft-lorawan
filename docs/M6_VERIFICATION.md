@@ -32,3 +32,7 @@ HTTP header values and named credentials are write-only. URL authority credentia
 ## Local demo
 
 The existing Compose project was rebuilt in place. Named volumes and the counts of tenants, users, gateways and device profiles matched the before snapshot. Two sample applications were added where needed and both selected existing tenants were verified. Sample application integrations were left unconfigured. Readiness returned 200 and an authenticated Chromium session opened the Applications page, an application detail and its Integrations page. The demo stayed running at http://127.0.0.1:3000.
+
+## Merge
+
+The [final GitHub Actions run](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/48678558676) passed on the approved PR head `cfdeb4c`. PR #7 was squash-merged at `5a15c3c` using the owner’s GitHub noreply identity. Local `main` was fast-forwarded to that commit.

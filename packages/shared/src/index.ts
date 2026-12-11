@@ -1109,3 +1109,254 @@ export type IntegrationDetail = z.infer<typeof integrationDetail>;
 
 export const mqttCertificate = gatewayCertificate;
 export type MqttCertificate = GatewayCertificate;
+
+// ChirpStack DeviceService v4.20.2. Device variables are write-only.
+function hexId(length: number, label: string) {
+  return z
+    .string()
+    .trim()
+    .regex(
+      new RegExp(`^[a-fA-F0-9]{${length}}$`),
+      `Enter ${length} hexadecimal digits for ${label}.`,
+    )
+    .toLowerCase();
+}
+
+export const devEui = hexId(16, "the EUI");
+export const devAddr = hexId(8, "the device address");
+const deviceKey = hexId(32, "the key");
+const variableName = z.string().trim().min(1).max(100);
+const variables = z
+  .record(variableName, z.string().max(4096))
+  .refine((value) => Object.keys(value).length <= 50, "At most 50 variables.");
+
+const deviceFields = {
+  name,
+  description: note,
+  deviceProfileId: uuid,
+  joinEui: z.union([z.literal(""), devEui]),
+  skipFcntCheck: z.boolean(),
+  isDisabled: z.boolean(),
+  tags,
+};
+
+export const deviceInput = z
+  .object({
+    ...deviceFields,
+    devEui,
+    variables,
+    confirm: z.literal(true).optional(),
+  })
+  .strict();
+export type DeviceInput = z.infer<typeof deviceInput>;
+
+export const devicePatch = z
+  .object({
+    ...deviceFields,
+    applicationId: uuid,
+    confirm: z.literal(true),
+    setVariables: variables,
+    removeVariables: z.array(variableName).max(50),
+  })
+  .partial()
+  .strict()
+  .refine(
+    (patch) => Object.keys(patch).some((key) => key !== "confirm"),
+    "Change at least one field.",
+  );
+export type DevicePatch = z.infer<typeof devicePatch>;
+
+export const deviceListQuery = listQuery
+  .extend({
+    deviceProfileId: uuid.optional(),
+    tagKey: z.string().trim().max(100).default(""),
+    tagValue: z.string().max(255).default(""),
+    orderBy: z
+      .enum(["name", "devEui", "lastSeenAt", "profile"])
+      .default("name"),
+    desc: z.enum(["true", "false"]).default("false"),
+  })
+  .strict();
+export type DeviceListQuery = z.input<typeof deviceListQuery>;
+
+export const deviceSummary = z.object({
+  devEui,
+  name: z.string(),
+  description: z.string(),
+  deviceProfileId: uuid,
+  deviceProfileName: z.string(),
+  tags: z.record(z.string(), z.string()),
+  lastSeenAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export const deviceList = page(deviceSummary);
+export type DeviceList = z.infer<typeof deviceList>;
+
+export const deviceDetail = z.object({
+  ...deviceFields,
+  name: z.string(),
+  description: z.string(),
+  tags: z.record(z.string(), z.string()),
+  devEui,
+  applicationId: uuid,
+  variableNames: z.array(z.string()),
+  supportsOtaa: z.boolean(),
+  macVersion: z.string(),
+  deviceProfileName: z.string(),
+  lastSeenAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export type DeviceDetail = z.infer<typeof deviceDetail>;
+export const deviceCreated = z.object({ devEui });
+
+export const deviceConfirmation = z
+  .object({ confirm: z.literal(true) })
+  .strict();
+export const deviceBulkInput = deviceConfirmation.extend({
+  devEuis: z
+    .array(devEui)
+    .min(1)
+    .max(10)
+    .refine(
+      distinct((eui: string) => eui),
+      "Select each device once.",
+    ),
+  isDisabled: z.boolean(),
+});
+export const deviceBulkResult = z.object({
+  items: z.array(
+    z.object({
+      devEui,
+      error: z.enum(errorCodes).nullable(),
+    }),
+  ),
+});
+export type DeviceBulkResult = z.infer<typeof deviceBulkResult>;
+
+export const deviceKeysInput = deviceConfirmation.extend({
+  nwkKey: deviceKey,
+  appKey: deviceKey.optional(),
+  genAppKey: deviceKey.optional(),
+});
+export const deviceKeysPatch = deviceConfirmation
+  .extend({
+    nwkKey: deviceKey.optional(),
+    appKey: deviceKey.optional(),
+    genAppKey: deviceKey.optional(),
+  })
+  .refine(
+    (value) => Boolean(value.nwkKey || value.appKey || value.genAppKey),
+    "Enter at least one key.",
+  );
+export const deviceKeysState = z.object({ configured: z.boolean() });
+export const deviceKeysReveal = z.object({
+  nwkKey: deviceKey,
+  appKey: deviceKey,
+  genAppKey: deviceKey,
+});
+
+const activationCounters = {
+  fCntUp: uint32,
+  nFCntDown: uint32,
+  aFCntDown: uint32,
+};
+
+const activationKeys = {
+  appSKey: deviceKey,
+  nwkSEncKey: deviceKey,
+  sNwkSIntKey: deviceKey,
+  fNwkSIntKey: deviceKey,
+};
+
+export const deviceActivationInput = deviceConfirmation.extend({
+  devAddr,
+  ...activationCounters,
+  ...activationKeys,
+});
+export const deviceActivationState = z.object({
+  activation: z
+    .object({
+      devAddr,
+      ...activationCounters,
+      externalJoinServer: z.boolean(),
+    })
+    .nullable(),
+});
+export const deviceActivationReveal = z.object({
+  ...activationKeys,
+  appSKey: deviceKey.nullable(),
+});
+export const randomDevAddr = z.object({ devAddr });
+export type DeviceActivationState = z.infer<typeof deviceActivationState>;
+
+const downlinkPayload = z.discriminatedUnion("format", [
+  z
+    .object({
+      format: z.literal("hex"),
+      value: z
+        .string()
+        .trim()
+        .max(510)
+        .regex(/^(?:[a-fA-F0-9]{2})*$/, "Use pairs of hexadecimal digits."),
+    })
+    .strict(),
+  z
+    .object({
+      format: z.literal("base64"),
+      value: z
+        .string()
+        .trim()
+        .max(340)
+        .regex(
+          /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/,
+          "Enter padded Base64.",
+        ),
+    })
+    .strict(),
+  z
+    .object({
+      format: z.literal("json"),
+      value: z.record(z.string(), z.json()),
+    })
+    .strict(),
+]);
+
+export const deviceEnqueue = deviceConfirmation
+  .extend({
+    fPort: z.number().int().min(1).max(255),
+    confirmed: z.boolean(),
+    expiresAt: z.iso.datetime().nullable(),
+    encryptedFrameCounter: uint32.nullable(),
+    payload: downlinkPayload,
+  })
+  .refine(
+    (input) =>
+      input.payload.format !== "json" || input.encryptedFrameCounter === null,
+    {
+      path: ["encryptedFrameCounter"],
+      message: "Use bytes for an already encrypted payload.",
+    },
+  );
+export const deviceNextDownlinkCounter = z.object({ fCntDown: uint32 });
+export const deviceEnqueued = z.object({
+  id: uuid,
+  status: z.literal("queued"),
+});
+export const deviceQueue = z.object({
+  totalCount: z.number().int(),
+  items: z.array(
+    z.object({
+      id: uuid,
+      fPort: z.number().int(),
+      data: z.string(),
+      confirmed: z.boolean(),
+      isEncrypted: z.boolean(),
+      status: z.enum(["queued", "pending"]),
+      fCntDown: z.number().int(),
+      expiresAt: z.iso.datetime().nullable(),
+    }),
+  ),
+});
+export type DeviceQueue = z.infer<typeof deviceQueue>;

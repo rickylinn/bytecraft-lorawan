@@ -9,6 +9,8 @@ type Fixture = {
   scopedApplication: { id: string; name: string };
   /** Tenant A's seeded device profile, linked to `profileAdmin`. */
   profile: { id: string; name: string };
+  abpProfile: { id: string; name: string };
+  foreignDevice: { devEui: string; applicationId: string; profileId: string };
   tag: string;
   users: Record<
     | "tenantAdmin"
