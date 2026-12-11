@@ -131,7 +131,10 @@ function UserEditor({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
               <CardDescription>
                 This is your account. You cannot remove your own administrator
                 rights or deactivate it; change your password from{" "}
-                <Link to="/account" className="text-primary hover:underline">
+                <Link
+                  to="/account"
+                  className="text-primary underline underline-offset-4"
+                >
                   your account page
                 </Link>
                 .
