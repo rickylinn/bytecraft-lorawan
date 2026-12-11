@@ -76,6 +76,11 @@ test("the sign-in page passes WCAG checks and works from the keyboard", async ({
   await page.keyboard.type(operator.password);
   await page.keyboard.press("Enter");
   await expect(page).not.toHaveURL(/\/login/);
+  // The URL changes before the lazily loaded page renders; a Tab sent earlier
+  // lands on the departing sign-in form. Wait until the shell has settled.
+  await expect(page.locator("#content")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("status", { name: "Loading" })).toHaveCount(0);
 
   // The first Tab on an application page reveals the skip link, which moves
   // focus past the navigation.
