@@ -39,7 +39,7 @@ Node 24.24.0 and pnpm 11.29.0, local Linux arm64 Docker.
 | `docker compose -f compose.dev.yaml config --quiet` | Passed. |
 | `pnpm audit --audit-level moderate` | No known vulnerabilities found. |
 
-M9 is awaiting owner approval.
+M9 is awaiting owner approval. On 2026-12-11 the demo was rebuilt in place with the M9 images (bundle `index-Db11kSuL.js`, volumes unchanged, readiness 200). No downlink-generating control was pressed.
 
 ## Manual demo review
 
@@ -47,4 +47,4 @@ Open an application on [the loopback demo](http://127.0.0.1:3000) and use **Mult
 
 ## Limits
 
-Radio delivery of multicast downlinks and FUOTA fragments, device-side FUOTA progress, relay forwarding and relay gateway reports were not exercised (no hardware). The demo has no relay-enabled devices or relay gateways, so those pages show their empty states. Upstream offers gateway multicast/FUOTA membership from a gateway-list selection; Bytecraft uses the group and deployment pages for the same RPCs. Group and deployment pickers list the first 100 devices or gateways; identifiers can also be typed. The demo was not rebuilt yet.
+Radio delivery of multicast downlinks and FUOTA fragments, device-side FUOTA progress, relay forwarding and relay gateway reports were not exercised (no hardware). The demo has no relay-enabled devices or relay gateways, so those pages show their empty states. Upstream offers gateway multicast/FUOTA membership from a gateway-list selection; Bytecraft uses the group and deployment pages for the same RPCs. Group and deployment pickers list the first 100 devices or gateways; identifiers can also be typed.

@@ -93,7 +93,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-M8 is approved and squash-merged through PR #9 at `7c14f24`. M9 is in development on `milestone/m9-advanced` (see the M9 checkpoint below). After the full regression, open a draft PR against `main` and check hosted CI. Rebuild the demo in place without pressing the downlink controls, then mark M9 Awaiting approval. Do not merge M9 or start M10 without explicit owner approval.
+M8 is approved and squash-merged through PR #9 at `7c14f24`. M9 is in development on `milestone/m9-advanced` (see the M9 checkpoint below). The local regression passed. Draft PR #10 is open and hosted CI is being checked. The demo runs M9. M9 is Awaiting approval. Do not merge M9 or start M10 without explicit owner approval.
 
 ## Local demo deployment
 
@@ -126,4 +126,4 @@ The owner authorized M9 on 2026-12-11 and set four binding decisions:
 3. The firmware limit is measured on the running server.
 4. Multicast keys are handled like M7 device keys.
 
-Branch `milestone/m9-advanced` starts at the M8 merge `7c14f24`. The typed adapter is `packages/chirpstack-client/src/advanced.ts`, and the BFF is `apps/api/src/routes/advanced.ts` (ADRs 067–070). The web pages are in `apps/web/src/features/advanced`: application Multicast groups, Relays and Firmware updates; tenant Relay gateways; device-list "Add to…" selection actions. The real gRPC suite (`advanced.integration.ts`) measured the firmware limits: 4,177,920 B accepted with a fixed timeout, and 655,360 B with a calculated Class C/DR3 timeout. Bytecraft caps images at 4,128,768 B. M9 must not be merged, and M10 must not start, without explicit owner approval.
+Branch `milestone/m9-advanced` starts at the M8 merge `7c14f24`. The typed adapter is `packages/chirpstack-client/src/advanced.ts`, and the BFF is `apps/api/src/routes/advanced.ts` (ADRs 067–070). The web pages are in `apps/web/src/features/advanced`: application Multicast groups, Relays and Firmware updates; tenant Relay gateways; device-list "Add to…" selection actions. The real gRPC suite (`advanced.integration.ts`) measured the firmware limits: 4,177,920 B accepted with a fixed timeout, and 655,360 B with a calculated Class C/DR3 timeout. Bytecraft caps images at 4,128,768 B. Draft PR #10 is open against `main`. The demo at http://127.0.0.1:3000 runs the M9 build (volumes kept). M9 must not be merged, and M10 must not start, without explicit owner approval.
