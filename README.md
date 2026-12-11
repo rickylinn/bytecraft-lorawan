@@ -1,62 +1,128 @@
 # Bytecraft LoRaWAN
 
-Self-hosted LoRaWAN management software powered by ChirpStack v4.
+A self-hosted web console for [ChirpStack](https://www.chirpstack.io/) v4 LoRaWAN networks.
 
-**Specification release:** 1.0 · 2026-12-10 · Owner-approved project direction. See `docs/PROGRESS.md` for current milestone status.
+Bytecraft is a new web interface and API for managing ChirpStack. ChirpStack remains the network server and the source of truth. Bytecraft talks to it only through ChirpStack's official gRPC API, signed in as each user, so every person sees and changes exactly what their ChirpStack account allows. Bytecraft stores no data and has no user database of its own.
 
-Bytecraft provides an independently designed web dashboard and a backend-for-frontend (BFF), while ChirpStack remains the network server and source of truth. Phase 1 targets complete functional coverage of the web UI of a pinned ChirpStack v4 release. Both bundled and existing-server deployment are required.
+**Status:** release candidate **0.1.0-rc.1**, for ChirpStack **v4.20.2**. All planned milestones (M0–M10) are complete and pass automated tests against a real ChirpStack. Nothing is published yet: there are no prebuilt images and no software license. See [Project status](#project-status).
 
-## Start here (for humans and AI agents)
+## Features
 
-1. Read `AGENTS.md` first.
-2. Read `docs/PROJECT_SPEC.md`, then `docs/ARCHITECTURE.md`.
-3. Use `docs/MVP_PLAN.md` to implement **M0 only** initially. Run its checks, update `docs/PROGRESS.md`, report evidence and stop for owner approval.
-4. Use the relevant API, UI, security, Docker and test documents at each milestone.
-5. Record decisions and unresolved questions in `docs/DECISIONS.md`; maintain the parity matrix in `docs/CHIRPSTACK_API.md`.
+- **Administration:** tenants, users, memberships, and global and tenant API keys.
+- **Gateways:** registration, details, certificates and live frames.
+- **Device profiles:** profiles, codecs, a profile library and region settings.
+- **Applications:** applications and all ChirpStack integrations (HTTP, MQTT, InfluxDB and others).
+- **Devices:** devices, activation and keys, tags, the downlink queue, metrics, and live events and frames.
+- **Monitoring:** network and tenant dashboards, live diagnostics and global search.
+- **Advanced:** multicast groups, relays, relay gateways and firmware updates over the air (FUOTA).
+- **Interface:** light and dark themes, phone layouts, and keyboard and screen-reader support (checked against WCAG 2.2 AA).
 
-Development starts with the M0 foundation. The public GitHub repository tracks specifications, decisions, code and milestone evidence.
+Every action in the ChirpStack v4.20.2 web UI has an equivalent, traced to its RPC, permission check and test in the [parity inventory](docs/CHIRPSTACK_PARITY.md).
 
-## M0 development foundation
+## How it works
 
-Use Node.js 24.24.0 (`.node-version`) and pnpm 11.29.0. Run:
+```
+Browser ──HTTPS──▶ bytecraft-web (nginx) ──▶ bytecraft-api (Fastify) ──gRPC──▶ ChirpStack v4.20.2
+```
+
+- **`bytecraft-web`:** serves the React app and forwards `/api` to the API.
+- **`bytecraft-api`:** a backend-for-frontend.
+  - It keeps each user's ChirpStack session on the server, behind a secure cookie, and never exposes it to the browser.
+  - It validates input and calls ChirpStack with that user's own credentials.
+
+There are two deployment modes, both using the same two images:
+
+| Mode | What runs | Use it when |
+|---|---|---|
+| **Bundled** | Bytecraft plus ChirpStack, PostgreSQL, Redis, Mosquitto and an optional UDP gateway bridge | You are starting a new network |
+| **Standalone** | Bytecraft only, connected to your ChirpStack over TLS gRPC | You already run ChirpStack v4.20.2 |
+
+## Quick start (bundled)
+
+You need Docker with the Compose v2 plugin, on Linux (amd64 or arm64) or Docker Desktop.
+
+```sh
+git clone https://github.com/rickylinn/bytecraft-lorawan.git
+cd bytecraft-lorawan
+sh infra/scripts/init-bundled.sh    # creates ./secrets once
+export LORAWAN_REGION=eu868         # the bundled region; others need BYTECRAFT_REGION_DIR
+docker compose up -d --build --wait
+```
+
+1. Open http://127.0.0.1:3000.
+2. Sign in with ChirpStack's initial `admin` / `admin` account.
+3. Change that password immediately; the [operator guide](docs/OPERATOR_GUIDE.md#install-bundled) shows how.
+
+The web entrance listens only on `127.0.0.1` by default. For access from other machines, put a TLS reverse proxy in front ([remote access](docs/OPERATOR_GUIDE.md#remote-access)).
+
+For standalone mode, versioned release images, backups, upgrades and troubleshooting, read the **[operator guide](docs/OPERATOR_GUIDE.md)**.
+
+## Development
+
+Use Node.js 24.24.0 (see `.node-version`) and pnpm 11.29.0.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm format:check
-pnpm lint
-pnpm typecheck
-pnpm test
+pnpm format:check && pnpm lint && pnpm typecheck
+pnpm test            # unit tests
 pnpm build
-pnpm exec playwright install chromium
-pnpm test:e2e
 ```
 
-For the local development image, run `docker compose -f compose.dev.yaml up -d --build` and open `http://127.0.0.1:3000`. The smoke endpoint at `/api` identifies the Bytecraft API through the web origin. Readiness and upstream connectivity are M1 deliverables.
+Other checks:
+- `pnpm exec playwright install chromium`, then `pnpm test:e2e` for a browser smoke test.
+- `docker compose -f compose.dev.yaml up -d --build` for a development image at http://127.0.0.1:3000.
+- `sh infra/scripts/test-stack.sh` for the full suite against real ChirpStack in both modes, in disposable containers (about 10 minutes). It runs the gRPC integration tests, the browser tests, accessibility, security and performance checks, and a scan of the logs for secrets.
 
-## Deployment
+The [testing guide](docs/TESTING.md) has details.
 
-Release candidate 0.1.0-rc.1 supports ChirpStack v4.20.2 in two modes: a bundled ChirpStack stack, or an existing ChirpStack server reached over TLS gRPC. The [operator guide](docs/OPERATOR_GUIDE.md) covers building the versioned images, installation, remote access, backup, restore, upgrade and rollback. The [release readiness report](docs/RELEASE_READINESS.md) records the evidence, the supported platforms and the known limits.
-
-## Documents
-
-| Path | Subject |
+| Path | Contents |
 |---|---|
-| AGENTS.md | Agent execution contract |
-| docs/PROJECT_SPEC.md | Product scope and functional requirements |
-| docs/ARCHITECTURE.md | Architecture, stack and package boundaries |
-| docs/CHIRPSTACK_API.md | Pinned upstream baseline and RPC integration |
-| docs/CHIRPSTACK_PARITY.md | Tagged UI routes, action-level RPCs and permission checks |
-| docs/API_SPEC.md | Bytecraft HTTP and streaming contract |
-| docs/UI_SPEC.md | UI design, navigation and workflows |
-| docs/SECURITY.md | Identity, permissions and secret handling |
-| docs/DOCKER_SPEC.md | Both deployment modes and operations |
-| docs/OPERATOR_GUIDE.md | Install, configure, back up, upgrade and troubleshoot |
-| docs/RELEASE_READINESS.md | Release evidence, supported platforms and known limits |
-| docs/LICENSING_REVIEW.md | Dependency licenses and distribution decisions |
-| docs/TESTING.md | Testing and acceptance evidence |
-| docs/MVP_PLAN.md | Ordered development milestones |
-| docs/DECISIONS.md | Decision register and open questions |
-| docs/PROGRESS.md | Implementation status |
-| docs/HANDOVER.md | Agent-to-agent continuity record |
+| `apps/web` | React, TypeScript, Tailwind and shadcn/ui front end |
+| `apps/api` | Fastify backend-for-frontend |
+| `packages/chirpstack-client` | Typed gRPC client generated from the pinned ChirpStack protos |
+| `packages/shared` | Schemas shared by the API and the web app |
+| `infra/` | Compose services, ChirpStack configuration and operations scripts |
+| `tests/` | Browser and real-stack test suites |
 
-The owner has authorized public GitHub source and documentation. A project license, container image publication and production releases require separate approval. Respect the licenses of all upstream components.
+## Project status
+
+| | |
+|---|---|
+| Version | 0.1.0-rc.1, not yet a final release |
+| ChirpStack | v4.20.2 only |
+| Platforms | linux/amd64 and linux/arm64, Docker Compose v2 |
+| Browsers | Tested in Chromium. Firefox and Safari not yet tested. |
+| Images | Build locally with `infra/scripts/build-release.sh`. None are published. |
+| Hardware | Not yet tested with physical gateways, radio traffic or over-the-air multicast and FUOTA |
+
+The [release readiness report](docs/RELEASE_READINESS.md) gives the full evidence, the security scan results and the decisions still open before a final release.
+
+## Documentation
+
+**Using Bytecraft**
+- [Operator guide](docs/OPERATOR_GUIDE.md): install, configure, back up, upgrade and troubleshoot.
+- [Release readiness](docs/RELEASE_READINESS.md): supported platforms, test evidence and known limits.
+
+**Design**
+- [Project specification](docs/PROJECT_SPEC.md): scope and requirements.
+- [Architecture](docs/ARCHITECTURE.md): stack and package boundaries.
+- [API specification](docs/API_SPEC.md): Bytecraft's HTTP and streaming API.
+- [UI specification](docs/UI_SPEC.md): design, navigation and workflows.
+- [Security](docs/SECURITY.md): identity, permissions and secret handling.
+- [Docker specification](docs/DOCKER_SPEC.md): both deployment modes.
+
+**ChirpStack integration**
+- [ChirpStack API](docs/CHIRPSTACK_API.md): the pinned upstream baseline and RPC integration.
+- [Parity inventory](docs/CHIRPSTACK_PARITY.md): each ChirpStack UI action mapped to its RPC, permission check and test.
+
+**Project records**
+- [Decisions](docs/DECISIONS.md), [progress](docs/PROGRESS.md), [milestone plan](docs/MVP_PLAN.md), [testing](docs/TESTING.md), [licensing review](docs/LICENSING_REVIEW.md) and [handover](docs/HANDOVER.md).
+- Each milestone's evidence is in `docs/M*_VERIFICATION.md`.
+
+**Contributors and AI agents** should read [AGENTS.md](AGENTS.md) first.
+
+## License
+
+There is no license yet, so all rights are reserved until one is chosen. The options are in the [licensing review](docs/LICENSING_REVIEW.md). ChirpStack and every other bundled component remain under their own licenses.
+
+Bytecraft is an independent project, not affiliated with or endorsed by the ChirpStack project.
