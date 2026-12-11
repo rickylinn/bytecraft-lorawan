@@ -60,7 +60,7 @@ Every write needs the session and the CSRF header, runs once with the 10 s write
 | `GET G/duty-cycle-metrics` | Get, GetDutyCycleMetrics | 200 `{ start, end, maxLoadPercentage, windowPercentage }`, last hour per minute | 403 |
 | `POST G/certificate` | Get, GenerateClientCertificate | 200 `{ tlsCert, tlsKey, caCert, expiresAt }`, `Cache-Control: no-store`, returned once and never logged (ADR 046) | 501 `UNSUPPORTED_CAPABILITY` unless `BYTECRAFT_GATEWAY_CERTIFICATES=true`; 403 not a gateway administrator |
 
-Live frames (`G/frames/stream`) are M8.
+Live frames (`G/frames/stream`) are documented with the M8 routes below.
 
 ### Device profiles (M5)
 
@@ -121,6 +121,21 @@ D is `A/devices/:devEui`, where DevEUI is 16 hexadecimal digits. The BFF resolve
 | `DELETE D/queue/:itemId` | Confirmed removal of a non-pending item with an exact UUID. |
 
 Destructive actions and secret reveals require a JSON confirmation and session CSRF. Bytecraft sends each write once, with the user's JWT and the configured deadline. If the result is uncertain, refresh and reconcile resource state before trying again. Bytecraft keeps queue and acknowledgment states distinct. [OpenAPI](openapi.json)
+
+### Monitoring, live views and search (M8)
+
+| Route | Upstream RPCs | Behavior |
+|---|---|---|
+| `GET /dashboard/summary` | InternalService GetDevicesSummary, GetGatewaysSummary (`tenant_id` empty) | Server-wide counts; global administrators only, otherwise 403 (ADR 063). |
+| `GET T/dashboard/summary` | Same, with `tenant_id` | Tenant-wide counts for any member, including applications they cannot open. `{ scope, devices: { active, inactive, neverSeen, dataRates[] }, gateways: { online, offline, neverSeen } }`. |
+| `GET /search?q=&limit=` | InternalService GlobalSearch | 1–100 characters, 1–20 results (default 10). Upstream limits results to what the user may open; only tenant, application, device and gateway kinds are returned (ADR 065). |
+| `GET /metadata/version` | InternalService GetVersion | Global administrators only (ADR 066). |
+| `GET D/metrics?range=24h\|31d\|1y` | DeviceService Get, GetMetrics | Numeric profile measurements per period plus the last value of STRING measurements. |
+| `GET D/link-metrics?range=24h\|31d\|1y` | DeviceService Get, GetLinkMetrics | Received uplinks, RSSI, SNR, uplinks by frequency and data rate, errors. |
+| `GET G/frames/stream` | GatewayService Get, InternalService StreamGatewayFrames | Server-sent events (ADR 064). |
+| `GET D/frames/stream`, `GET D/events/stream` | Application/Device Get, StreamDeviceFrames, StreamDeviceEvents | Server-sent events (ADR 064). |
+
+A stream answers with JSON errors (400, 401, 403, 404, 429) before it opens. Once open it is `text/event-stream` with `item` events `{ id, time, description, properties, body, truncated }` and exactly one closing `end` event `{ reason }`, where reason is `expired`, `permission-lost`, `signed-out`, `upstream-closed`, `upstream-unavailable` or `server-shutdown`. ChirpStack replays its retained history when a stream opens. [OpenAPI](openapi.json) · [M8 evidence](M8_VERIFICATION.md)
 
 All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
 
@@ -230,7 +245,7 @@ Review error details before exposing field-level message. For mutation timeout, 
 
 ## Streaming
 
-Use GET, authenticated same-origin SSE, typed event envelopes: event type, observed timestamp, stream-local identifier when available, sanitized payload. On authorized view, create upstream stream using user metadata. Heartbeat approximately every 15 seconds; bounded client buffer (e.g. 200 events; expose dropped count and gap); close on loss of access, timeout, auth expiry or user disconnect. Server-side limits initially 4 streams per session and 100 per instance; measure and tune. Reconnect exponential backoff with jitter, max 30 s, pause if unauthorized. No fabricated history/replay. Disable proxy buffering and no-store caching; cancel upstream immediately on disconnection. Avoid sending secret fields unless specifically authorized and required by the diagnostic view.
+Implemented in M8 (ADR 064). GET, authenticated same-origin server-sent events after the BFF's ownership check; the upstream stream uses the user's own JWT. Typed `item` envelopes carry the upstream LogItem ID, time, description, properties and parsed JSON body; bodies over 64 KiB are not forwarded and are flagged `truncated`. Heartbeat comments every 15 seconds. The BFF re-checks scope and session every 30 seconds, ends a view immediately at sign-out, and closes it after 10 minutes. Limits: 4 views per session and 100 per API process (429 beyond). The browser keeps the newest 200 items, counts items pushed out of view and shows the gap, and reconnects with exponential backoff and jitter up to 30 s for expiry, upstream closure, outages and restarts, but never after a loss of access or sign-out. No fabricated history: what is shown is ChirpStack's own retained history and live items. Proxy buffering is off and responses are `no-store`; a client disconnect cancels the upstream stream at once. Bodies are passed as ChirpStack produces them; frames keep encrypted payloads encrypted and contain no session or root keys.
 
 ## OpenAPI and tests
 

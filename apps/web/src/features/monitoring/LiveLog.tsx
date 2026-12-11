@@ -10,6 +10,7 @@ import {
   Square,
   TriangleAlert,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,15 +26,13 @@ import type { LiveState } from "@/lib/liveLog";
 import { formatTimestamp } from "@/lib/utils";
 
 const ENDED: Record<StreamEndReason, string> = {
-  expired:
-    "Live views close after 10 minutes. Reconnecting; items already shown are kept.",
+  expired: "Live views close after 10 minutes; items already shown are kept.",
   "permission-lost":
     "Your access to this resource changed, so the live view was closed.",
   "signed-out": "Your session ended. Sign in again to continue.",
-  "upstream-closed": "ChirpStack closed the live view. Reconnecting.",
-  "upstream-unavailable":
-    "ChirpStack could not be reached. Start the view again when it is back.",
-  "server-shutdown": "Bytecraft is restarting. Start the view again shortly.",
+  "upstream-closed": "ChirpStack closed the live view.",
+  "upstream-unavailable": "ChirpStack could not be reached.",
+  "server-shutdown": "Bytecraft is restarting.",
 };
 
 function StatusBadge({ state }: { state: LiveState }) {
@@ -56,6 +55,18 @@ function StatusBadge({ state }: { state: LiveState }) {
     default:
       return <Badge variant="outline">Closed</Badge>;
   }
+}
+
+/** "Reconnecting in N s" while a reconnect is scheduled. */
+function Retry({ at }: { at: number | null }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (at === null) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [at]);
+  if (at === null) return <>Use Start to try again.</>;
+  return <>Reconnecting in {Math.max(0, Math.ceil((at - now) / 1000))} s.</>;
 }
 
 function Row({ item }: { item: LogItem }) {
@@ -109,7 +120,8 @@ export function LiveLog({
   description: string;
   emptyText: string;
 }) {
-  const { items, state, start, stop, clear } = useLiveLog(path);
+  const { items, dropped, state, retryAt, start, stop, clear } =
+    useLiveLog(path);
   const active = state.status === "live" || state.status === "connecting";
   return (
     <Card>
@@ -153,13 +165,18 @@ export function LiveLog({
             >
               <TriangleAlert />
               <AlertTitle>{ENDED[state.reason]}</AlertTitle>
+              <AlertDescription>
+                <Retry at={retryAt} />
+              </AlertDescription>
             </Alert>
           )}
           {state.status === "failed" && (
             <Alert variant="destructive">
               <TriangleAlert />
               <AlertTitle>The live view could not be opened.</AlertTitle>
-              <AlertDescription>{state.error.message}</AlertDescription>
+              <AlertDescription>
+                {state.error.message} <Retry at={retryAt} />
+              </AlertDescription>
             </Alert>
           )}
         </div>
@@ -176,8 +193,10 @@ export function LiveLog({
             </ol>
             <p className="text-xs text-muted-foreground">
               Showing the latest {items.length} of at most{" "}
-              {STREAM_LIMITS.clientBuffer}. Nothing is stored after you leave
-              this page.
+              {STREAM_LIMITS.clientBuffer}.
+              {dropped > 0 &&
+                ` ${dropped} older ${dropped === 1 ? "item was" : "items were"} removed from view, so there is a gap before the oldest one shown.`}{" "}
+              Nothing is stored after you leave this page.
             </p>
           </>
         )}

@@ -84,7 +84,7 @@ export function GlobalSearch() {
   return (
     <div
       ref={container}
-      className="relative w-full max-w-sm"
+      className="relative w-full min-w-0 max-w-sm"
       onBlur={(event) => {
         if (!container.current?.contains(event.relatedTarget as Node | null))
           setOpen(false);
@@ -97,7 +97,7 @@ export function GlobalSearch() {
       <Input
         type="search"
         role="combobox"
-        aria-label="Search tenants, applications, devices and gateways"
+        aria-label="Global search"
         aria-expanded={showList}
         aria-controls={`${id}-results`}
         aria-autocomplete="list"
@@ -106,7 +106,7 @@ export function GlobalSearch() {
         placeholder="Search name, DevEUI or gateway ID"
         maxLength={100}
         value={text}
-        className="pl-8"
+        className="min-w-0 pl-8"
         onChange={(event) => {
           setText(event.target.value);
           setActive(0);

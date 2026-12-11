@@ -10,7 +10,7 @@ import {
   streamEnd,
 } from "@bytecraft/shared";
 import type { LogItem, StreamEndReason } from "@bytecraft/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { ApiError } from "./api";
 import { meQuery } from "./queries";
 
@@ -47,8 +47,36 @@ export function addItem(items: LogItem[], item: LogItem, limit: number) {
   return [item, ...items].slice(0, limit);
 }
 
-/** Reasons that reconnect by themselves once, after a short pause. */
-const RESUMABLE = new Set<StreamEndReason>(["expired", "upstream-closed"]);
+type Buffer = { items: LogItem[]; dropped: number };
+type BufferAction =
+  { type: "add"; item: LogItem; limit: number } | { type: "clear" };
+
+/** Bounded buffer that counts items pushed out of view (API_SPEC streaming). */
+export function buffer(state: Buffer, action: BufferAction): Buffer {
+  if (action.type === "clear") return { items: [], dropped: 0 };
+  const items = addItem(state.items, action.item, action.limit);
+  if (items === state.items) return state;
+  const dropped =
+    state.items.length >= action.limit ? state.dropped + 1 : state.dropped;
+  return { items, dropped };
+}
+
+/** Exponential backoff with jitter, at most 30 s (API_SPEC streaming). */
+export function retryDelay(attempt: number, random = Math.random) {
+  const base = Math.min(30_000, 1000 * 2 ** attempt);
+  return Math.round(base * (0.5 + random() * 0.5));
+}
+
+/** Reasons that reconnect by themselves; access changes never do. */
+const RESUMABLE = new Set<StreamEndReason>([
+  "expired",
+  "upstream-closed",
+  "upstream-unavailable",
+  "server-shutdown",
+]);
+const MAX_ATTEMPTS = 6;
+const retryableStatus = (status: number) =>
+  status === 0 || status === 429 || status >= 500;
 
 async function failure(response: Response) {
   const parsed = errorBody.safeParse(await response.json().catch(() => null));
@@ -68,18 +96,30 @@ async function failure(response: Response) {
 
 export function useLiveLog(path: string, limit = STREAM_LIMITS.clientBuffer) {
   const queryClient = useQueryClient();
-  const [items, setItems] = useState<LogItem[]>([]);
+  const [log, dispatch] = useReducer(buffer, { items: [], dropped: 0 });
   const [state, setState] = useState<LiveState>({ status: "connecting" });
+  const [retryAt, setRetryAt] = useState<number | null>(null);
   const [generation, setGeneration] = useState(0);
   const running = useRef(true);
-  // Automatic resumes since the last item: stops a tight reconnect loop.
-  const resumes = useRef(0);
+  // Consecutive reconnects without a new item.
+  const attempts = useRef(0);
 
   useEffect(() => {
     if (!running.current) return;
     const controller = new AbortController();
-    let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const retry = () => {
+      if (attempts.current >= MAX_ATTEMPTS) {
+        setRetryAt(null);
+        return;
+      }
+      const delay = retryDelay(attempts.current);
+      attempts.current += 1;
+      setRetryAt(Date.now() + delay);
+      timer = setTimeout(() => setGeneration((n) => n + 1), delay);
+    };
     setState({ status: "connecting" });
+    setRetryAt(null);
     void (async () => {
       let response: Response;
       try {
@@ -95,32 +135,35 @@ export function useLiveLog(path: string, limit = STREAM_LIMITS.clientBuffer) {
           status: "failed",
           error: new ApiError(0, "OFFLINE", "Bytecraft could not be reached."),
         });
+        retry();
         return;
       }
       if (!response.ok || !response.body) {
         const error = await failure(response);
+        if (controller.signal.aborted) return;
         if (error.status === 401) void queryClient.invalidateQueries(meQuery);
         setState({ status: "failed", error });
+        if (retryableStatus(error.status)) retry();
         return;
       }
       setState({ status: "live" });
       const reader = response.body
         .pipeThrough(new TextDecoderStream())
         .getReader();
-      let buffer = "";
+      let pending = "";
       let ended: StreamEndReason | undefined;
       try {
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
-          const [blocks, rest] = parseEvents(buffer + value);
-          buffer = rest;
+          const [blocks, rest] = parseEvents(pending + value);
+          pending = rest;
           for (const block of blocks) {
             if (block.event === "item") {
               const parsed = logItem.safeParse(JSON.parse(block.data));
               if (parsed.success) {
-                resumes.current = 0;
-                setItems((current) => addItem(current, parsed.data, limit));
+                attempts.current = 0;
+                dispatch({ type: "add", item: parsed.data, limit });
               }
             } else if (block.event === "end") {
               ended = streamEnd.parse(JSON.parse(block.data)).reason;
@@ -134,13 +177,10 @@ export function useLiveLog(path: string, limit = STREAM_LIMITS.clientBuffer) {
       const reason = ended ?? "upstream-unavailable";
       if (reason === "signed-out") void queryClient.invalidateQueries(meQuery);
       setState({ status: "ended", reason });
-      if (RESUMABLE.has(reason) && resumes.current < 3) {
-        resumes.current += 1;
-        resumeTimer = setTimeout(() => setGeneration((n) => n + 1), 1000);
-      }
+      if (RESUMABLE.has(reason)) retry();
     })();
     return () => {
-      clearTimeout(resumeTimer);
+      clearTimeout(timer);
       controller.abort();
     };
   }, [path, generation, limit, queryClient]);
@@ -148,14 +188,23 @@ export function useLiveLog(path: string, limit = STREAM_LIMITS.clientBuffer) {
   const stop = useCallback(() => {
     running.current = false;
     setState({ status: "stopped" });
+    setRetryAt(null);
     setGeneration((n) => n + 1);
   }, []);
   const start = useCallback(() => {
     running.current = true;
-    resumes.current = 0;
+    attempts.current = 0;
     setGeneration((n) => n + 1);
   }, []);
-  const clear = useCallback(() => setItems([]), []);
+  const clear = useCallback(() => dispatch({ type: "clear" }), []);
 
-  return { items, state, start, stop, clear };
+  return {
+    items: log.items,
+    dropped: log.dropped,
+    state,
+    retryAt,
+    start,
+    stop,
+    clear,
+  };
 }

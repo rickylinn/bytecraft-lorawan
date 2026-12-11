@@ -5,9 +5,5 @@
     "outDir": "dist",
     "declaration": true
   },
-  "exclude": [
-    "src/**/*.test.ts",
-    "src/**/*.integration.ts",
-    "src/fixtures/**"
-  ]
+  "exclude": ["src/**/*.test.ts", "src/**/*.integration.ts", "src/fixtures/**"]
 }

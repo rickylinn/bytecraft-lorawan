@@ -183,7 +183,7 @@ export function NetworkSummary({ tenantId }: { tenantId: string | null }) {
             <CardTitle>Gateways</CardTitle>
             <CardDescription>
               Online gateways reported statistics within twice their stats
-              uplink interval.
+              interval.
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -12,7 +12,7 @@ The fresh checkout contained the specification archive. No previous implementati
 | M5 Device profiles | Approved | Owner approved M5 and ADRs 048–053 on 2026-12-10. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #6. Frontend bundle size recorded as technical debt. [M5 verification](M5_VERIFICATION.md) |
 | M6 Applications | Approved | Owner approved after manual review and final Linux amd64 CI passed. Squash-merged via PR #7 at `5a15c3c`. [M6 evidence](M6_VERIFICATION.md) |
 | M7 Devices | Approved | Owner approved M7 and ADRs 059–062 on 2026-12-11. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #8. [M7 verification](M7_VERIFICATION.md) |
-| M8 Monitoring | Pending | Scoped summaries and streams |
+| M8 Monitoring | In progress | Owner authorized M8 on 2026-12-11. Branch `milestone/m8-dashboard`. Summaries, metrics, search, regions and bounded live views implemented; ADRs 063–066 proposed. [M8 verification](M8_VERIFICATION.md) |
 | M9 Advanced parity | Pending | Multicast, relay and remaining actions |
 | M10 Release readiness | Pending | Both Docker modes and full acceptance |
 

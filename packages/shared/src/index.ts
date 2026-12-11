@@ -1469,7 +1469,7 @@ export const serverVersion = z.object({ version: z.string() });
 
 /** Limits of the live stream bridge (ADR 064). */
 export const STREAM_LIMITS = {
-  perSession: 3,
+  perSession: 4,
   perProcess: 100,
   maxDurationMs: 10 * 60_000,
   heartbeatMs: 15_000,

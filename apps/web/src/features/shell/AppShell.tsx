@@ -44,7 +44,7 @@ export function AppShell() {
               <Sidebar tenantId={tenantId} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-          <div className="flex flex-1 justify-center px-2">
+          <div className="flex min-w-0 flex-1 justify-center px-2">
             <GlobalSearch />
           </div>
           <ThemeMenu />

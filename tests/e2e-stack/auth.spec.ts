@@ -102,6 +102,9 @@ test("@both a global administrator can browse every tenant", async ({
   page,
 }) => {
   await signIn(page, operator);
+  // Global administrators land on the M8 network dashboard.
+  await expect(page).toHaveURL("/dashboard");
+  await page.getByRole("link", { name: "Tenants", exact: true }).click();
   await expect(page).toHaveURL("/tenants");
   await expect(
     page.getByText("All tenants on this ChirpStack server."),
