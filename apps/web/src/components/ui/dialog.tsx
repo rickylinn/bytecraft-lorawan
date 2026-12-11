@@ -1,6 +1,7 @@
 import { Dialog as Primitive } from "radix-ui";
 import { X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { useReturnFocus } from "@/lib/returnFocus";
 import { cn } from "@/lib/utils";
 
 export const Dialog = Primitive.Root;
@@ -13,11 +14,14 @@ export function DialogContent({
   children,
   title,
   description,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: Omit<ComponentProps<typeof Primitive.Content>, "title"> & {
   title: ReactNode;
   description?: ReactNode;
 }) {
+  const focus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
   return (
     <Primitive.Portal>
       <Primitive.Overlay className="fixed inset-0 z-40 bg-black/40" />
@@ -28,6 +32,7 @@ export function DialogContent({
           className,
         )}
         {...props}
+        {...focus}
       >
         <div className="space-y-1.5 pr-6">
           <Primitive.Title className="text-lg font-semibold leading-tight">

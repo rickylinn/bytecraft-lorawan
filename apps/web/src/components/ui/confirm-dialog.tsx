@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Label } from "./label";
+import { useReturnFocus } from "@/lib/returnFocus";
 
 /**
  * Confirmation for destructive or irreversible actions. With `confirmText`
@@ -34,6 +35,7 @@ export function ConfirmDialog({
 }) {
   const [typed, setTyped] = useState("");
   const inputId = useId();
+  const focus = useReturnFocus();
   const ready = !confirmText || typed === confirmText;
   return (
     <Primitive.Root
@@ -46,7 +48,10 @@ export function ConfirmDialog({
     >
       <Primitive.Portal>
         <Primitive.Overlay className="fixed inset-0 z-40 bg-black/40" />
-        <Primitive.Content className="fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-card p-6 shadow-lg focus:outline-none">
+        <Primitive.Content
+          {...focus}
+          className="fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-card p-6 shadow-lg focus:outline-none"
+        >
           <Primitive.Title className="text-lg font-semibold">
             {title}
           </Primitive.Title>

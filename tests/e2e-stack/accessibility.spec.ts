@@ -115,11 +115,15 @@ test("device tabs, dialogs and the phone layout pass WCAG checks", async ({
 
   // An open menu and an open dialog are checked as rendered, then dismissed.
   await page.goto(`/tenants/${tenantA.id}/api-keys`);
-  await page.getByRole("button", { name: "Create API key" }).click();
+  // Opened from the keyboard; on Escape focus must return to the opener.
+  const opener = page.getByRole("button", { name: "Create API key" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await audit(page, "API key dialog");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(opener).toBeFocused();
 
   await page.setViewportSize({ width: 375, height: 812 });
   for (const path of [
