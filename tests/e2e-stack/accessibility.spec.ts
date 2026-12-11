@@ -52,6 +52,7 @@ async function audit(page: Page, label: string) {
   await expect(page.locator("#content")).toBeVisible();
   // Let queries settle so loaded content, not a skeleton, is checked.
   await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("status", { name: "Loading" })).toHaveCount(0);
   const result = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   const found = result.violations.map(
     (v) =>
