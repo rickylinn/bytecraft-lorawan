@@ -1,5 +1,5 @@
 import { ApplicationServiceClient } from "./generated/api/application.js";
-import { DeviceServiceClient } from "./generated/api/device.js";
+import { deviceClient } from "./devices.js";
 import { DeviceProfileServiceClient } from "./generated/api/device_profile.js";
 import type { DeviceProfile } from "./generated/api/device_profile.js";
 import { GatewayServiceClient } from "./generated/api/gateway.js";
@@ -22,6 +22,13 @@ import { InternalService } from "./internal/service.js";
 import { Transport } from "./transport.js";
 import type { ConnectionOptions, RequestOptions, Unary } from "./transport.js";
 
+export { DeviceOrder } from "./devices.js";
+export type {
+  Device,
+  DeviceActivation,
+  DeviceKeys,
+  GetDeviceResponse,
+} from "./devices.js";
 export { ChirpStackError } from "./errors.js";
 export { VERIFIED_UPSTREAM_VERSION } from "./compat/v4_20_2.js";
 export type { ConnectionOptions, RequestOptions } from "./transport.js";
@@ -163,7 +170,7 @@ export function createChirpStackClient(config: ConnectionOptions) {
   const internal = new InternalService(transport);
   const gateways = transport.client(GatewayServiceClient);
   const applications = transport.client(ApplicationServiceClient);
-  const devices = transport.client(DeviceServiceClient);
+  const devices = deviceClient(transport);
   const profiles = transport.client(DeviceProfileServiceClient);
   const tenants = transport.client(TenantServiceClient);
   const users = transport.client(UserServiceClient);
@@ -665,14 +672,7 @@ export function createChirpStackClient(config: ConnectionOptions) {
             options,
             token,
           ),
-        getDevice: (devEui: string, options: RequestOptions = {}) =>
-          transport.unary(
-            devices.get.bind(devices),
-            { devEui },
-            "read",
-            options,
-            token,
-          ),
+        ...devices(token),
         getDeviceProfile: (id: string, options: RequestOptions = {}) =>
           transport.unary(
             profiles.get.bind(profiles),

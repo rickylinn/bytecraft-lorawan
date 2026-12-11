@@ -92,7 +92,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-Close M6 through PR #7 once the approval checkpoint passes CI. Then start M7 on milestone/m7-devices per [MVP_PLAN](MVP_PLAN.md).
+Continue M7 acceptance on `milestone/m7-devices`. Finish the real bundled and standalone stack and exact-head Linux amd64 CI, refresh the existing demo in place, and keep M7 open for owner review. M8 is gated on separate approval.
 
 ## Local demo deployment
 
@@ -105,3 +105,9 @@ The owner reviews milestones on a bundled stack run as Compose project `bytecraf
 On 2026-12-11, confirmed M5 merge 836d33b, synchronized M6 tip 72d8689, repository-local noreply identity and the running demo. Preserved Claude's API and query work. The first backend fix verification passed 43/43 real integration tests. Commit 8e7f5d8 completes the application and integration UI. The local regression passed 96 unit tests, two smoke tests and the full pinned stack (43 integration, 29 bundled browser, 16 standalone browser). See [M6 verification](M6_VERIFICATION.md) for the checks, upstream status mapping, certificate handling and limits. The owner approved M6 after manual review and authorized M7. Linux amd64 Foundation passed on 851617e (run 48594388936).
 
 The existing bytecraft-demo project completed an in-place rebuild on 2026-12-11. The before/after volume names and four resource counts matched. Two sample applications were added without integration destinations. Readiness and authenticated browser navigation passed. The stack is running at http://127.0.0.1:3000 for the owner's review.
+
+## M7 development checkpoint
+
+M6 PR #7 is merged at `5a15c3c` and local main matches origin/main. The M7 branch started at `979f882`. The typed DeviceService adapter is in `packages/chirpstack-client/src/devices.ts`. The app-scoped BFF and OpenAPI cover F11–F13, with authorization and secret handling in ADRs 059–062. The browser feature is in `apps/web/src/features/devices`. The isolated test stack exercises role-specific calls and real queue operations on disabled synthetic devices.
+
+Initial local v4.20.2 integration passed 46 tests. A browser selector failure left the registration name blank; the test now addresses the exact input. Playwright traces, screenshots and failure page snapshots are disabled on the stack credential suite. Rerun the entire suite and record the resulting counts before marking acceptance. The demo is still the M6 build pending the completed M7 acceptance.

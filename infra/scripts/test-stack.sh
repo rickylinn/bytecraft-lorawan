@@ -3,6 +3,8 @@ set -eu
 umask 077
 
 BYTECRAFT_M1_LAB_DIR=$(mktemp -d)
+# Playwright's failure accessibility snapshot can include password input values.
+export PLAYWRIGHT_NO_COPY_PROMPT=1
 suffix=$(openssl rand -hex 6)
 export BYTECRAFT_M1_LAB_DIR
 export BYTECRAFT_M1_LAB_NETWORK="bytecraft-m1-lab-$suffix"
@@ -108,7 +110,12 @@ for spec in tests/e2e-stack/*.spec.ts; do
     BYTECRAFT_STACK_WEB="http://$bundled_web" pnpm exec playwright test -c playwright.stack.config.ts "$spec"
     fresh_bundled_api
 done
-BYTECRAFT_STACK_WEB="http://$standalone_web" pnpm exec playwright test -c playwright.stack.config.ts --grep @both
+for spec in tests/e2e-stack/*.spec.ts; do
+    grep -q '@both' "$spec" || continue
+    BYTECRAFT_STACK_WEB="http://$standalone_web" pnpm exec playwright test -c playwright.stack.config.ts "$spec" --grep @both
+    standalone restart api >/dev/null
+    curl -fsS --retry 20 --retry-delay 1 --retry-all-errors "http://$standalone_web/health/ready" >/dev/null
+done
 
 # Sessions live only in API memory: a restart must invalidate an existing cookie.
 login_body() {
@@ -175,7 +182,7 @@ node -e '
     const { users } = JSON.parse(fs.readFileSync(directory + "/e2e.json", "utf8"));
     const secrets = [fs.readFileSync(directory + "/operator", "utf8").trim()];
     for (const user of Object.values(users)) secrets.push(user.password, user.password + "-rotated");
-    for (const file of ["issued-keys", "integration-secrets"]) {
+    for (const file of ["issued-keys", "integration-secrets", "device-secrets"]) {
       const path = directory + "/" + file;
       if (fs.existsSync(path)) secrets.push(...fs.readFileSync(path, "utf8").split("\n").filter(Boolean));
     }

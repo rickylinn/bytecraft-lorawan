@@ -20,6 +20,28 @@ import {
   apiKeyList,
   authSettings,
   createdResponse,
+  devEui,
+  deviceActivationInput,
+  deviceActivationReveal,
+  deviceActivationState,
+  deviceBulkInput,
+  deviceBulkResult,
+  deviceConfirmation,
+  deviceCreated,
+  deviceDetail,
+  deviceEnqueue,
+  deviceEnqueued,
+  deviceInput,
+  deviceKeysInput,
+  deviceKeysPatch,
+  deviceKeysReveal,
+  deviceKeysState,
+  deviceList,
+  deviceListQuery,
+  deviceNextDownlinkCounter,
+  devicePatch,
+  deviceQueue,
+  randomDevAddr,
   deviceProfileCopy,
   deviceProfileDetail,
   deviceProfileInput,
@@ -149,6 +171,7 @@ export const apiRoutes: Route[] = [
   ...gatewayRoutes(),
   ...profileRoutes(),
   ...applicationRoutes(),
+  ...deviceRoutes(),
 ];
 
 function gatewayRoutes(): Route[] {
@@ -840,6 +863,131 @@ function applicationRoutes(): Route[] {
       params: application,
       response: mqttCertificate,
       errors: [...write, 501],
+    }),
+  ];
+}
+
+function deviceRoutes(): Route[] {
+  const collection =
+    "/api/v1/tenants/{tenantId}/applications/{applicationId}/devices";
+  const device = `${collection}/{devEui}`;
+  const scope = z.object({ tenantId: uuid, applicationId: uuid });
+  const resource = scope.extend({ devEui });
+  const route = (
+    method: Route["method"],
+    path: string,
+    summary: string,
+    extra: Partial<Pick<Route, "query" | "body" | "response" | "status">> = {},
+  ): Route => ({
+    method,
+    path,
+    summary,
+    session: true,
+    csrf: method !== "get",
+    params: path.includes("{itemId}")
+      ? resource.extend({ itemId: uuid })
+      : path.includes("{devEui}")
+        ? resource
+        : scope,
+    errors:
+      method === "get"
+        ? [400, 401, 403, 404, 503, 504]
+        : [400, 401, 403, 404, 409, 429, 503, 504],
+    ...extra,
+  });
+  return [
+    route("get", collection, "List devices", {
+      query: deviceListQuery,
+      response: deviceList,
+    }),
+    route("post", collection, "Register a device", {
+      body: deviceInput,
+      response: deviceCreated,
+      status: 201,
+    }),
+    route(
+      "post",
+      `${collection}/bulk-state`,
+      "Enable or disable selected devices",
+      { body: deviceBulkInput, response: deviceBulkResult },
+    ),
+    route("get", device, "Get device configuration without secret values", {
+      response: deviceDetail,
+    }),
+    route("patch", device, "Update device configuration", {
+      body: devicePatch,
+    }),
+    route("delete", device, "Delete a device", { body: deviceConfirmation }),
+    route("get", `${device}/keys`, "Check whether OTAA keys are configured", {
+      response: deviceKeysState,
+    }),
+    route("post", `${device}/keys`, "Create OTAA device keys", {
+      body: deviceKeysInput,
+    }),
+    route("patch", `${device}/keys`, "Replace supplied OTAA device keys", {
+      body: deviceKeysPatch,
+    }),
+    route("delete", `${device}/keys`, "Delete OTAA device keys", {
+      body: deviceConfirmation,
+    }),
+    route(
+      "post",
+      `${device}/keys/reveal`,
+      "Explicitly reveal OTAA device keys",
+      { body: deviceConfirmation, response: deviceKeysReveal },
+    ),
+    route("post", `${device}/reset-nonces`, "Reset device nonces", {
+      body: deviceConfirmation,
+    }),
+    route("get", `${device}/activation`, "Get session metadata without keys", {
+      response: deviceActivationState,
+    }),
+    route(
+      "post",
+      `${device}/activation`,
+      "Activate an ABP profile with a manual session",
+      { body: deviceActivationInput },
+    ),
+    route(
+      "post",
+      `${device}/activation/reveal`,
+      "Explicitly reveal available session keys",
+      { body: deviceConfirmation, response: deviceActivationReveal },
+    ),
+    route(
+      "delete",
+      `${device}/activation`,
+      "Deactivate the device and flush its queue",
+      { body: deviceConfirmation },
+    ),
+    route(
+      "post",
+      `${device}/random-dev-addr`,
+      "Generate a DevAddr using the device tenant's prefixes",
+      { response: randomDevAddr },
+    ),
+    route("get", `${device}/queue`, "List queued and pending downlinks", {
+      response: deviceQueue,
+    }),
+    route("post", `${device}/queue`, "Enqueue a downlink", {
+      body: deviceEnqueue,
+      response: deviceEnqueued,
+      status: 201,
+    }),
+    route(
+      "get",
+      `${device}/queue/next-frame-counter`,
+      "Read the next downlink frame-counter estimate",
+      { response: deviceNextDownlinkCounter },
+    ),
+    route(
+      "delete",
+      `${device}/queue/{itemId}`,
+      "Remove an individual non-pending downlink",
+      { body: deviceConfirmation },
+    ),
+    route("delete", `${device}/queue`, "Flush the downlink queue", {
+      body: deviceConfirmation,
     }),
   ];
 }

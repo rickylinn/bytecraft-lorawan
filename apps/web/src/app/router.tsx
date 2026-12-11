@@ -1,3 +1,6 @@
+import { DeviceFormPage } from "@/features/devices/DeviceFormPage";
+import { DevicePage } from "@/features/devices/DevicePage";
+import { DevicesPage } from "@/features/devices/DevicesPage";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createBrowserRouter } from "react-router";
 import { ApiError, setCsrfToken } from "@/lib/api";
@@ -124,6 +127,22 @@ export const router = createBrowserRouter([
           {
             path: "tenants/:tenantId/applications/:applicationId/edit",
             element: <ApplicationFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/devices",
+            element: <DevicesPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/devices/new",
+            element: <DeviceFormPage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/devices/:devEui",
+            element: <DevicePage />,
+          },
+          {
+            path: "tenants/:tenantId/applications/:applicationId/devices/:devEui/edit",
+            element: <DeviceFormPage />,
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/integrations",

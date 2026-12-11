@@ -315,7 +315,7 @@ The paths below are relative to `/api/v1`. `T` = `/tenants/:tenantId`, `A` = `T/
 
 ### RPCs without a matching visible action
 
-Device key deletion and deactivation are explicitly requested by F12, and their API contracts are included above. The other methods without a matching UI call are `TenantService.ListByDevAddrPrefixOverlap`, `DeviceService.DeleteQueueItem` and `DeviceService.GetNextFCntDown`. The device queue view exposes enqueue and flush. Review any owner-requested API-only extensions at the applicable milestone.
+Device key deletion and deactivation are explicitly requested by F12, and their API contracts are included above. The upstream UI calls enqueue and flush. Bytecraft M7 also exposes the pinned API-only `DeviceService.DeleteQueueItem` and `DeviceService.GetNextFCntDown` for F13. `TenantService.ListByDevAddrPrefixOverlap` has no matching UI action.
 
 ## UI workflows using multiple RPCs or local controls
 
@@ -407,3 +407,13 @@ Sources: `packages/chirpstack-client/src/profiles.integration.ts` (RPC level, as
 ## M6 verification scope
 
 F09 covers application search, pagination, CRUD, tags and metadata. F10 covers ten configurable types and the separate server-wide MQTT certificate workflow. Tests exercise per-application write and read-only links, cross-tenant isolation, concurrent duplicates and write-only secrets. [M6 verification](M6_VERIFICATION.md)
+
+### M7 implementation trace
+
+| Capability | Bytecraft workflow | Verification target |
+|---|---|---|
+| F11 lifecycle, associations and filtering | Application-scoped devices, tenant/global profile assignment, name search, exact tag and profile filters, saved configuration, per-device bulk state results | T09 DeviceService and browser on pinned upstream |
+| F11 provisioning | Parse LoRaWAN LW:D0 identifiers, resolve the catalog with `GetByProfileId`, and select the profile. Browsers with native QR detection can import an image locally. | T09 catalog lookup and registration |
+| F12 keys and activation | Separate OTAA root-key and activation views, confirmed reveal, ABP session editor, nonce reset, random DevAddr, deactivation | T09 key/session round-trip and ordinary response redaction |
+| F13 queue | Post a typed payload, list pending state, flush or delete individual non-pending items, and read the next downlink counter estimate | T09 queue RPCs, scoped permissions and uncertain write |
+| F15/F16/F21 advanced memberships | Native device selections for multicast, relay and FUOTA | M9/T11 |

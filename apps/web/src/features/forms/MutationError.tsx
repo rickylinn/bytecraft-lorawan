@@ -6,12 +6,16 @@ import { ApiError } from "@/lib/api";
  * Failed write. A timeout or lost connection means the outcome is unknown:
  * ChirpStack may have applied it, and Bytecraft never retries writes.
  */
-export function mutationMessage(error: unknown): {
+export function mutationMessage(
+  error: unknown,
+  uncertain = false,
+): {
   title: string;
   detail?: string;
 } {
   if (error instanceof ApiError) {
     if (
+      uncertain ||
       error.code === "UPSTREAM_TIMEOUT" ||
       error.code === "OFFLINE" ||
       error.status === 504
@@ -45,9 +49,15 @@ export function mutationMessage(error: unknown): {
   return { title: "The change could not be completed." };
 }
 
-export function MutationError({ error }: { error: unknown }) {
+export function MutationError({
+  error,
+  uncertain,
+}: {
+  error: unknown;
+  uncertain?: boolean;
+}) {
   if (!error) return null;
-  const { title, detail } = mutationMessage(error);
+  const { title, detail } = mutationMessage(error, uncertain);
   return (
     <Alert variant="destructive">
       <CircleAlert />
