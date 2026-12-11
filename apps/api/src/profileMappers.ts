@@ -62,7 +62,7 @@ const upstreamShape = () =>
   );
 
 /** Proto enum value to its name; an unknown value is an upstream mismatch. */
-function nameOf<T extends string>(values: Enum, value: number): T {
+export function nameOf<T extends string>(values: Enum, value: number): T {
   const found = values[value];
   if (typeof found !== "string" || found === "UNRECOGNIZED") {
     throw upstreamShape();
@@ -70,7 +70,7 @@ function nameOf<T extends string>(values: Enum, value: number): T {
   return found as T;
 }
 
-function valueOf(values: Enum, name: string): number {
+export function valueOf(values: Enum, name: string): number {
   const found = values[name];
   if (typeof found !== "number") {
     throw new AppError(400, "VALIDATION_ERROR", "Unknown option value.");

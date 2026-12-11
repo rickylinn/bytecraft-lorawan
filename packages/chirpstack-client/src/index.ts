@@ -1,4 +1,5 @@
 import { ApplicationServiceClient } from "./generated/api/application.js";
+import { advancedClient } from "./advanced.js";
 import { deviceClient } from "./devices.js";
 import { DeviceProfileServiceClient } from "./generated/api/device_profile.js";
 import type { DeviceProfile } from "./generated/api/device_profile.js";
@@ -23,6 +24,7 @@ import { Transport } from "./transport.js";
 import type { ConnectionOptions, RequestOptions, Unary } from "./transport.js";
 
 export { DeviceOrder } from "./devices.js";
+export * from "./advanced.js";
 export type {
   Device,
   DeviceActivation,
@@ -178,6 +180,7 @@ export function createChirpStackClient(config: ConnectionOptions) {
   const gateways = transport.client(GatewayServiceClient);
   const applications = transport.client(ApplicationServiceClient);
   const devices = deviceClient(transport);
+  const advanced = advancedClient(transport);
   const profiles = transport.client(DeviceProfileServiceClient);
   const tenants = transport.client(TenantServiceClient);
   const users = transport.client(UserServiceClient);
@@ -680,6 +683,7 @@ export function createChirpStackClient(config: ConnectionOptions) {
             token,
           ),
         ...devices(token),
+        ...advanced(token),
         getDeviceProfile: (id: string, options: RequestOptions = {}) =>
           transport.unary(
             profiles.get.bind(profiles),

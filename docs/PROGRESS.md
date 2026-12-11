@@ -13,7 +13,7 @@ The fresh checkout contained the specification archive. No previous implementati
 | M6 Applications | Approved | Owner approved after manual review and final Linux amd64 CI passed. Squash-merged via PR #7 at `5a15c3c`. [M6 evidence](M6_VERIFICATION.md) |
 | M7 Devices | Approved | Owner approved M7 and ADRs 059–062 on 2026-12-11. Local arm64 and GitHub amd64 runtime suites pass. Squash-merged via PR #8. [M7 verification](M7_VERIFICATION.md) |
 | M8 Monitoring | Approved | Owner approved M8 and ADRs 063–066 on 2026-12-11. Local arm64 and GitHub amd64 runtime suites pass (run 48693755189). Squash-merged via PR #9. Physical gateway and radio traffic verification pending hardware testing. [M8 verification](M8_VERIFICATION.md) |
-| M9 Advanced parity | Pending | Multicast, relay and remaining actions |
+| M9 Advanced parity | Approved | Owner approved M9 and ADRs 067–070 on 2026-12-11. Multicast groups, relays, relay gateways and FUOTA cover all 33 RPCs. Local arm64 stack and GitHub amd64 Foundation (run 48701912035) passed. Squash-merged via PR #10. Radio, relay and mesh hardware verification is a named untested exception. [M9 verification](M9_VERIFICATION.md) |
 | M10 Release readiness | Pending | Both Docker modes and full acceptance |
 
 ## Initial coding-agent instruction

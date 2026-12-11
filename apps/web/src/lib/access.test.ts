@@ -153,7 +153,7 @@ test.each([
   expect(safeNext(value)).toBe(expected);
 });
 
-test("this build delivers the M8 dashboard and regions with the earlier pages", () => {
+test("this build delivers M9 relay gateways with the earlier pages", () => {
   expect(ids(visibleNavigation(me(true), A))).toEqual([
     "dashboard",
     "tenants",
@@ -161,6 +161,7 @@ test("this build delivers the M8 dashboard and regions with the earlier pages", 
     "regions",
     "overview",
     "gateways",
+    "relay-gateways",
     "device-profiles",
     "applications",
     "tenant-users",
@@ -174,6 +175,7 @@ test("this build delivers the M8 dashboard and regions with the earlier pages", 
     "regions",
     "overview",
     "gateways",
+    "relay-gateways",
     "device-profiles",
     "applications",
     "tenant-users",
@@ -187,6 +189,7 @@ test("this build delivers the M8 dashboard and regions with the earlier pages", 
     "regions",
     "overview",
     "gateways",
+    "relay-gateways",
     "device-profiles",
     "applications",
   ]);
@@ -198,6 +201,7 @@ test("this build delivers the M8 dashboard and regions with the earlier pages", 
     "regions",
     "overview",
     "gateways",
+    "relay-gateways",
     "device-profiles",
     "applications",
   ]);

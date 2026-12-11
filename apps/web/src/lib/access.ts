@@ -65,7 +65,7 @@ export type NavItem = {
   label: string;
   section: NavSection;
   /** Milestone that delivers the page; only delivered pages are rendered. */
-  milestone: "M2" | "M3" | "M4" | "M5" | "M6" | "M8";
+  milestone: "M2" | "M3" | "M4" | "M5" | "M6" | "M8" | "M9";
   path: (tenantId: string | undefined) => string | undefined;
   visible: (me: MeResponse, access: TenantAccess | undefined) => boolean;
 };
@@ -127,6 +127,15 @@ export const navigation: NavItem[] = [
     visible: inTenant,
   },
   {
+    id: "relay-gateways",
+    label: "Relay gateways",
+    section: "tenant",
+    milestone: "M9",
+    path: (t) => t && `/tenants/${t}/relay-gateways`,
+    // ChirpStack lists relay gateways to any tenant member.
+    visible: inTenant,
+  },
+  {
     id: "device-profiles",
     label: "Device profiles",
     section: "tenant",
@@ -183,6 +192,7 @@ export const DELIVERED = new Set<NavItem["milestone"]>([
   "M5",
   "M6",
   "M8",
+  "M9",
 ]);
 
 /** Items the user may see, limited to pages that exist in this build. */

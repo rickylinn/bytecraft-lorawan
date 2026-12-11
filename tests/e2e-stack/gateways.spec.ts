@@ -48,7 +48,9 @@ test("a gateway administrator registers, edits, certifies and deletes a gateway"
   const bodies = recordApiBodies(page);
   await signIn(page, users.gatewayAdmin);
   try {
-    await nav(page).getByRole("link", { name: "Gateways" }).click();
+    await nav(page)
+      .getByRole("link", { name: "Gateways", exact: true })
+      .click();
     await expect(page).toHaveURL(base);
     await expect(
       page.getByRole("link", { name: `lab-${fixture.tag}`, exact: true }),
@@ -143,7 +145,10 @@ test("a gateway administrator registers, edits, certifies and deletes a gateway"
     for (const line of body) expect(storage).not.toContain(line);
 
     // Search finds it by name; delete requires the typed ID.
-    await page.getByRole("link", { name: "Gateways" }).first().click();
+    await page
+      .getByRole("link", { name: "Gateways", exact: true })
+      .first()
+      .click();
     await page.getByLabel("Search gateways").fill(name);
     await page.getByRole("button", { name: "Search" }).click();
     await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
@@ -263,7 +268,7 @@ test("a read-only tenant user sees gateways but cannot change them @both", async
 }) => {
   await signIn(page, users.regular);
   const gateway = await seeded(page);
-  await nav(page).getByRole("link", { name: "Gateways" }).click();
+  await nav(page).getByRole("link", { name: "Gateways", exact: true }).click();
   await expect(page.getByRole("link", { name: "Add gateway" })).toHaveCount(0);
   await page.getByRole("link", { name: gateway.name, exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
