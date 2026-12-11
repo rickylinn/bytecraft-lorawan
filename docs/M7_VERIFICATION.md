@@ -15,7 +15,32 @@ Base `5a15c3c` includes the approved M6 squash merge. Development branch `milest
 
 ## Recorded checks
 
-GitHub and local final acceptance evidence will be recorded against the exact implementation checkpoint once the current runs finish.
+Implementation checkpoint `8986766`, Node 24.24.0 and pnpm 11.29.0.
+
+| Check | Outcome |
+|---|---|
+| `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` | Passed. The web JavaScript bundle is 890.37 kB minified and 263.48 kB gzip. The existing large-chunk warning remains. |
+| `pnpm test` | 100 unit tests passed, including four new BFF cases and the generated OpenAPI contract check. |
+| `pnpm test:e2e` | Two Chromium smoke tests passed. |
+| `docker compose -f compose.dev.yaml config --quiet` | Passed. |
+| `pnpm audit --audit-level moderate` | No known vulnerabilities reported. |
+| `sh infra/scripts/test-stack.sh` | Passed on Linux arm64. 47 real gRPC integration tests, 33 bundled browser tests and 19 standalone browser tests. Session restart invalidation, identical Bytecraft images, UDP listener, readiness recovery and service-log credential scans passed. |
+| GitHub Foundation on Linux amd64 | Pending draft PR and hosted execution. |
+
+The role cases use native DeviceService calls and concurrent browser BFF requests. Every role used its own logged-in JWT.
+
+| Role | In-scope device read | In-scope device write |
+|---|---|---|
+| Global administrator | Allowed | Allowed |
+| Tenant administrator | Allowed | Allowed |
+| Tenant device administrator | Allowed | Allowed |
+| Tenant gateway administrator | Denied without an application grant | Denied |
+| Regular tenant member | Denied without an application grant | Denied |
+| Read-only application assignee | Allowed for linked application | Denied |
+| Read-write application assignee | Allowed for linked application | Allowed for linked application |
+| Scoped device-profile assignee | Profile grant alone gives no device access | Denied |
+
+Foreign DevEUI reads, credential actions, device deletion and queue changes failed for tenant-scoped identities. The global administrator successfully accessed the foreign device through its true path and received 404 when substituting it in another application's path.
 
 ## Manual demo review
 
