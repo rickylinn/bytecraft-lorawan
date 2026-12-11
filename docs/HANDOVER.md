@@ -10,7 +10,7 @@ Last updated 2026-12-11.
 - M4 (gateway management): **Approved** with ADRs 043–047; squash-merged into `main` through PR #5. Physical gateway and radio traffic verification remain pending hardware testing. Evidence: [M4 verification](M4_VERIFICATION.md).
 - M5 (device profiles): **Approved** with ADRs 048–053; squash-merged into `main` through PR #6. Evidence: [M5 verification](M5_VERIFICATION.md).
 - M6 (applications and integrations): approved after manual review and final hosted acceptance, then squash-merged through PR #7 at `5a15c3c`. M7 and M8 were approved and squash-merged through PRs #8 and #9.
-- M9 (multicast, relays, relay gateways, FUOTA): in development on `milestone/m9-advanced`; not approved.
+- M9 (multicast, relays, relay gateways, FUOTA): **Approved** with ADRs 067–070; squash-merged into `main` through PR #10. Radio, relay and mesh paths remain named untested exceptions. Evidence: [M9 verification](M9_VERIFICATION.md).
 - Upstream: ChirpStack v4.20.2, source `fbdd5bf`, image digest pinned in `compose.yaml`.
 - Git identity: this checkout sets a repo-local `user.name`/`user.email` to the owner's GitHub noreply address. Keep commits on that identity.
 
@@ -93,7 +93,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-M8 is approved and squash-merged through PR #9 at `7c14f24`. M9 is in development on `milestone/m9-advanced` (see the M9 checkpoint below). The local regression passed. Draft PR #10 is open and hosted CI is being checked. The demo runs M9. M9 is Awaiting approval. Do not merge M9 or start M10 without explicit owner approval.
+M9 is approved (ADRs 067–070 confirmed) and squash-merged through PR #10. Local `main` matches `origin/main`. M10 requires separate owner approval before any work starts. The demo at http://127.0.0.1:3000 runs the approved M9 build; its downlink-generating controls must not be pressed without new approval.
 
 ## Local demo deployment
 
@@ -126,4 +126,4 @@ The owner authorized M9 on 2026-12-11 and set four binding decisions:
 3. The firmware limit is measured on the running server.
 4. Multicast keys are handled like M7 device keys.
 
-Branch `milestone/m9-advanced` starts at the M8 merge `7c14f24`. The typed adapter is `packages/chirpstack-client/src/advanced.ts`, and the BFF is `apps/api/src/routes/advanced.ts` (ADRs 067–070). The web pages are in `apps/web/src/features/advanced`: application Multicast groups, Relays and Firmware updates; tenant Relay gateways; device-list "Add to…" selection actions. The real gRPC suite (`advanced.integration.ts`) measured the firmware limits: 4,177,920 B accepted with a fixed timeout, and 655,360 B with a calculated Class C/DR3 timeout. Bytecraft caps images at 4,128,768 B. Draft PR #10 is open against `main`. The demo at http://127.0.0.1:3000 runs the M9 build (volumes kept). M9 must not be merged, and M10 must not start, without explicit owner approval.
+Branch `milestone/m9-advanced` starts at the M8 merge `7c14f24`. The typed adapter is `packages/chirpstack-client/src/advanced.ts`, and the BFF is `apps/api/src/routes/advanced.ts` (ADRs 067–070). The web pages are in `apps/web/src/features/advanced`: application Multicast groups, Relays and Firmware updates; tenant Relay gateways; device-list "Add to…" selection actions. The real gRPC suite (`advanced.integration.ts`) measured the firmware limits: 4,177,920 B accepted with a fixed timeout, and 655,360 B with a calculated Class C/DR3 timeout. Bytecraft caps images at 4,128,768 B. The demo at http://127.0.0.1:3000 runs the M9 build (volumes kept). The owner approved M9 and ADRs 067–070 on 2026-12-11; it is squash-merged through PR #10. M10 requires separate owner approval before any work starts.
