@@ -29,7 +29,9 @@ Node 24.24.0 and pnpm 11.29.0.
 | `docker compose -f compose.dev.yaml config --quiet` | Passed. |
 | `pnpm audit --audit-level moderate` | No known vulnerabilities reported. |
 
-Hosted Linux amd64 results are tracked on the draft PR.
+| GitHub Foundation on Linux amd64 | Passed on exact head `e1cda40` in draft PR #9 (run 48693755189, 4 min 38 s). |
+
+M8 is awaiting owner approval. The demo was rebuilt in place with the M8 images on 2026-12-11 (volumes kept).
 
 ## Manual demo review
 
