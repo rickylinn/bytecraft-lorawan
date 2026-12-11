@@ -417,3 +417,16 @@ F09 covers application search, pagination, CRUD, tags and metadata. F10 covers t
 | F12 keys and activation | Separate OTAA root-key and activation views, confirmed reveal, ABP session editor, nonce reset, random DevAddr, deactivation | T09 key/session round-trip and ordinary response redaction |
 | F13 queue | Post a typed payload, list pending state, flush or delete individual non-pending items, and read the next downlink counter estimate | T09 queue RPCs, scoped permissions and uncertain write |
 | F15/F16/F21 advanced memberships | Native device selections for multicast, relay and FUOTA | M9/T11 |
+
+### M8 implementation trace
+
+| Capability | Bytecraft workflow | Verification |
+|---|---|---|
+| F06 server dashboard | `/dashboard` for global administrators: device activity, never-seen counts, data-rate use and gateway online/offline from GetDevicesSummary/GetGatewaysSummary, with the server version from GetVersion | T10 summaries scope (admin, member, outsider) and browser landing |
+| F06 tenant dashboard | Tenant overview shows the same counts for the tenant, labelled as covering every application | T10 tenant scope; other tenant 403 |
+| F14 device metrics | Device Metrics tab: link quality (GetLinkMetrics) and profile measurements (GetMetrics) for 24 h, 31 d or 1 y | T10 metrics after a synthetic uplink |
+| F14 live frames and events | Gateway frames, device frames and device events over the bounded SSE bridge (ADR 064) | T10 stream denial per role, real items from a loopback Semtech UDP packet, cancellation; browser live view |
+| F17 global search | Header search (GlobalSearch) with keyboard navigation, linking to Bytecraft pages | T10 per-role result scope |
+| F18 system metadata | `/regions` and region detail (ListRegions/GetRegion); version for global administrators | T10 version admin-only; browser region detail |
+
+Pinned `key:value` search widens rather than filters a search and is not offered (ADR 065). Frames and events from physical gateways and radios were not exercised; stream evidence uses a synthetic packet sent to the lab gateway bridge on loopback. [M8 verification](M8_VERIFICATION.md)

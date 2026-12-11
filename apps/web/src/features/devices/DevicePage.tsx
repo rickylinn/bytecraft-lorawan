@@ -12,6 +12,8 @@ import { confirmed, useDeviceAction } from "./DeviceAction";
 import { DeviceQueuePanel } from "./DeviceQueuePanel";
 import { DeviceActivationPanel, DeviceKeysPanel } from "./DeviceSecurity";
 import { deviceQuery, useDeviceScope } from "./deviceQueries";
+import { DeviceMetrics } from "@/features/monitoring/DeviceMetrics";
+import { LiveLog } from "@/features/monitoring/LiveLog";
 
 export function DevicePage() {
   const scope = useDeviceScope();
@@ -111,6 +113,9 @@ function DeviceDetails({
           )}
           <TabsTrigger value="activation">Activation</TabsTrigger>
           <TabsTrigger value="queue">Downlink queue</TabsTrigger>
+          <TabsTrigger value="metrics">Metrics</TabsTrigger>
+          <TabsTrigger value="events">Events</TabsTrigger>
+          <TabsTrigger value="frames">LoRaWAN frames</TabsTrigger>
         </TabsList>
         <TabsContent value="details">
           <div className="grid gap-4 lg:grid-cols-2">
@@ -211,6 +216,26 @@ function DeviceDetails({
         </TabsContent>
         <TabsContent value="queue">
           <DeviceQueuePanel scope={scope} />
+        </TabsContent>
+        <TabsContent value="metrics">
+          <DeviceMetrics path={scope.path} />
+        </TabsContent>
+        {/* Inactive tabs unmount, so a live view runs only while it is shown. */}
+        <TabsContent value="events">
+          <LiveLog
+            path={`${scope.path}/events/stream`}
+            title="Device events"
+            description="Uplink, join, acknowledgement, status and log events as ChirpStack emits them, starting with its recent history."
+            emptyText="Waiting for events from this device."
+          />
+        </TabsContent>
+        <TabsContent value="frames">
+          <LiveLog
+            path={`${scope.path}/frames/stream`}
+            title="LoRaWAN frames"
+            description="Uplink and downlink frames for this device, decoded by ChirpStack. Encrypted payloads stay encrypted."
+            emptyText="Waiting for frames from this device."
+          />
         </TabsContent>
       </Tabs>
     </>

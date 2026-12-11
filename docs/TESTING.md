@@ -60,3 +60,8 @@ The full test-stack suite covers application roles, duplicate races, integration
 ## M7 device regression
 
 T09 uses disabled synthetic devices in the disposable pinned stack. DeviceService covers role and concurrent JWT cases across two tenants, OTAA root keys, ABP sessions and a real codec-backed queue. The browser suite checks registration and profile assignment, ordinary response redaction, explicit reveals, scoped authorization, queue semantics and uncertain writes. Dynamic credential markers are scanned in both API and web logs. Playwright failure page snapshots are disabled because they can include password-field values. RF delivery and physical-device behavior require separate authorized hardware evidence.
+
+## M8 monitoring regression
+
+T10 runs in the disposable pinned stack. The real gRPC suite checks dashboard summaries, search and version per role, refuses device and gateway streams to users without access, and cancels streams. It also sends one synthetic LoRaWAN 1.0.x ABP uplink as a Semtech UDP packet to the lab gateway bridge on loopback (`packages/chirpstack-client/src/fixtures/uplink.ts`, AES-CMAC per RFC 4493 with random disposable keys). The test checks that ChirpStack's own gateway frames, device frames, `up` event and device metrics reflect it, and that no key appears in a body. The browser suite covers the admin dashboard, tenant counts, scoped search, region detail, live views (start, stop, replay) and metrics, with leak checks on every API response. The bridge itself is unit-tested for limits, expiry, permission loss, sign-out, truncation and upstream cancellation. Physical gateways and radio traffic are not used.
+

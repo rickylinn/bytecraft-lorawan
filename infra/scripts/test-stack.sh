@@ -93,6 +93,10 @@ export BYTECRAFT_M1_LAB_GRPC
 BYTECRAFT_M1_LAB_GRPC=$(bundled port chirpstack 8080)
 export BYTECRAFT_M1_LAB_TLS
 BYTECRAFT_M1_LAB_TLS=$(bundled port tls-fixture 8443 | sed 's/^127\.0\.0\.1:/localhost:/')
+# Loopback-only UDP port of the lab gateway bridge: the M8 suite sends one
+# synthetic Semtech PUSH_DATA so ChirpStack produces real frames and events.
+export BYTECRAFT_M1_LAB_UDP
+BYTECRAFT_M1_LAB_UDP=$(bundled port gateway-bridge 1700 --protocol udp)
 pnpm test:integration
 
 bundled_web=$(bundled port web 8080)

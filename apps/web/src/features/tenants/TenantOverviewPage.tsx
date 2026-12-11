@@ -20,6 +20,7 @@ import { roleLabels, tenantAccess, tenantCapabilities } from "@/lib/access";
 import { tenantQuery, useMe } from "@/lib/queries";
 import { formatTimestamp } from "@/lib/utils";
 import { PageSkeleton, QueryFailure } from "@/features/status/states";
+import { NetworkSummary } from "@/features/monitoring/NetworkSummary";
 import { PageHeader } from "@/features/shell/PageHeader";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -163,6 +164,9 @@ export function TenantOverviewPage() {
           </div>
         }
       />
+      <div className="mb-6">
+        <NetworkSummary tenantId={data.id} />
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>

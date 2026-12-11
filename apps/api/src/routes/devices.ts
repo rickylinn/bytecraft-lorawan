@@ -70,7 +70,8 @@ async function application(
     throw notFound("application");
 }
 
-async function device(
+/** Loads a device only when it belongs to the path's application. */
+export async function device(
   user: ChirpStackUser,
   path: DeviceScope,
   options: RequestOptions,

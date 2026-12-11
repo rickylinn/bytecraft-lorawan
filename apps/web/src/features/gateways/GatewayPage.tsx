@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LiveLog } from "@/features/monitoring/LiveLog";
 import {
   Card,
   CardContent,
@@ -264,8 +266,25 @@ export function GatewayPage() {
             </AlertDescription>
           </Alert>
         )}
-        <GatewayMetrics tenantId={tenantId} gatewayId={data.gatewayId} />
-        <GatewayDutyCycle tenantId={tenantId} gatewayId={data.gatewayId} />
+        <Tabs defaultValue="metrics">
+          <TabsList aria-label="Gateway diagnostics">
+            <TabsTrigger value="metrics">Metrics</TabsTrigger>
+            <TabsTrigger value="frames">LoRaWAN frames</TabsTrigger>
+          </TabsList>
+          <TabsContent value="metrics" className="space-y-4">
+            <GatewayMetrics tenantId={tenantId} gatewayId={data.gatewayId} />
+            <GatewayDutyCycle tenantId={tenantId} gatewayId={data.gatewayId} />
+          </TabsContent>
+          {/* Inactive tabs unmount, so the live view runs only while shown. */}
+          <TabsContent value="frames">
+            <LiveLog
+              path={`${gatewayPath(tenantId, data.gatewayId)}/frames/stream`}
+              title="LoRaWAN frames"
+              description="Frames this gateway received or sent, as ChirpStack logs them, starting with its recent history. They can include devices of other tenants that are in radio range."
+              emptyText="Waiting for frames from this gateway."
+            />
+          </TabsContent>
+        </Tabs>
       </div>
     </>
   );

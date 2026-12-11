@@ -15,6 +15,8 @@ import { RequireAuth } from "@/features/auth/RequireAuth";
 import { AppShell } from "@/features/shell/AppShell";
 import { NotFound } from "@/features/status/states";
 import { HomeRedirect } from "@/features/tenants/HomeRedirect";
+import { DashboardPage } from "@/features/monitoring/DashboardPage";
+import { RegionPage, RegionsPage } from "@/features/monitoring/RegionsPage";
 import { TenantOverviewPage } from "@/features/tenants/TenantOverviewPage";
 import { TenantsPage } from "@/features/tenants/TenantsPage";
 import { TenantFormPage } from "@/features/tenants/TenantFormPage";
@@ -73,6 +75,9 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <HomeRedirect /> },
+          { path: "dashboard", element: <DashboardPage /> },
+          { path: "regions", element: <RegionsPage /> },
+          { path: "regions/:regionId", element: <RegionPage /> },
           { path: "tenants", element: <TenantsPage /> },
           { path: "tenants/new", element: <TenantFormPage /> },
           { path: "tenants/:tenantId", element: <TenantOverviewPage /> },

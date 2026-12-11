@@ -65,7 +65,7 @@ export type NavItem = {
   label: string;
   section: NavSection;
   /** Milestone that delivers the page; only delivered pages are rendered. */
-  milestone: "M2" | "M3" | "M4" | "M5" | "M6";
+  milestone: "M2" | "M3" | "M4" | "M5" | "M6" | "M8";
   path: (tenantId: string | undefined) => string | undefined;
   visible: (me: MeResponse, access: TenantAccess | undefined) => boolean;
 };
@@ -75,6 +75,15 @@ const inTenant = (_me: MeResponse, access: TenantAccess | undefined) =>
   Boolean(access && (access.member || access.globalAdmin));
 
 export const navigation: NavItem[] = [
+  {
+    id: "dashboard",
+    label: "Network dashboard",
+    section: "workspace",
+    milestone: "M8",
+    path: () => "/dashboard",
+    // Server-wide summaries are IsAdmin upstream.
+    visible: (me) => me.user.isAdmin,
+  },
   {
     id: "tenants",
     label: "Tenants",
@@ -92,6 +101,15 @@ export const navigation: NavItem[] = [
     // Global profiles and the vendor catalog are readable by every user.
     visible: always,
   },
+  {
+    id: "regions",
+    label: "Regions",
+    section: "workspace",
+    milestone: "M8",
+    path: () => "/regions",
+    visible: always,
+  },
+
   {
     id: "overview",
     label: "Overview",
@@ -164,6 +182,7 @@ export const DELIVERED = new Set<NavItem["milestone"]>([
   "M4",
   "M5",
   "M6",
+  "M8",
 ]);
 
 /** Items the user may see, limited to pages that exist in this build. */
