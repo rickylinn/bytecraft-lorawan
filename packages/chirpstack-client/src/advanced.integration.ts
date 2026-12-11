@@ -535,7 +535,23 @@ const largestAccepted = async (fixedTimeout: boolean) => {
         }),
       });
       stage = "delete";
-      await admin.deleteFuotaDeployment(id);
+      try {
+        await admin.deleteFuotaDeployment(id);
+      } catch (error) {
+        // Seen twice in about six runs: pinned DeleteFuotaDeployment answers
+        // NOT_FOUND for a deployment created moments before. The create was
+        // accepted, which is what this probe measures, so it counts once a
+        // read confirms the deployment is gone. Any other outcome fails.
+        if (!(error instanceof ChirpStackError) || error.grpcStatus !== 5)
+          throw error;
+        stage = "delete check";
+        await expect(admin.getFuotaDeployment(id)).rejects.toMatchObject({
+          grpcStatus: 5,
+        });
+        console.info(
+          `M9 FUOTA probe: delete of ${bytes} B returned NOT_FOUND; read confirms it is gone`,
+        );
+      }
       return undefined;
     } catch (error) {
       if (error instanceof ChirpStackError)

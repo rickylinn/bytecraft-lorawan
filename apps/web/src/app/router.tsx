@@ -1,52 +1,27 @@
-import { DeviceFormPage } from "@/features/devices/DeviceFormPage";
-import { DevicePage } from "@/features/devices/DevicePage";
-import { DevicesPage } from "@/features/devices/DevicesPage";
+import type { ComponentType } from "react";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createBrowserRouter } from "react-router";
 import { ApiError, setCsrfToken } from "@/lib/api";
-import { ApplicationsPage } from "@/features/applications/ApplicationsPage";
-import { ApplicationPage } from "@/features/applications/ApplicationPage";
-import { ApplicationFormPage } from "@/features/applications/ApplicationFormPage";
-import { IntegrationsPage } from "@/features/applications/IntegrationsPage";
-import { IntegrationPage } from "@/features/applications/IntegrationPage";
-import { FuotaDeploymentPage } from "@/features/advanced/FuotaDeploymentPage";
-import { FuotaDeploymentsPage } from "@/features/advanced/FuotaDeploymentsPage";
-import { FuotaFormPage } from "@/features/advanced/FuotaFormPage";
-import { MulticastGroupFormPage } from "@/features/advanced/MulticastGroupFormPage";
-import { MulticastGroupPage } from "@/features/advanced/MulticastGroupPage";
-import { MulticastGroupsPage } from "@/features/advanced/MulticastGroupsPage";
-import {
-  RelayGatewayPage,
-  RelayGatewaysPage,
-} from "@/features/advanced/RelayGatewaysPage";
-import { RelayPage, RelaysPage } from "@/features/advanced/RelaysPage";
-import { AccountPage } from "@/features/account/AccountPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { AppShell } from "@/features/shell/AppShell";
 import { NotFound } from "@/features/status/states";
 import { HomeRedirect } from "@/features/tenants/HomeRedirect";
-import { DashboardPage } from "@/features/monitoring/DashboardPage";
-import { RegionPage, RegionsPage } from "@/features/monitoring/RegionsPage";
-import { TenantOverviewPage } from "@/features/tenants/TenantOverviewPage";
-import { TenantsPage } from "@/features/tenants/TenantsPage";
-import { TenantFormPage } from "@/features/tenants/TenantFormPage";
-import { TenantUsersPage } from "@/features/tenant-users/TenantUsersPage";
-import { TenantUserPage } from "@/features/tenant-users/TenantUserPage";
-import { ApiKeysPage } from "@/features/api-keys/ApiKeysPage";
-import { UsersPage } from "@/features/users/UsersPage";
-import { UserCreatePage } from "@/features/users/UserCreatePage";
-import { UserPage } from "@/features/users/UserPage";
-import { GatewaysPage } from "@/features/gateways/GatewaysPage";
-import { GatewayFormPage } from "@/features/gateways/GatewayFormPage";
-import { GatewayPage } from "@/features/gateways/GatewayPage";
-import { ProfilesPage } from "@/features/device-profiles/ProfilesPage";
-import { ProfilePage } from "@/features/device-profiles/ProfilePage";
-import {
-  LibraryPage,
-  VendorPage,
-  VendorsPage,
-} from "@/features/device-profiles/LibraryPage";
+
+/**
+ * Loads a page's code when its route is first visited, so the initial bundle
+ * holds only the shell and sign-in (M10 performance budget, ADR 073).
+ */
+function page<M>(
+  load: () => Promise<M>,
+  name: keyof M,
+  props: Record<string, unknown> = {},
+) {
+  return async () => {
+    const Page = (await load())[name] as ComponentType<Record<string, unknown>>;
+    return { Component: () => <Page {...props} /> };
+  };
+}
 
 /** A 401 anywhere means the session is gone: drop all identity data. */
 function onApiError(error: unknown) {
@@ -86,156 +61,359 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <HomeRedirect /> },
-          { path: "dashboard", element: <DashboardPage /> },
-          { path: "regions", element: <RegionsPage /> },
-          { path: "regions/:regionId", element: <RegionPage /> },
-          { path: "tenants", element: <TenantsPage /> },
-          { path: "tenants/new", element: <TenantFormPage /> },
-          { path: "tenants/:tenantId", element: <TenantOverviewPage /> },
-          { path: "tenants/:tenantId/edit", element: <TenantFormPage /> },
-          { path: "tenants/:tenantId/users", element: <TenantUsersPage /> },
+          {
+            path: "dashboard",
+            lazy: page(
+              () => import("@/features/monitoring/DashboardPage"),
+              "DashboardPage",
+            ),
+          },
+          {
+            path: "regions",
+            lazy: page(
+              () => import("@/features/monitoring/RegionsPage"),
+              "RegionsPage",
+            ),
+          },
+          {
+            path: "regions/:regionId",
+            lazy: page(
+              () => import("@/features/monitoring/RegionsPage"),
+              "RegionPage",
+            ),
+          },
+          {
+            path: "tenants",
+            lazy: page(
+              () => import("@/features/tenants/TenantsPage"),
+              "TenantsPage",
+            ),
+          },
+          {
+            path: "tenants/new",
+            lazy: page(
+              () => import("@/features/tenants/TenantFormPage"),
+              "TenantFormPage",
+            ),
+          },
+          {
+            path: "tenants/:tenantId",
+            lazy: page(
+              () => import("@/features/tenants/TenantOverviewPage"),
+              "TenantOverviewPage",
+            ),
+          },
+          {
+            path: "tenants/:tenantId/edit",
+            lazy: page(
+              () => import("@/features/tenants/TenantFormPage"),
+              "TenantFormPage",
+            ),
+          },
+          {
+            path: "tenants/:tenantId/users",
+            lazy: page(
+              () => import("@/features/tenant-users/TenantUsersPage"),
+              "TenantUsersPage",
+            ),
+          },
           {
             path: "tenants/:tenantId/users/:userId",
-            element: <TenantUserPage />,
+            lazy: page(
+              () => import("@/features/tenant-users/TenantUserPage"),
+              "TenantUserPage",
+            ),
           },
-          { path: "tenants/:tenantId/api-keys", element: <ApiKeysPage /> },
-          { path: "tenants/:tenantId/gateways", element: <GatewaysPage /> },
+          {
+            path: "tenants/:tenantId/api-keys",
+            lazy: page(
+              () => import("@/features/api-keys/ApiKeysPage"),
+              "ApiKeysPage",
+            ),
+          },
+          {
+            path: "tenants/:tenantId/gateways",
+            lazy: page(
+              () => import("@/features/gateways/GatewaysPage"),
+              "GatewaysPage",
+            ),
+          },
           {
             path: "tenants/:tenantId/gateways/new",
-            element: <GatewayFormPage />,
+            lazy: page(
+              () => import("@/features/gateways/GatewayFormPage"),
+              "GatewayFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/gateways/:gatewayId",
-            element: <GatewayPage />,
+            lazy: page(
+              () => import("@/features/gateways/GatewayPage"),
+              "GatewayPage",
+            ),
           },
           {
             path: "tenants/:tenantId/gateways/:gatewayId/edit",
-            element: <GatewayFormPage />,
+            lazy: page(
+              () => import("@/features/gateways/GatewayFormPage"),
+              "GatewayFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/device-profiles",
-            element: <ProfilesPage />,
+            lazy: page(
+              () => import("@/features/device-profiles/ProfilesPage"),
+              "ProfilesPage",
+            ),
           },
           {
             path: "tenants/:tenantId/device-profiles/new",
-            element: <ProfilePage />,
+            lazy: page(
+              () => import("@/features/device-profiles/ProfilePage"),
+              "ProfilePage",
+            ),
           },
           {
             path: "tenants/:tenantId/device-profiles/templates",
-            element: <LibraryPage />,
+            lazy: page(
+              () => import("@/features/device-profiles/LibraryPage"),
+              "LibraryPage",
+            ),
           },
           {
             path: "tenants/:tenantId/device-profiles/:profileId",
-            element: <ProfilePage />,
+            lazy: page(
+              () => import("@/features/device-profiles/ProfilePage"),
+              "ProfilePage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications",
-            element: <ApplicationsPage />,
+            lazy: page(
+              () => import("@/features/applications/ApplicationsPage"),
+              "ApplicationsPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/new",
-            element: <ApplicationFormPage />,
+            lazy: page(
+              () => import("@/features/applications/ApplicationFormPage"),
+              "ApplicationFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId",
-            element: <ApplicationPage />,
+            lazy: page(
+              () => import("@/features/applications/ApplicationPage"),
+              "ApplicationPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/edit",
-            element: <ApplicationFormPage />,
+            lazy: page(
+              () => import("@/features/applications/ApplicationFormPage"),
+              "ApplicationFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/devices",
-            element: <DevicesPage />,
+            lazy: page(
+              () => import("@/features/devices/DevicesPage"),
+              "DevicesPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/devices/new",
-            element: <DeviceFormPage />,
+            lazy: page(
+              () => import("@/features/devices/DeviceFormPage"),
+              "DeviceFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/devices/:devEui",
-            element: <DevicePage />,
+            lazy: page(
+              () => import("@/features/devices/DevicePage"),
+              "DevicePage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/devices/:devEui/edit",
-            element: <DeviceFormPage />,
+            lazy: page(
+              () => import("@/features/devices/DeviceFormPage"),
+              "DeviceFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/integrations",
-            element: <IntegrationsPage />,
+            lazy: page(
+              () => import("@/features/applications/IntegrationsPage"),
+              "IntegrationsPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/integrations/:kind",
-            element: <IntegrationPage />,
+            lazy: page(
+              () => import("@/features/applications/IntegrationPage"),
+              "IntegrationPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/integrations/:kind/new",
-            element: <IntegrationPage create />,
+            lazy: page(
+              () => import("@/features/applications/IntegrationPage"),
+              "IntegrationPage",
+              { create: true },
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/multicast-groups",
-            element: <MulticastGroupsPage />,
+            lazy: page(
+              () => import("@/features/advanced/MulticastGroupsPage"),
+              "MulticastGroupsPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/multicast-groups/new",
-            element: <MulticastGroupFormPage />,
+            lazy: page(
+              () => import("@/features/advanced/MulticastGroupFormPage"),
+              "MulticastGroupFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/multicast-groups/:groupId",
-            element: <MulticastGroupPage />,
+            lazy: page(
+              () => import("@/features/advanced/MulticastGroupPage"),
+              "MulticastGroupPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/multicast-groups/:groupId/edit",
-            element: <MulticastGroupFormPage />,
+            lazy: page(
+              () => import("@/features/advanced/MulticastGroupFormPage"),
+              "MulticastGroupFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/relays",
-            element: <RelaysPage />,
+            lazy: page(
+              () => import("@/features/advanced/RelaysPage"),
+              "RelaysPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/relays/:relayDevEui",
-            element: <RelayPage />,
+            lazy: page(
+              () => import("@/features/advanced/RelaysPage"),
+              "RelayPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/fuota",
-            element: <FuotaDeploymentsPage />,
+            lazy: page(
+              () => import("@/features/advanced/FuotaDeploymentsPage"),
+              "FuotaDeploymentsPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/fuota/new",
-            element: <FuotaFormPage />,
+            lazy: page(
+              () => import("@/features/advanced/FuotaFormPage"),
+              "FuotaFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/fuota/:deploymentId",
-            element: <FuotaDeploymentPage />,
+            lazy: page(
+              () => import("@/features/advanced/FuotaDeploymentPage"),
+              "FuotaDeploymentPage",
+            ),
           },
           {
             path: "tenants/:tenantId/applications/:applicationId/fuota/:deploymentId/edit",
-            element: <FuotaFormPage />,
+            lazy: page(
+              () => import("@/features/advanced/FuotaFormPage"),
+              "FuotaFormPage",
+            ),
           },
           {
             path: "tenants/:tenantId/relay-gateways",
-            element: <RelayGatewaysPage />,
+            lazy: page(
+              () => import("@/features/advanced/RelayGatewaysPage"),
+              "RelayGatewaysPage",
+            ),
           },
           {
             path: "tenants/:tenantId/relay-gateways/:relayId",
-            element: <RelayGatewayPage />,
+            lazy: page(
+              () => import("@/features/advanced/RelayGatewaysPage"),
+              "RelayGatewayPage",
+            ),
           },
-          { path: "device-profiles/global", element: <LibraryPage /> },
-          { path: "device-profiles/global/new", element: <ProfilePage /> },
+          {
+            path: "device-profiles/global",
+            lazy: page(
+              () => import("@/features/device-profiles/LibraryPage"),
+              "LibraryPage",
+            ),
+          },
+          {
+            path: "device-profiles/global/new",
+            lazy: page(
+              () => import("@/features/device-profiles/ProfilePage"),
+              "ProfilePage",
+            ),
+          },
           {
             path: "device-profiles/global/:profileId",
-            element: <ProfilePage />,
+            lazy: page(
+              () => import("@/features/device-profiles/ProfilePage"),
+              "ProfilePage",
+            ),
           },
-          { path: "device-profiles/catalog", element: <VendorsPage /> },
+          {
+            path: "device-profiles/catalog",
+            lazy: page(
+              () => import("@/features/device-profiles/LibraryPage"),
+              "VendorsPage",
+            ),
+          },
           {
             path: "device-profiles/catalog/:vendorId",
-            element: <VendorPage />,
+            lazy: page(
+              () => import("@/features/device-profiles/LibraryPage"),
+              "VendorPage",
+            ),
           },
-          { path: "admin/users", element: <UsersPage /> },
-          { path: "admin/users/new", element: <UserCreatePage /> },
-          { path: "admin/users/:userId", element: <UserPage /> },
-          { path: "admin/api-keys", element: <ApiKeysPage global /> },
-          { path: "account", element: <AccountPage /> },
+          {
+            path: "admin/users",
+            lazy: page(() => import("@/features/users/UsersPage"), "UsersPage"),
+          },
+          {
+            path: "admin/users/new",
+            lazy: page(
+              () => import("@/features/users/UserCreatePage"),
+              "UserCreatePage",
+            ),
+          },
+          {
+            path: "admin/users/:userId",
+            lazy: page(() => import("@/features/users/UserPage"), "UserPage"),
+          },
+          {
+            path: "admin/api-keys",
+            lazy: page(
+              () => import("@/features/api-keys/ApiKeysPage"),
+              "ApiKeysPage",
+              { global: true },
+            ),
+          },
+          {
+            path: "account",
+            lazy: page(
+              () => import("@/features/account/AccountPage"),
+              "AccountPage",
+            ),
+          },
           { path: "*", element: <NotFound /> },
         ],
       },

@@ -69,3 +69,17 @@ T10 runs in the disposable pinned stack. The real gRPC suite checks dashboard su
 ## M9 multicast, relay and FUOTA regression
 
 T11/T17 run in the disposable pinned stack (`packages/chirpstack-client/src/advanced.integration.ts`, `tests/e2e-stack/advanced.spec.ts`). The real gRPC suite exercises every MulticastGroupService, RelayService, relay-gateway and FuotaService RPC, with eight identities across two tenants. It checks the role matrix for each write and read and confirms that members stay in the group's application and tenant. It also checks that queue writes are refused to application write links, that a relay cannot relay for a foreign or non-relay device, and that a FUOTA deployment starts once and refuses edits afterwards. A probe measures the firmware limits on the running server (ADR 069). Multicast enqueue/flush and FUOTA start run only here: the lab gateways never connect, so nothing is transmitted (ADR 070). The browser suite covers confirmed key reveal with checks of the DOM, API responses and storage, membership from the group page and from the device list, typed-name queue and start confirmations, image upload with size and digest read-back, and read-only views. Relay forwarding, relay gateway reports and radio delivery of multicast and FUOTA need hardware and are named untested exceptions (ADR 068, ADR 070).
+
+## M10 release regression
+
+The full stack run (`infra/scripts/test-stack.sh`) is the release regression (T01–T17). It installs both deployment modes fresh from new volumes and secrets, then runs every real gRPC suite and every browser spec. Two specs are added:
+- `accessibility.spec.ts` checks WCAG 2.0–2.2 A/AA rules with axe-core on the main pages in both themes, device tabs, an open dialog and the phone layout, and walks the keyboard path through sign-in and the skip link (ADR 072).
+- `security.spec.ts` covers markup in names rendered as text, a member removed mid-session losing access at once, and browser storage that holds only the theme choice.
+
+`infra/scripts/performance.mjs` (T15, ADR 073) measures a 1,000-device synthetic fleet through the bundled web entrance, prints p50/p95/p99 per endpoint, and fails on errors or a p95 over 1 s. The script records the API's memory before and after.
+
+Release procedures are rehearsed outside the test stack with disposable projects:
+- `build-release.sh` builds the versioned images and archive;
+- `rehearse-upgrade.sh <previous commit>` covers install, backup, upgrade, rollback and restore (ADR 074).
+
+Image findings come from `docker scout cves` against the built images and the pinned upstream digests. The [release readiness report](RELEASE_READINESS.md) records the results.

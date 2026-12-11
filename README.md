@@ -35,7 +35,7 @@ For the local development image, run `docker compose -f compose.dev.yaml up -d -
 
 ## Deployment
 
-The M1 deployment supports a [bundled ChirpStack stack and an existing TLS gRPC server](docs/DOCKER_SPEC.md). Use the M1 verification guide to reproduce role, transport and deployment checks locally. [M1 verification](docs/M1_VERIFICATION.md)
+Release candidate 0.1.0-rc.1 supports ChirpStack v4.20.2 in two modes: a bundled ChirpStack stack, or an existing ChirpStack server reached over TLS gRPC. The [operator guide](docs/OPERATOR_GUIDE.md) covers building the versioned images, installation, remote access, backup, restore, upgrade and rollback. The [release readiness report](docs/RELEASE_READINESS.md) records the evidence, the supported platforms and the known limits.
 
 ## Documents
 
@@ -50,6 +50,9 @@ The M1 deployment supports a [bundled ChirpStack stack and an existing TLS gRPC 
 | docs/UI_SPEC.md | UI design, navigation and workflows |
 | docs/SECURITY.md | Identity, permissions and secret handling |
 | docs/DOCKER_SPEC.md | Both deployment modes and operations |
+| docs/OPERATOR_GUIDE.md | Install, configure, back up, upgrade and troubleshoot |
+| docs/RELEASE_READINESS.md | Release evidence, supported platforms and known limits |
+| docs/LICENSING_REVIEW.md | Dependency licenses and distribution decisions |
 | docs/TESTING.md | Testing and acceptance evidence |
 | docs/MVP_PLAN.md | Ordered development milestones |
 | docs/DECISIONS.md | Decision register and open questions |

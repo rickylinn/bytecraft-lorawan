@@ -18,3 +18,5 @@ test-results/
 *.log
 
 /packages/chirpstack-client/src/generated/
+/release/
+/backups/

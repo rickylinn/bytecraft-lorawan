@@ -1,18 +1,24 @@
 services:
   web:
-    image: bytecraft-web:local
+    image: "bytecraft-web:${BYTECRAFT_IMAGE_TAG:-local}"
     build:
       context: ..
       target: web
+      args:
+        BYTECRAFT_VERSION: "${BYTECRAFT_VERSION:-0.0.0-local}"
+        BYTECRAFT_REVISION: "${BYTECRAFT_REVISION:-unknown}"
     ports:
       - "${BYTECRAFT_WEB_BIND:-127.0.0.1:3000}:8080"
     init: true
     restart: unless-stopped
   api:
-    image: bytecraft-api:local
+    image: "bytecraft-api:${BYTECRAFT_IMAGE_TAG:-local}"
     build:
       context: ..
       target: api
+      args:
+        BYTECRAFT_VERSION: "${BYTECRAFT_VERSION:-0.0.0-local}"
+        BYTECRAFT_REVISION: "${BYTECRAFT_REVISION:-unknown}"
     environment:
       BYTECRAFT_API_HOST: 0.0.0.0
       CHIRPSTACK_RPC_TIMEOUT_MS: "${CHIRPSTACK_RPC_TIMEOUT_MS:-5000}"

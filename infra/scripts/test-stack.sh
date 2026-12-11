@@ -114,6 +114,13 @@ for spec in tests/e2e-stack/*.spec.ts; do
     BYTECRAFT_STACK_WEB="http://$bundled_web" pnpm exec playwright test -c playwright.stack.config.ts "$spec"
     fresh_bundled_api
 done
+# T15 baseline (ADR 073): a synthetic fleet measured through the bundled web
+# entrance, with the API's memory before and after.
+api_memory() { docker stats --no-stream --format '{{.MemUsage}}' "$(bundled ps -q api)"; }
+printf 'API memory before the performance baseline: %s\n' "$(api_memory)"
+BYTECRAFT_STACK_WEB="http://$bundled_web" node infra/scripts/performance.mjs
+printf 'API memory after the performance baseline: %s\n' "$(api_memory)"
+fresh_bundled_api
 for spec in tests/e2e-stack/*.spec.ts; do
     grep -q '@both' "$spec" || continue
     BYTECRAFT_STACK_WEB="http://$standalone_web" pnpm exec playwright test -c playwright.stack.config.ts "$spec" --grep @both
