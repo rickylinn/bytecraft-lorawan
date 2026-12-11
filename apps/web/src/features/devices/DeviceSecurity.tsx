@@ -347,13 +347,17 @@ export function DeviceActivationPanel({
               <dd>{activation.fCntUp}</dd>
             </div>
             <div>
-              <dt className="font-medium">Network downlink counter</dt>
+              <dt className="font-medium">
+                {is11 ? "Network downlink counter" : "Downlink frame counter"}
+              </dt>
               <dd>{activation.nFCntDown}</dd>
             </div>
-            <div>
-              <dt className="font-medium">Application downlink counter</dt>
-              <dd>{activation.aFCntDown}</dd>
-            </div>
+            {is11 && (
+              <div>
+                <dt className="font-medium">Application downlink counter</dt>
+                <dd>{activation.aFCntDown}</dd>
+              </div>
+            )}
           </dl>
         ) : (
           <p className="text-sm">There is no active session.</p>
@@ -485,7 +489,7 @@ function ActivationEditor({
       fNwkSIntKey: is11 ? data.get("fNwkSIntKey") : network,
       fCntUp: Number(data.get("fCntUp")),
       nFCntDown: Number(data.get("nFCntDown")),
-      aFCntDown: Number(data.get("aFCntDown")),
+      aFCntDown: Number(data.get(is11 ? "aFCntDown" : "nFCntDown")),
     });
     if (!parsed.success) {
       setValidation(
@@ -580,8 +584,13 @@ function ActivationEditor({
       {(
         [
           ["fCntUp", "Uplink frame counter"],
-          ["nFCntDown", "Network downlink counter"],
-          ["aFCntDown", "Application downlink counter"],
+          [
+            "nFCntDown",
+            is11 ? "Network downlink counter" : "Downlink frame counter",
+          ],
+          ...(is11
+            ? ([["aFCntDown", "Application downlink counter"]] as const)
+            : []),
         ] as const
       ).map(([key, label]) => (
         <Field id={`abp-${key}`} label={label} key={key}>

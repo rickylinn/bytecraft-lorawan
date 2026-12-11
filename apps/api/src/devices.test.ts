@@ -31,7 +31,7 @@ async function fixture() {
     joinEui: "0000000000000000",
     skipFcntCheck: false,
     isDisabled: true,
-    tags: { site: "dock" },
+    tags: { site: "dock", legacy: "z".repeat(256) },
     variables: { preserved: variable, replace: "old" },
   };
   const user = {
@@ -182,7 +182,7 @@ test("concurrent patches preserve unrelated fields and merge write-only variable
     expect([a.statusCode, b.statusCode]).toEqual([204, 204]);
     const updated = user.updateDevice.mock.calls.at(-1)?.[0];
     expect(updated?.description).toBe("Updated");
-    expect(updated?.tags).toEqual({ site: "dock" });
+    expect(updated?.tags).toEqual({ site: "dock", legacy: "z".repeat(256) });
     expect(updated?.variables.preserved === variable).toBe(true);
     expect(updated?.variables.replace).toBe("new");
     expect(

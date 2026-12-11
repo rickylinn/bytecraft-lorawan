@@ -1195,6 +1195,9 @@ export type DeviceList = z.infer<typeof deviceList>;
 
 export const deviceDetail = z.object({
   ...deviceFields,
+  name: z.string(),
+  description: z.string(),
+  tags: z.record(z.string(), z.string()),
   devEui,
   applicationId: uuid,
   variableNames: z.array(z.string()),

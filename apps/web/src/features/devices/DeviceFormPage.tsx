@@ -85,7 +85,6 @@ function MapEditor({
             placeholder="Name"
             value={row.key}
             maxLength={100}
-            required
             onChange={(event) => edit(row.id, "key", event.target.value)}
           />
           <Input
@@ -195,42 +194,38 @@ function DeviceForm({
     event.preventDefault();
     if (action.busy) return;
     const form = new FormData(event.currentTarget);
-    const tagValues = readRows(tags);
-    const variableValues = readRows(variables);
-    if (!tagValues || !variableValues) {
+    const tagsChanged =
+      JSON.stringify(tags.map(({ key, value }) => [key, value])) !==
+      JSON.stringify(Object.entries(entry?.tags ?? {}));
+    const tagValues = tagsChanged ? readRows(tags) : (entry?.tags ?? {});
+    const values = readRows(variables);
+    if (!tagValues || !values) {
       setErrors(["Enter distinct names for tags and variables."]);
       return;
     }
-    const input = deviceInput.omit({ confirm: true }).safeParse({
-      devEui: entry?.devEui ?? form.get("devEui"),
-      name: form.get("name"),
-      description: form.get("description"),
+    const fields = {
+      name: deviceName,
+      description: String(form.get("description") ?? ""),
       deviceProfileId: profileId,
-      joinEui: form.get("joinEui"),
+      joinEui: joinIdentifier,
       skipFcntCheck: form.has("skipFcntCheck"),
       isDisabled: form.has("isDisabled"),
       tags: tagValues,
-      variables: variableValues,
-    });
-    if (!input.success) {
-      setErrors(input.error.issues.map((issue) => issue.message));
-      return;
-    }
-    setErrors([]);
+    };
     const destination = String(
       form.get("applicationId") ?? scope.applicationId,
     );
     const dest = `/tenants/${scope.tenantId}/applications/${destination}/devices`;
     const removeVariables = form.getAll("removeVariables").map(String);
-    const { devEui, variables: values, ...fields } = input.data;
     if (removeVariables.some((key) => Object.hasOwn(values, key))) {
       setErrors([
         "A variable cannot be replaced and removed in the same edit.",
       ]);
       return;
     }
+    setErrors([]);
 
-    async function complete() {
+    async function complete(devEui: string) {
       setDirty(false);
       setVariables([]);
       setSaved(`${dest}/${devEui}`);
@@ -248,6 +243,15 @@ function DeviceForm({
     }
 
     if (!entry) {
+      const input = deviceInput.safeParse({
+        ...fields,
+        devEui: deviceIdentifier,
+        variables: values,
+      });
+      if (!input.success) {
+        setErrors(input.error.issues.map((issue) => issue.message));
+        return;
+      }
       const create = async () => {
         await api(scope.listPath, {
           method: "POST",
@@ -256,7 +260,7 @@ function DeviceForm({
             : input.data,
           schema: deviceCreated,
         });
-        await complete();
+        await complete(input.data.devEui);
       };
       if (fields.skipFcntCheck) {
         action.ask({
@@ -292,14 +296,18 @@ function DeviceForm({
       ...(removeVariables.length > 0 && { removeVariables }),
       ...(Object.keys(values).length > 0 && { setVariables: values }),
     };
+    if (!Object.keys(patch).length) {
+      void complete(entry.devEui);
+      return;
+    }
+    const parsed = devicePatch.safeParse({ ...patch, ...confirmed });
+    if (!parsed.success) {
+      setErrors(parsed.error.issues.map((issue) => issue.message));
+      return;
+    }
     const save = async () => {
-      if (Object.keys(patch).length > 0) {
-        await api(scope.path, {
-          method: "PATCH",
-          body: devicePatch.parse({ ...patch, ...confirmed }),
-        });
-      }
-      await complete();
+      await api(scope.path, { method: "PATCH", body: parsed.data });
+      await complete(entry.devEui);
     };
     if (disruptive) {
       action.ask({

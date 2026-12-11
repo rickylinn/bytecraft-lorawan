@@ -921,6 +921,60 @@ test("DeviceService credentials, nonce reset, ABP session and queue round-trip",
   await writer.deleteDevice(devEui);
 });
 
+test("LoRaWAN 1.1 manual activation preserves separate keys and downlink counters", async () => {
+  const user = actors.get("device-admin")!.user;
+  const devEui = randomBytes(8).toString("hex");
+  const { id } = await user.createDeviceProfile(
+    DeviceProfile.create({
+      ...abpProfile,
+      id: "",
+      name: `m7-abp-11-${tag}`,
+      macVersion: MacVersion.LORAWAN_1_1_0,
+    }),
+  );
+  await user.createDevice(
+    Device.create({
+      devEui,
+      name: `m7-device-11-${tag}`,
+      applicationId: tenantA.app.id,
+      deviceProfileId: id,
+      isDisabled: true,
+    }),
+  );
+  const appSKey = randomBytes(16).toString("hex");
+  const nwkSEncKey = randomBytes(16).toString("hex");
+  const sNwkSIntKey = randomBytes(16).toString("hex");
+  const fNwkSIntKey = randomBytes(16).toString("hex");
+  appendFileSync(
+    `${fixtureDirectory}/device-secrets`,
+    [appSKey, nwkSEncKey, sNwkSIntKey, fNwkSIntKey].join("\n") + "\n",
+    { mode: 0o600 },
+  );
+  const { devAddr } = await user.randomDeviceAddress(devEui);
+  await user.activateDevice({
+    devEui,
+    devAddr,
+    appSKey,
+    nwkSEncKey,
+    sNwkSIntKey,
+    fNwkSIntKey,
+    fCntUp: 3,
+    nFCntDown: 4,
+    aFCntDown: 5,
+  });
+  const { deviceActivation } = await user.getDeviceActivation(devEui);
+  expect(deviceActivation?.appSKey === appSKey).toBe(true);
+  expect(deviceActivation?.nwkSEncKey === nwkSEncKey).toBe(true);
+  expect(deviceActivation?.sNwkSIntKey === sNwkSIntKey).toBe(true);
+  expect(deviceActivation?.fNwkSIntKey === fNwkSIntKey).toBe(true);
+  expect(deviceActivation?.nFCntDown).toBe(4);
+  expect(deviceActivation?.aFCntDown).toBe(5);
+  expect((await user.nextDeviceDownlinkCounter(devEui)).fCntDown).toBe(5);
+  await user.deactivateDevice(devEui);
+  await user.deleteDevice(devEui);
+  await user.deleteDeviceProfile(id);
+});
+
 test("DeviceService reads, writes and queue permissions follow each JWT concurrently", async () => {
   const eui = tenantA.device.devEui;
   const foreign = tenantB.device.devEui;

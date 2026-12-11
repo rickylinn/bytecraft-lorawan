@@ -531,12 +531,14 @@ export function registerDeviceRoutes(
         }
         if (
           assigned.macVersion !== MacVersion.LORAWAN_1_1_0 &&
-          (sNwkSIntKey !== nwkSEncKey || fNwkSIntKey !== nwkSEncKey)
+          (sNwkSIntKey !== nwkSEncKey ||
+            fNwkSIntKey !== nwkSEncKey ||
+            aFCntDown !== nFCntDown)
         ) {
           throw new AppError(
             400,
             "VALIDATION_ERROR",
-            "LoRaWAN 1.0 uses one network session key.",
+            "LoRaWAN 1.0 uses one network session key and one downlink counter.",
           );
         }
         await user.activateDevice(

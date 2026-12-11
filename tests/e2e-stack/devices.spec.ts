@@ -357,7 +357,44 @@ test("scoped and global requests reject a manually substituted DevEUI in another
     await expect(
       reader.getByText(/permission|access denied/i).first(),
     ).toBeVisible();
-    expect((await apiCall(page, "DELETE", target, ack)).status()).toBe(204);
+    expect(
+      (
+        await apiCall(global, "PATCH", target, {
+          ...ack,
+          deviceProfileId: foreign.profileId,
+        })
+      ).status(),
+    ).toBe(400);
+    expect(
+      (
+        await apiCall(global, "PATCH", target, {
+          ...ack,
+          applicationId: foreign.applicationId,
+        })
+      ).status(),
+    ).toBe(404);
+
+    const applications = `/api/v1/tenants/${fixture.tenantA.id}/applications`;
+    const created = await apiCall(global, "POST", applications, {
+      name: `M7 destination ${unique()}`,
+      description: "",
+      tags: {},
+    });
+    expect(created.status()).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    const moved = `${applications}/${id}/devices/${eui}`;
+    expect(
+      (
+        await apiCall(global, "PATCH", target, { ...ack, applicationId: id })
+      ).status(),
+    ).toBe(204);
+    expect((await apiCall(global, "GET", moved)).status()).toBe(200);
+    expect((await apiCall(global, "GET", target)).status()).toBe(404);
+    expect((await apiCall(page, "GET", moved)).status()).toBe(403);
+    expect((await apiCall(global, "DELETE", moved, ack)).status()).toBe(204);
+    expect(
+      (await apiCall(global, "DELETE", `${applications}/${id}`)).status(),
+    ).toBe(204);
   } finally {
     await Promise.all([context.close(), globalContext.close()]);
   }

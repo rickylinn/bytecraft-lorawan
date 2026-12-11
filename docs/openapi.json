@@ -17421,13 +17421,10 @@
                   "type": "object",
                   "properties": {
                     "name": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 100
+                      "type": "string"
                     },
                     "description": {
-                      "type": "string",
-                      "maxLength": 2000
+                      "type": "string"
                     },
                     "deviceProfileId": {
                       "type": "string",
@@ -17455,13 +17452,10 @@
                     "tags": {
                       "type": "object",
                       "propertyNames": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 100
+                        "type": "string"
                       },
                       "additionalProperties": {
-                        "type": "string",
-                        "maxLength": 255
+                        "type": "string"
                       }
                     },
                     "devEui": {
