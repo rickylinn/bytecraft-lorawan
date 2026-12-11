@@ -230,7 +230,7 @@ const STATES: Record<number, GatewaySummary["state"]> = {
   [GatewayState.OFFLINE]: "offline",
 };
 
-function toState(state: GatewayState): GatewaySummary["state"] {
+export function toState(state: GatewayState): GatewaySummary["state"] {
   const mapped = STATES[state];
   if (!mapped) throw upstreamShape();
   return mapped;

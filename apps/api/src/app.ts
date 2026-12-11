@@ -28,6 +28,7 @@ import { toMe, toTenantDetail, toTenantList } from "./mappers.ts";
 import { registerAdminRoutes } from "./routes/admin.ts";
 import { registerGatewayRoutes } from "./routes/gateways.ts";
 import { registerApplicationRoutes } from "./routes/applications.ts";
+import { registerAdvancedRoutes } from "./routes/advanced.ts";
 import { registerDeviceRoutes } from "./routes/devices.ts";
 import { registerMonitoringRoutes } from "./routes/monitoring.ts";
 import type { StreamLimits } from "./routes/monitoring.ts";
@@ -493,6 +494,7 @@ export function createApp(upstream: Upstream, options: AppOptions) {
   });
   registerProfileRoutes(app, { requireSession, asUser });
   registerDeviceRoutes(app, { requireSession, asUser });
+  registerAdvancedRoutes(app, { requireSession, asUser });
   registerApplicationRoutes(app, {
     requireSession,
     asUser,

@@ -97,6 +97,35 @@ import {
   searchResponse,
   serverVersion,
   streamEnd,
+  confirmation,
+  fuotaDetail,
+  fuotaDeviceList,
+  fuotaDevicesInput,
+  fuotaGatewayList,
+  fuotaGatewaysInput,
+  fuotaInput,
+  fuotaJobs,
+  fuotaList,
+  fuotaPatch,
+  memberDeviceList,
+  memberGatewayList,
+  multicastDeviceInput,
+  multicastEnqueue,
+  multicastEnqueued,
+  multicastGatewayInput,
+  multicastGroupDetail,
+  multicastGroupInput,
+  multicastGroupList,
+  multicastGroupPatch,
+  multicastKeysReveal,
+  multicastQueue,
+  relayDeviceInput,
+  relayDeviceList,
+  relayGatewayDetail,
+  relayGatewayList,
+  relayGatewayPatch,
+  relayId,
+  relayList,
 } from "@bytecraft/shared";
 
 type Route = {
@@ -185,6 +214,7 @@ export const apiRoutes: Route[] = [
   ...applicationRoutes(),
   ...deviceRoutes(),
   ...monitoringRoutes(),
+  ...advancedRoutes(),
 ];
 
 function gatewayRoutes(): Route[] {
@@ -1100,6 +1130,179 @@ function monitoringRoutes(): Route[] {
       response: logItem,
       eventStream: true,
       errors: stream,
+    }),
+  ];
+}
+
+function advancedRoutes(): Route[] {
+  const tenant = "/api/v1/tenants/{tenantId}";
+  const app = `${tenant}/applications/{applicationId}`;
+  const groups = `${app}/multicast-groups`;
+  const group = `${groups}/{groupId}`;
+  const relays = `${app}/relays`;
+  const relayGateways = `${tenant}/relay-gateways`;
+  const deployments = `${app}/fuota-deployments`;
+  const deployment = `${deployments}/{deploymentId}`;
+  const ids: Record<string, ZodType> = {
+    tenantId: uuid,
+    applicationId: uuid,
+    groupId: uuid,
+    devEui: devEuiSchema,
+    gatewayId,
+    relayDevEui: devEuiSchema,
+    relayId,
+    deploymentId: uuid,
+  };
+  const route = (
+    method: Route["method"],
+    path: string,
+    summary: string,
+    extra: Partial<Pick<Route, "query" | "body" | "response" | "status">> = {},
+  ): Route => ({
+    method,
+    path,
+    summary,
+    session: true,
+    csrf: method !== "get",
+    params: z.object(
+      Object.fromEntries(
+        [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) => [
+          name!,
+          ids[name!]!,
+        ]),
+      ),
+    ),
+    errors:
+      method === "get"
+        ? [400, 401, 403, 404, 503, 504]
+        : [400, 401, 403, 404, 409, 413, 429, 503, 504],
+    ...extra,
+  });
+  return [
+    route("get", groups, "List the application's multicast groups", {
+      query: listQuery,
+      response: multicastGroupList,
+    }),
+    route("post", groups, "Create a multicast group", {
+      body: multicastGroupInput,
+      response: createdResponse,
+      status: 201,
+    }),
+    route("get", group, "Get a multicast group without its keys", {
+      response: multicastGroupDetail,
+    }),
+    route("patch", group, "Update a multicast group", {
+      body: multicastGroupPatch,
+    }),
+    route("delete", group, "Delete a multicast group", { body: confirmation }),
+    route("post", `${group}/keys/reveal`, "Confirmed multicast key reveal", {
+      body: confirmation,
+      response: multicastKeysReveal,
+    }),
+    route("get", `${group}/devices`, "List member devices", {
+      query: listQuery,
+      response: memberDeviceList,
+    }),
+    route("post", `${group}/devices`, "Add a device of this application", {
+      body: multicastDeviceInput,
+    }),
+    route("delete", `${group}/devices/{devEui}`, "Remove a member device", {
+      body: confirmation,
+    }),
+    route("get", `${group}/gateways`, "List member gateways", {
+      query: listQuery,
+      response: memberGatewayList,
+    }),
+    route("post", `${group}/gateways`, "Add a gateway of this tenant", {
+      body: multicastGatewayInput,
+    }),
+    route("delete", `${group}/gateways/{gatewayId}`, "Remove a gateway", {
+      body: confirmation,
+    }),
+    route("get", `${group}/queue`, "List the multicast queue", {
+      response: multicastQueue,
+    }),
+    route("post", `${group}/queue`, "Confirmed multicast enqueue (bytes)", {
+      body: multicastEnqueue,
+      response: multicastEnqueued,
+      status: 201,
+    }),
+    route("delete", `${group}/queue`, "Confirmed multicast queue flush", {
+      body: confirmation,
+    }),
+    route("get", relays, "List relay devices in the application", {
+      query: pageQuery,
+      response: relayList,
+    }),
+    route("get", `${relays}/{relayDevEui}/devices`, "List relayed devices", {
+      query: pageQuery,
+      response: relayDeviceList,
+    }),
+    route("post", `${relays}/{relayDevEui}/devices`, "Relay a device", {
+      body: relayDeviceInput,
+    }),
+    route(
+      "delete",
+      `${relays}/{relayDevEui}/devices/{devEui}`,
+      "Stop relaying a device",
+      { body: confirmation },
+    ),
+    route("get", relayGateways, "List relay (mesh) gateways", {
+      query: pageQuery,
+      response: relayGatewayList,
+    }),
+    route("get", `${relayGateways}/{relayId}`, "Get a relay gateway", {
+      response: relayGatewayDetail,
+    }),
+    route("patch", `${relayGateways}/{relayId}`, "Update a relay gateway", {
+      body: relayGatewayPatch,
+    }),
+    route("delete", `${relayGateways}/{relayId}`, "Delete a relay gateway", {
+      body: confirmation,
+    }),
+    route("get", deployments, "List FUOTA deployments", {
+      query: pageQuery,
+      response: fuotaList,
+    }),
+    route("post", deployments, "Create a FUOTA deployment with firmware", {
+      body: fuotaInput,
+      response: createdResponse,
+      status: 201,
+    }),
+    route("get", deployment, "Get a deployment (firmware size and digest)", {
+      response: fuotaDetail,
+    }),
+    route("patch", deployment, "Update a deployment before it starts", {
+      body: fuotaPatch,
+    }),
+    route("delete", deployment, "Delete a FUOTA deployment", {
+      body: confirmation,
+    }),
+    route("post", `${deployment}/start`, "Confirmed deployment start", {
+      body: confirmation,
+    }),
+    route("get", `${deployment}/devices`, "List deployment devices", {
+      query: pageQuery,
+      response: fuotaDeviceList,
+    }),
+    route("post", `${deployment}/devices`, "Add devices (up to 100)", {
+      body: fuotaDevicesInput,
+    }),
+    route("delete", `${deployment}/devices`, "Remove devices (up to 100)", {
+      body: fuotaDevicesInput,
+    }),
+    route("get", `${deployment}/gateways`, "List deployment gateways", {
+      query: pageQuery,
+      response: fuotaGatewayList,
+    }),
+    route("post", `${deployment}/gateways`, "Add gateways (up to 100)", {
+      body: fuotaGatewaysInput,
+    }),
+    route("delete", `${deployment}/gateways`, "Remove gateways (up to 100)", {
+      body: fuotaGatewaysInput,
+    }),
+    route("get", `${deployment}/jobs`, "List deployment jobs", {
+      response: fuotaJobs,
     }),
   ];
 }

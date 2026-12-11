@@ -1508,3 +1508,331 @@ export const streamEndReasons = [
 ] as const;
 export const streamEnd = z.object({ reason: z.enum(streamEndReasons) });
 export type StreamEndReason = (typeof streamEndReasons)[number];
+
+// ---------------------------------------------------------------------------
+// M9: multicast groups, relays, relay gateways and FUOTA deployments.
+// Field names and ranges follow the pinned v4.20.2 protos and ChirpStack's
+// own forms. Every mutation that changes targets or can lead to a downlink
+// carries an explicit confirmation.
+
+export const confirmation = deviceConfirmation;
+export const multicastGroupTypes = ["CLASS_B", "CLASS_C"] as const;
+export const multicastSchedulingTypes = ["DELAY", "GPS_TIME"] as const;
+const multicastKey = hexId(32, "the key");
+const multicastSettings = {
+  name,
+  region: z.enum(regions),
+  mcAddr: devAddr,
+  fCnt: uint32,
+  groupType: z.enum(multicastGroupTypes),
+  dr: z.number().int().min(0).max(15),
+  frequency: uint32,
+  classBPingSlotPeriodicity: z.number().int().min(0).max(7),
+  classCSchedulingType: z.enum(multicastSchedulingTypes),
+};
+export const multicastGroupInput = z
+  .object({
+    ...multicastSettings,
+    mcNwkSKey: multicastKey,
+    mcAppSKey: multicastKey,
+  })
+  .strict();
+export type MulticastGroupInput = z.input<typeof multicastGroupInput>;
+/** Keys are replaced only when sent. */
+export const multicastGroupPatch = z
+  .object({
+    ...multicastSettings,
+    mcNwkSKey: multicastKey,
+    mcAppSKey: multicastKey,
+  })
+  .partial()
+  .strict()
+  .refine(
+    (value) => Object.keys(value).length > 0,
+    "Change at least one field.",
+  );
+export const multicastGroupSummary = z.object({
+  id: uuid,
+  name: z.string(),
+  region: z.string(),
+  groupType: z.string(),
+});
+export const multicastGroupList = page(multicastGroupSummary);
+export const multicastGroupDetail = z.object({
+  id: uuid,
+  applicationId: uuid,
+  name: z.string(),
+  region: z.string(),
+  mcAddr: z.string(),
+  fCnt: z.number().int(),
+  groupType: z.string(),
+  dr: z.number().int(),
+  frequency: z.number().int(),
+  classBPingSlotPeriodicity: z.number().int(),
+  classCSchedulingType: z.string(),
+});
+export type MulticastGroupDetail = z.infer<typeof multicastGroupDetail>;
+export const multicastKeysReveal = z.object({
+  mcNwkSKey: multicastKey,
+  mcAppSKey: multicastKey,
+});
+export const multicastDeviceInput = confirmation.extend({ devEui }).strict();
+export const multicastGatewayInput = confirmation
+  .extend({ gatewayId })
+  .strict();
+export const memberDevice = z.object({
+  devEui: z.string(),
+  name: z.string(),
+  lastSeenAt: z.iso.datetime().nullable(),
+});
+export const memberDeviceList = page(memberDevice);
+export const memberGateway = z.object({
+  gatewayId: z.string(),
+  name: z.string(),
+  state: gatewayState,
+});
+export const memberGatewayList = page(memberGateway);
+const bytePayload = z.discriminatedUnion("format", [
+  z
+    .object({
+      format: z.literal("hex"),
+      value: z
+        .string()
+        .trim()
+        .min(2, "Enter at least one byte.")
+        .max(510)
+        .regex(/^(?:[a-fA-F0-9]{2})*$/, "Use pairs of hexadecimal digits."),
+    })
+    .strict(),
+  z
+    .object({
+      format: z.literal("base64"),
+      value: z
+        .string()
+        .trim()
+        .min(4, "Enter at least one byte.")
+        .max(340)
+        .regex(
+          /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/,
+          "Enter padded Base64.",
+        ),
+    })
+    .strict(),
+]);
+export const multicastEnqueue = confirmation
+  .extend({
+    fPort: z.number().int().min(1).max(255),
+    expiresAt: z.iso.datetime().nullable(),
+    payload: bytePayload,
+  })
+  .strict();
+export const multicastEnqueued = z.object({
+  fCnt: z.number().int(),
+  status: z.literal("queued"),
+});
+export const multicastQueue = z.object({
+  items: z.array(
+    z.object({
+      fCnt: z.number().int(),
+      fPort: z.number().int(),
+      data: z.string(),
+      expiresAt: z.iso.datetime().nullable(),
+    }),
+  ),
+});
+
+export const relaySummary = z.object({ devEui: z.string(), name: z.string() });
+export const relayList = page(relaySummary);
+export const relayDevice = z.object({
+  devEui: z.string(),
+  name: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+});
+export const relayDeviceList = page(relayDevice);
+export const relayDeviceInput = confirmation.extend({ devEui }).strict();
+
+/** Relay (mesh) gateway identifiers are 4 bytes. */
+export const relayId = hexId(8, "the relay ID");
+export const relayGatewaySummary = z.object({
+  relayId: z.string(),
+  name: z.string(),
+  description: z.string(),
+  state: gatewayState,
+  lastSeenAt: z.iso.datetime().nullable(),
+  regionConfigId: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export const relayGatewayList = page(relayGatewaySummary);
+export const relayGatewayDetail = z.object({
+  tenantId: uuid,
+  relayId: z.string(),
+  name: z.string(),
+  description: z.string(),
+  statsInterval: z.number().int(),
+  regionConfigId: z.string(),
+  /** From ChirpStack's list; null when it cannot be read. */
+  state: gatewayState.nullable(),
+  lastSeenAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export const relayGatewayPatch = z
+  .object({
+    name,
+    description: note,
+    statsInterval: z.number().int().min(1).max(86_400),
+    regionConfigId,
+  })
+  .partial()
+  .strict()
+  .refine(
+    (value) => Object.keys(value).length > 0,
+    "Change at least one field.",
+  );
+
+/**
+ * Largest firmware image Bytecraft forwards (ADR 069): below the 4 MiB gRPC
+ * message limit on both sides, which also carries the image back on read.
+ */
+export const FUOTA_MAX_PAYLOAD_BYTES = 4 * 1024 * 1024 - 64 * 1024;
+/** At most this many devices or gateways per membership change. */
+export const FUOTA_MEMBER_BATCH = 100;
+export const fragmentationStatusRequests = [
+  "NO_REQUEST",
+  "AFTER_FRAGMENT_ENQUEUE",
+  "AFTER_SESSION_TIMEOUT",
+] as const;
+const fuotaSettings = {
+  name,
+  multicastGroupType: z.enum(multicastGroupTypes),
+  multicastClassCSchedulingType: z.enum(multicastSchedulingTypes),
+  multicastDr: z.number().int().min(0).max(15),
+  multicastClassBPingSlotPeriodicity: z.number().int().min(0).max(7),
+  multicastFrequency: uint32,
+  multicastTimeout: z.number().int().min(0).max(15),
+  calculateMulticastTimeout: z.boolean(),
+  unicastMaxRetryCount: z.number().int().min(0).max(5),
+  fragmentationFragmentSize: z.number().int().min(0).max(255),
+  calculateFragmentationFragmentSize: z.boolean(),
+  fragmentationRedundancyPercentage: z.number().int().min(0).max(100),
+  requestFragmentationSessionStatus: z.enum(fragmentationStatusRequests),
+  onCompleteSetDeviceTags: tags,
+};
+/** Base64 length of the largest accepted image. */
+const FIRMWARE_BASE64_MAX = Math.ceil(FUOTA_MAX_PAYLOAD_BYTES / 3) * 4;
+// A flat character class: a grouped, repeated pattern overflows the regular
+// expression stack on multi-megabyte input.
+const firmware = z
+  .string()
+  .trim()
+  .min(4, "Choose a firmware file.")
+  .max(
+    FIRMWARE_BASE64_MAX,
+    `Firmware can be at most ${FUOTA_MAX_PAYLOAD_BYTES} bytes.`,
+  )
+  .refine(
+    (value) => value.length % 4 === 0 && /^[a-zA-Z0-9+/]+={0,2}$/.test(value),
+    "Firmware must be padded Base64.",
+  )
+  .refine(
+    (value) =>
+      (value.length / 4) * 3 -
+        (value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0) <=
+      FUOTA_MAX_PAYLOAD_BYTES,
+    `Firmware can be at most ${FUOTA_MAX_PAYLOAD_BYTES} bytes.`,
+  );
+export const fuotaInput = z
+  .object({ ...fuotaSettings, deviceProfileId: uuid, payload: firmware })
+  .strict();
+export type FuotaInput = z.input<typeof fuotaInput>;
+export const fuotaPatch = z
+  .object({ ...fuotaSettings, deviceProfileId: uuid, payload: firmware })
+  .partial()
+  .strict()
+  .refine(
+    (value) => Object.keys(value).length > 0,
+    "Change at least one field.",
+  );
+export const fuotaSummary = z.object({
+  id: uuid,
+  name: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+  startedAt: z.iso.datetime().nullable(),
+  completedAt: z.iso.datetime().nullable(),
+});
+export const fuotaList = page(fuotaSummary);
+export const fuotaDetail = z.object({
+  ...fuotaSummary.shape,
+  applicationId: uuid,
+  deviceProfileId: uuid,
+  multicastGroupType: z.string(),
+  multicastClassCSchedulingType: z.string(),
+  multicastDr: z.number().int(),
+  multicastClassBPingSlotPeriodicity: z.number().int(),
+  multicastFrequency: z.number().int(),
+  multicastTimeout: z.number().int(),
+  calculateMulticastTimeout: z.boolean(),
+  unicastMaxRetryCount: z.number().int(),
+  fragmentationFragmentSize: z.number().int(),
+  calculateFragmentationFragmentSize: z.boolean(),
+  fragmentationRedundancyPercentage: z.number().int(),
+  requestFragmentationSessionStatus: z.string(),
+  onCompleteSetDeviceTags: z.record(z.string(), z.string()),
+  /** The image itself is never returned; only its size and digest. */
+  payloadBytes: z.number().int(),
+  payloadSha256: z.string(),
+});
+export type FuotaDetail = z.infer<typeof fuotaDetail>;
+export const fuotaDevicesInput = confirmation
+  .extend({
+    devEuis: z
+      .array(devEui)
+      .min(1)
+      .max(FUOTA_MEMBER_BATCH)
+      .refine(
+        distinct((eui: string) => eui),
+        "Select each device once.",
+      ),
+  })
+  .strict();
+export const fuotaGatewaysInput = confirmation
+  .extend({
+    gatewayIds: z
+      .array(gatewayId)
+      .min(1)
+      .max(FUOTA_MEMBER_BATCH)
+      .refine(
+        distinct((id: string) => id),
+        "Select each gateway once.",
+      ),
+  })
+  .strict();
+export const fuotaDevice = z.object({
+  devEui: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  completedAt: z.iso.datetime().nullable(),
+  mcGroupSetupCompletedAt: z.iso.datetime().nullable(),
+  mcSessionCompletedAt: z.iso.datetime().nullable(),
+  fragSessionSetupCompletedAt: z.iso.datetime().nullable(),
+  fragStatusCompletedAt: z.iso.datetime().nullable(),
+  errorMessage: z.string(),
+});
+export const fuotaDeviceList = page(fuotaDevice);
+export const fuotaGateway = z.object({
+  gatewayId: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+});
+export const fuotaGatewayList = page(fuotaGateway);
+export const fuotaJob = z.object({
+  job: z.string(),
+  createdAt: z.iso.datetime().nullable(),
+  completedAt: z.iso.datetime().nullable(),
+  maxRetryCount: z.number().int(),
+  attemptCount: z.number().int(),
+  schedulerRunAfter: z.iso.datetime().nullable(),
+  warningMessage: z.string(),
+  errorMessage: z.string(),
+});
+export const fuotaJobs = z.object({ items: z.array(fuotaJob) });
