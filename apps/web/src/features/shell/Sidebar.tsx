@@ -8,6 +8,8 @@ import {
   SlidersHorizontal,
   Users,
   AppWindow,
+  Gauge,
+  Globe,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
@@ -19,6 +21,8 @@ import { Brand } from "./brand";
 import { TenantSwitcher } from "./TenantSwitcher";
 
 const icons: Record<string, ReactNode> = {
+  dashboard: <Gauge />,
+  regions: <Globe />,
   tenants: <Building2 />,
   overview: <LayoutDashboard />,
   gateways: <Radio />,

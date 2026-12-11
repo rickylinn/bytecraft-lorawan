@@ -36,6 +36,7 @@ function me(
 
 const ids = (items: { id: string }[]) => items.map((item) => item.id);
 const ALL = new Set(["M2", "M3", "M4", "M5", "M6"] as const);
+// ALL is the pre-M8 set; the delivery test below covers the M8 items.
 
 test.each([
   [
@@ -101,6 +102,7 @@ test("navigation follows roles and delivery gates", () => {
   expect(ids(visibleNavigation(me(false, [{}]), undefined))).toEqual([
     "tenants",
     "profile-library",
+    "regions",
   ]);
   // A tenant admin of A gets nothing tenant-scoped for B.
   expect(
@@ -151,10 +153,12 @@ test.each([
   expect(safeNext(value)).toBe(expected);
 });
 
-test("this build delivers tenant applications with the existing administration pages", () => {
+test("this build delivers the M8 dashboard and regions with the earlier pages", () => {
   expect(ids(visibleNavigation(me(true), A))).toEqual([
+    "dashboard",
     "tenants",
     "profile-library",
+    "regions",
     "overview",
     "gateways",
     "device-profiles",
@@ -167,6 +171,7 @@ test("this build delivers tenant applications with the existing administration p
   expect(ids(visibleNavigation(me(false, [{ isAdmin: true }]), A))).toEqual([
     "tenants",
     "profile-library",
+    "regions",
     "overview",
     "gateways",
     "device-profiles",
@@ -179,6 +184,7 @@ test("this build delivers tenant applications with the existing administration p
   ).toEqual([
     "tenants",
     "profile-library",
+    "regions",
     "overview",
     "gateways",
     "device-profiles",
@@ -189,6 +195,7 @@ test("this build delivers tenant applications with the existing administration p
   expect(ids(visibleNavigation(me(false, [{}]), A))).toEqual([
     "tenants",
     "profile-library",
+    "regions",
     "overview",
     "gateways",
     "device-profiles",
@@ -198,5 +205,6 @@ test("this build delivers tenant applications with the existing administration p
   expect(ids(visibleNavigation(me(false, []), A))).toEqual([
     "tenants",
     "profile-library",
+    "regions",
   ]);
 });

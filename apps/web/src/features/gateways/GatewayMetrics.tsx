@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { gatewayDutyCycleQuery, gatewayMetricsQuery } from "@/lib/queries";
 import { RequestFailed } from "@/features/status/states";
 
-const RANGES: { value: GatewayMetricsRange; label: string }[] = [
+export const RANGES: { value: GatewayMetricsRange; label: string }[] = [
   { value: "24h", label: "24 hours" },
   { value: "31d", label: "31 days" },
   { value: "1y", label: "12 months" },
@@ -28,8 +28,12 @@ const PER: Record<string, string> = {
   month: "per month",
 };
 
-const integer = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-const decimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+export const integer = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 0,
+});
+export const decimal = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 2,
+});
 
 function periodLabel(value: string, aggregation: string) {
   const date = new Date(value);
@@ -44,9 +48,11 @@ function periodLabel(value: string, aggregation: string) {
 
 /**
  * One ChirpStack metric as bars (total or maximum across datasets) with the
- * full per-dataset values in a table. Values are shown exactly as reported.
+ * full per-dataset values in a table. Values are shown exactly as reported;
+ * negative values (RSSI, SNR) are drawn below a zero line. ChirpStack reports
+ * empty periods as 0, so a metric that is 0 throughout is shown as empty.
  */
-function MetricChart({
+export function MetricChart({
   metric,
   title,
   unit,
@@ -68,16 +74,23 @@ function MetricChart({
       ? points.reduce((total, value) => total + value, 0)
       : Math.max(...points);
   });
-  const peak = Math.max(0, ...values);
+  const peak = values.length ? Math.max(...values) : 0;
+  const low = values.length ? Math.min(...values) : 0;
   const total = values.reduce((sum, value) => sum + value, 0);
-  const empty = metric.timestamps.length === 0 || peak === 0;
+  const empty =
+    metric.timestamps.length === 0 || values.every((value) => value === 0);
   const width = 300;
   const height = 64;
   const slot = values.length ? width / values.length : width;
+  const top = Math.max(0, peak);
+  const span = top - Math.min(0, low) || 1;
+  const zero = ((top - 0) / span) * height;
   const summary =
     combine === "sum"
       ? `${format.format(total)} ${unit} in total, at most ${format.format(peak)} ${PER[aggregation]}`
-      : `Highest: ${format.format(peak)} ${unit}`;
+      : low < 0
+        ? `Between ${format.format(low)} and ${format.format(peak)} ${unit}`
+        : `Highest: ${format.format(peak)} ${unit}`;
 
   return (
     <figure className="space-y-2 rounded-lg border p-3">
@@ -101,12 +114,12 @@ function MetricChart({
             aria-label={`${title}: ${summary}`}
           >
             {values.map((value, index) => {
-              const barHeight = peak ? (value / peak) * (height - 2) : 0;
+              const barHeight = (Math.abs(value) / span) * (height - 2);
               return (
                 <rect
                   key={metric.timestamps[index]}
                   x={index * slot + slot * 0.1}
-                  y={height - barHeight}
+                  y={value >= 0 ? zero - barHeight : zero}
                   width={Math.max(1, slot * 0.8)}
                   height={barHeight}
                   rx={1}
@@ -177,7 +190,7 @@ function MetricChart({
   );
 }
 
-function MetricsSkeleton() {
+export function MetricsSkeleton() {
   return (
     <div className="grid gap-3 md:grid-cols-2" aria-busy="true">
       {Array.from({ length: 4 }, (_, index) => (

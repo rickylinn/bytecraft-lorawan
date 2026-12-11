@@ -1,4 +1,9 @@
 import {
+  deviceLinkMetrics,
+  deviceMetrics,
+  networkSummary,
+  searchResponse,
+  serverVersion,
   adrAlgorithms,
   applicationDetail,
   applicationList,
@@ -425,5 +430,70 @@ export function integrationQuery(
         schema: integrationDetail,
         signal,
       }),
+  });
+}
+
+// --- Monitoring and search (M8) ----------------------------------------------
+
+export type MetricsRange = "24h" | "31d" | "1y";
+
+/** Server-wide (global administrators) or one tenant's counts (ADR 063). */
+export function summaryQuery(tenantId: string | null) {
+  return queryOptions({
+    queryKey: ["summary", tenantId ?? "server"],
+    queryFn: ({ signal }) =>
+      api(
+        tenantId
+          ? `/api/v1/tenants/${enc(tenantId)}/dashboard/summary`
+          : "/api/v1/dashboard/summary",
+        { schema: networkSummary, signal },
+      ),
+    // Counts change on their own; keep them reasonably fresh.
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+  });
+}
+
+export const versionQuery = queryOptions({
+  queryKey: ["server-version"],
+  queryFn: ({ signal }) =>
+    api("/api/v1/metadata/version", { schema: serverVersion, signal }),
+  staleTime: 5 * 60_000,
+});
+
+export function searchQuery(q: string) {
+  return queryOptions({
+    queryKey: ["search", q],
+    queryFn: ({ signal }) =>
+      api(`/api/v1/search?${new URLSearchParams({ q, limit: "10" })}`, {
+        schema: searchResponse,
+        signal,
+      }),
+    enabled: q.trim().length > 0,
+    staleTime: 15_000,
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function deviceMetricsQuery(path: string, range: MetricsRange) {
+  return queryOptions({
+    queryKey: ["device-metrics", path, range],
+    queryFn: ({ signal }) =>
+      api(`${path}/metrics?range=${range}`, { schema: deviceMetrics, signal }),
+    placeholderData: (previous) => previous,
+    staleTime: 60_000,
+  });
+}
+
+export function deviceLinkMetricsQuery(path: string, range: MetricsRange) {
+  return queryOptions({
+    queryKey: ["device-link-metrics", path, range],
+    queryFn: ({ signal }) =>
+      api(`${path}/link-metrics?range=${range}`, {
+        schema: deviceLinkMetrics,
+        signal,
+      }),
+    placeholderData: (previous) => previous,
+    staleTime: 60_000,
   });
 }

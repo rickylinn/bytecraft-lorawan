@@ -9,6 +9,15 @@ export function HomeRedirect() {
       ? me.tenants[0]
       : undefined;
   return (
-    <Navigate to={only ? `/tenants/${only.tenantId}` : "/tenants"} replace />
+    <Navigate
+      to={
+        me?.user.isAdmin
+          ? "/dashboard"
+          : only
+            ? `/tenants/${only.tenantId}`
+            : "/tenants"
+      }
+      replace
+    />
   );
 }

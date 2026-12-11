@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Sidebar } from "./Sidebar";
 import { ThemeMenu } from "./ThemeMenu";
+import { GlobalSearch } from "@/features/monitoring/GlobalSearch";
 import { UserMenu } from "./UserMenu";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -43,7 +44,9 @@ export function AppShell() {
               <Sidebar tenantId={tenantId} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-          <div className="flex-1" />
+          <div className="flex flex-1 justify-center px-2">
+            <GlobalSearch />
+          </div>
           <ThemeMenu />
           <UserMenu />
         </header>
