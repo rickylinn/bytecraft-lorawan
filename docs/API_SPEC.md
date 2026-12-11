@@ -11,7 +11,7 @@ Expose private application JSON endpoints under /api/v1, same origin as SPA. The
 - Bodies use camelCase and explicit field schemas per feature; reject unknown mutation fields to prevent mass assignment. All tenant paths validate object relationships, not merely claimed tenantId.
 - API endpoints below are route families; expand exact endpoint schemas, request/response and status examples at each milestone before implementation.
 
-## Implemented endpoints (M2–M5)
+## Implemented endpoints (M2–M9)
 
 The authoritative schema is [openapi.json](openapi.json), generated from `packages/shared` and checked against the registered routes in CI.
 
@@ -137,6 +137,26 @@ Destructive actions and secret reveals require a JSON confirmation and session C
 
 A stream answers with JSON errors (400, 401, 403, 404, 429) before it opens. Once open it is `text/event-stream` with `item` events `{ id, time, description, properties, body, truncated }` and exactly one closing `end` event `{ reason }`, where reason is `expired`, `permission-lost`, `signed-out`, `upstream-closed`, `upstream-unavailable` or `server-shutdown`. ChirpStack replays its retained history when a stream opens. [OpenAPI](openapi.json) · [M8 evidence](M8_VERIFICATION.md)
 
+### Multicast, relays and FUOTA (M9)
+
+M is `A/multicast-groups/:groupId`, R is `A/relays/:relayDevEui` and F is `A/fuota-deployments/:deploymentId`. Each route loads the resource with the user's JWT and compares its application with the path first (404 otherwise).
+
+| Route | Upstream RPCs | Behavior |
+|---|---|---|
+| `GET/POST A/multicast-groups`, `GET/PATCH/DELETE M` | MulticastGroupService List, Create, Get, Update, Delete | Detail never contains McNwkSKey/McAppSKey. PATCH merges into the current group under a per-group lock; keys are replaced only when supplied (ADR 067). |
+| `POST M/keys/reveal` | Get | Confirmed, audited reveal with upstream group read access. |
+| `GET/POST M/devices`, `DELETE M/devices/:devEui` | DeviceService List (`multicast_group_id`), AddDevice, RemoveDevice | Confirmed. The device must be in the group's application. |
+| `GET/POST M/gateways`, `DELETE M/gateways/:gatewayId` | GatewayService List (`multicast_group_id`), AddGateway, RemoveGateway | Confirmed. The gateway must be in the group's tenant. |
+| `GET/POST/DELETE M/queue` | ListQueue, Enqueue, FlushQueue | Hex or Base64 bytes, FPort 1–255, optional future expiry; returns the frame counter. Enqueue and flush need global, tenant or device administration upstream (ADR 070). |
+| `GET A/relays`, `GET/POST R/devices`, `DELETE R/devices/:devEui` | RelayService List, ListDevices, AddDevice, RemoveDevice | Relay and relayed device are both checked against the path's application (ADR 068). |
+| `GET T/relay-gateways`, `GET/PATCH/DELETE T/relay-gateways/:relayId` | GatewayService ListRelayGateways, GetRelayGateway, UpdateRelayGateway, DeleteRelayGateway | Relay ID is 8 hexadecimal digits. Detail state comes from the list and is null when it cannot be read. |
+| `GET/POST A/fuota-deployments`, `GET/PATCH/DELETE F` | FuotaService ListDeployments, CreateDeployment, GetDeployment, UpdateDeployment, DeleteDeployment | Firmware is padded Base64 of at most 4,128,768 bytes (ADR 069); the route body limit follows. Reads return `payloadBytes` and `payloadSha256`, never the image. Updates after start return 409. |
+| `POST F/start` | StartDeployment | Confirmed; a second start returns 409. |
+| `GET/POST/DELETE F/devices`, `F/gateways` | ListDevices, AddDevices, RemoveDevices, ListGateways, AddGateways, RemoveGateways | 1–100 distinct identifiers per confirmed change. |
+| `GET F/jobs` | ListJobs | The deployment's job timeline. |
+
+[OpenAPI](openapi.json) · [M9 evidence](M9_VERIFICATION.md)
+
 All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `/api/v1` responses carry `Cache-Control: no-store` and `X-Request-Id`.
 
 ## Endpoint inventory
@@ -191,10 +211,17 @@ All unsafe requests need a same-origin `Origin` and JSON bodies (ADR 031). All `
 | GET | .../devices/:devEui/frames/stream | SSE radio frames |
 | GET/POST | .../applications/:applicationId/multicast-groups | Group list/create |
 | GET/PATCH/DELETE | .../multicast-groups/:groupId | Group detail/manage |
-| GET/POST/DELETE | .../multicast-groups/:groupId/members/... | Device/gateway membership where supported |
+| POST | .../multicast-groups/:groupId/keys/reveal | Confirmed session-key reveal |
+| GET/POST/DELETE | .../multicast-groups/:groupId/devices, .../gateways | Device/gateway membership |
 | GET/POST/DELETE | .../multicast-groups/:groupId/queue | List/enqueue/flush |
 | GET | .../applications/:applicationId/relays | List |
-| GET/POST/DELETE | .../relays/:relayId/devices/... | List/add/remove attached devices |
+| GET/POST/DELETE | .../relays/:relayDevEui/devices/... | List/add/remove relayed devices |
+| GET/PATCH/DELETE | /tenants/:tenantId/relay-gateways[/:relayId] | Relay (mesh) gateways |
+| GET/POST | .../applications/:applicationId/fuota-deployments | FUOTA list/create |
+| GET/PATCH/DELETE | .../fuota-deployments/:deploymentId | FUOTA detail/manage |
+| POST | .../fuota-deployments/:deploymentId/start | Confirmed start |
+| GET/POST/DELETE | .../fuota-deployments/:deploymentId/devices, .../gateways | FUOTA membership |
+| GET | .../fuota-deployments/:deploymentId/jobs | Job timeline |
 | GET | /dashboard/summary | Permission-scoped summary |
 | GET | /search | Scope-aware global search |
 
