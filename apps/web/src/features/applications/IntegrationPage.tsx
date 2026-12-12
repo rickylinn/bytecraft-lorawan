@@ -20,6 +20,7 @@ import { Field, describedBy } from "@/features/forms/Field";
 import { MutationError } from "@/features/forms/MutationError";
 import { UnsavedChangesGuard } from "@/features/forms/useUnsavedChanges";
 import { PageHeader } from "@/features/shell/PageHeader";
+import { IntegrationIcon, integrationMeta } from "./integrationMeta";
 import {
   AccessDenied,
   NotFound,
@@ -284,6 +285,8 @@ function IntegrationEditor({
       <UnsavedChangesGuard dirty={dirty} />
       <PageHeader
         title={stored ? name : `Configure ${name}`}
+        description={integrationMeta[kind].summary}
+        icon={<IntegrationIcon kind={kind} />}
         crumbs={[
           { label: applicationName, to: href },
           { label: "Integrations", to: back },
