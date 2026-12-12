@@ -9,8 +9,11 @@ export function PageHeader({
   description,
   crumbs = [],
   actions,
+  icon,
 }: {
   title: ReactNode;
+  /** Decorative mark shown beside the title, outside the heading. */
+  icon?: ReactNode;
   description?: ReactNode;
   crumbs?: Crumb[];
   actions?: ReactNode;
@@ -44,11 +47,14 @@ export function PageHeader({
         </nav>
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          {description && (
-            <p className="text-sm text-muted-foreground">{description}</p>
-          )}
+        <div className="flex min-w-0 items-start gap-3">
+          {icon}
+          <div className="min-w-0 space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+            {description && (
+              <p className="text-sm text-muted-foreground">{description}</p>
+            )}
+          </div>
         </div>
         {actions}
       </div>
