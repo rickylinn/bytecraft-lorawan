@@ -104,6 +104,13 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: "tenants/:tenantId/dashboard",
+            lazy: page(
+              () => import("@/features/tenant-dashboard/TenantDashboardPage"),
+              "TenantDashboardPage",
+            ),
+          },
+          {
             path: "tenants/:tenantId/edit",
             lazy: page(
               () => import("@/features/tenants/TenantFormPage"),

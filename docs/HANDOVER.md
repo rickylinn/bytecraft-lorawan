@@ -79,6 +79,10 @@ Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
 No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. ByteCraft's own licence awaits the owner (ADR 019).
 
+## Tenant device Dashboard v1
+
+Approved 2026-12-14. The Dashboard follows Overview within a tenant and lives under `apps/web/src/features/tenant-dashboard/`. It reads native device measurement and link metrics via existing tenant/application/device routes. Its versioned layout stores only widget preferences in local storage per user and tenant. Upstream response values never enter that layout. Reordering supports a pointer grip and move buttons. See ADR 078 and the expanded monitoring browser test.
+
 ## Technical debt
 
 - **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. M6 measured 844.95 kB minified and 252.56 kB gzip. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.

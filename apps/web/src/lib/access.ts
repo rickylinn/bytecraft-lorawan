@@ -65,7 +65,7 @@ export type NavItem = {
   label: string;
   section: NavSection;
   /** Milestone that delivers the page; only delivered pages are rendered. */
-  milestone: "M2" | "M3" | "M4" | "M5" | "M6" | "M8" | "M9";
+  milestone: "M2" | "M3" | "M4" | "M5" | "M6" | "M8" | "M9" | "TenantDashboard";
   path: (tenantId: string | undefined) => string | undefined;
   visible: (me: MeResponse, access: TenantAccess | undefined) => boolean;
 };
@@ -116,6 +116,14 @@ export const navigation: NavItem[] = [
     section: "tenant",
     milestone: "M2",
     path: (t) => t && `/tenants/${t}`,
+    visible: inTenant,
+  },
+  {
+    id: "tenant-dashboard",
+    label: "Dashboard",
+    section: "tenant",
+    milestone: "TenantDashboard",
+    path: (t) => t && `/tenants/${t}/dashboard`,
     visible: inTenant,
   },
   {
@@ -193,6 +201,7 @@ export const DELIVERED = new Set<NavItem["milestone"]>([
   "M6",
   "M8",
   "M9",
+  "TenantDashboard",
 ]);
 
 /** Items the user may see, limited to pages that exist in this build. */

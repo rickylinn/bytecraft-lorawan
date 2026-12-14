@@ -13,7 +13,7 @@ Desktop-first for network administration, responsive at tablet/mobile sizes: col
 | Authentication | Login, allowed provider(s), profile, password if supported |
 | Overview | Global or tenant dashboard and scoped search |
 | Administration | Tenants, global users, global API keys, profile templates/global profiles, upstream metadata as allowed |
-| Tenant | Overview, users, tenant API keys, tenant config |
+| Tenant | Overview, personal device Dashboard, users, tenant API keys, tenant config |
 | Gateways | List, create, edit, overview, metrics, frames, supported certificate/config controls |
 | Device profiles | List, create/edit, template selection, general, radio, join, class, codec, relay, tags, measurements |
 | Applications | List, create/edit, application overview, devices, integrations, multicast groups, relays |
@@ -22,6 +22,8 @@ Desktop-first for network administration, responsive at tablet/mobile sizes: col
 | Relay | List, attached devices and supported controls |
 
 Use explicit tenant selection and breadcrumbs containing authorized context, human-readable labels plus stable resource IDs. Navigation derived from profile and verified permission model; a hidden tab is not security. Direct-link requests are API-authorized and show access denied or not found consistently. Preserve valid filters through URL query parameters without sensitive values. Clear query cache, streams and context on logout/session loss/identity or tenant change.
+
+The tenant **Dashboard** links from the sidebar below **Overview**. Add a number, line chart, status or table, then select an application, device and available field. Edit layout provides drag handles and keyboard move controls, with Save, Cancel and Reset layout. Widget order becomes the reading order on a phone. Saved choices are per account and tenant in the current browser. Readings use the existing device metrics APIs, and an unavailable or denied source shows its actual state.
 
 ## Core page pattern
 

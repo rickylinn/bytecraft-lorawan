@@ -91,6 +91,55 @@ test("@both members see their tenant's counts but not the server dashboard", asy
   await expect(
     summary.getByText(/including ones you may not be able to open/),
   ).toBeVisible();
+  // Even a forged saved widget uses the current tenant and native upstream authorization.
+  const myDashboard = `/tenants/${tenantA}/dashboard`;
+  const { user } = (await (
+    await page.request.get("/api/v1/auth/me")
+  ).json()) as { user: { id: string } };
+  const foreign = fixture.foreignDevice;
+  await page.evaluate(
+    ({ userId, tenantId, applicationId, devEui }) => {
+      localStorage.setItem(
+        `bytecraft.dashboard.v1.${userId}.${tenantId}`,
+        JSON.stringify({
+          version: 1,
+          widgets: [
+            {
+              id: crypto.randomUUID(),
+              title: "Foreign device test",
+              kind: "number",
+              range: "24h",
+              sources: [
+                {
+                  applicationId,
+                  devEui,
+                  field: { kind: "link", key: "rxPackets" },
+                },
+              ],
+            },
+          ],
+        }),
+      );
+    },
+    { userId: user.id, tenantId: tenantA, ...foreign },
+  );
+  const deniedReading = page.waitForResponse((response) =>
+    response
+      .url()
+      .endsWith(
+        `/applications/${foreign.applicationId}/devices/${foreign.devEui}/link-metrics?range=24h`,
+      ),
+  );
+  await page.goto(myDashboard);
+  expect((await deniedReading).status()).toBe(403);
+  await expect(
+    page.getByText("Device unavailable or access denied."),
+  ).toBeVisible();
+  await page.goto(`/tenants/${fixture.tenantB.id}/dashboard`);
+  await expect(
+    page.getByRole("heading", { name: "Access denied" }),
+  ).toBeVisible();
+
   // Another tenant's summary is refused by ChirpStack.
   expect(
     (
@@ -128,7 +177,7 @@ test("@both search returns only resources the user may open", async ({
   );
 });
 
-test("live views and metrics show a real lab uplink without exposing keys", async ({
+test("live views and a personal dashboard show a real lab uplink without exposing keys", async ({
   page,
 }) => {
   test.skip(
@@ -139,9 +188,31 @@ test("live views and metrics show a real lab uplink without exposing keys", asyn
   const devEui = hex(8);
   const gatewayId = hex(8);
   const devAddr = `01${hex(3)}`;
+  const deviceName = `Dashboard reefer ${unique()}`;
+  const profile = `/api/v1/tenants/${tenantA}/device-profiles/${fixture.abpProfile.id}`;
   const appSKey = secret();
   const nwkSKey = secret();
   await signIn(page, fixture.users.tenantAdmin);
+  const storedProfile = await (await page.request.get(profile)).json();
+  const originalDecoder = {
+    payloadCodecRuntime: storedProfile.payloadCodecRuntime,
+    payloadCodecScript: storedProfile.payloadCodecScript,
+    measurements: storedProfile.measurements,
+  };
+  expect(
+    (
+      await apiCall(page, "PATCH", profile, {
+        payloadCodecRuntime: "JS",
+        payloadCodecScript:
+          'function decodeUplink(input) { return { data: { temperature: 23.5, valve: "open" } }; }',
+        measurements: {
+          temperature: { name: "Temperature", kind: "GAUGE" },
+          valve: { name: "Valve", kind: "STRING" },
+        },
+      })
+    ).status(),
+  ).toBe(200);
+
   expect(
     (
       await apiCall(page, "POST", `/api/v1/tenants/${tenantA}/gateways`, {
@@ -159,7 +230,7 @@ test("live views and metrics show a real lab uplink without exposing keys", asyn
     (
       await apiCall(page, "POST", apiDevices, {
         devEui,
-        name: `M8 reefer ${unique()}`,
+        name: deviceName,
         description: "",
         deviceProfileId: fixture.abpProfile.id,
         isDisabled: false,
@@ -232,6 +303,79 @@ test("live views and metrics show a real lab uplink without exposing keys", asyn
       page.getByRole("img", { name: /^Received: [1-9]\d* uplinks in total/ }),
     ).toBeVisible({ timeout: 20_000 });
 
+    await page.goto(`/tenants/${tenantA}/dashboard`);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await expect(
+      page.getByRole("heading", { name: "Dashboard", exact: true }),
+    ).toBeVisible();
+
+    async function addWidget(kind: string, title: string, fields: string[]) {
+      await page
+        .getByRole("button", { name: "Add widget", exact: true })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "Add widget" });
+      await dialog.getByLabel("Widget type").selectOption(kind);
+      await dialog.getByLabel("Widget title").fill(title);
+      for (const [index, field] of fields.entries()) {
+        if (index)
+          await dialog.getByRole("button", { name: "Add table row" }).click();
+        await dialog
+          .getByLabel("Application", { exact: true })
+          .nth(index)
+          .selectOption(fixture.scopedApplication.id);
+        await dialog
+          .getByLabel("Device", { exact: true })
+          .nth(index)
+          .selectOption(devEui);
+        await dialog
+          .getByLabel(kind === "status" ? "State" : "Measurement", {
+            exact: true,
+          })
+          .nth(index)
+          .selectOption(field);
+      }
+      await dialog.getByRole("button", { name: "Add to layout" }).click();
+    }
+    await addWidget("number", "Cold-room value", ["measurement:temperature"]);
+    await addWidget("line", "Cold-room trend", ["measurement:temperature"]);
+    await addWidget("status", "Door state", ["state:valve"]);
+    await addWidget("table", "Reefer readings", [
+      "measurement:temperature",
+      "state:valve",
+    ]);
+
+    const widgets = page.locator("[data-dashboard-widget]");
+    await expect(widgets.first()).toContainText("Cold-room value");
+    await expect(widgets.first()).toContainText(/23[.,]5/);
+    await expect(
+      page.getByRole("img", { name: "Temperature trend" }),
+    ).toBeVisible();
+    const readings = page.getByRole("table", { name: "Reefer readings" });
+    await expect(readings).toContainText("open");
+    await expect(readings).toContainText(deviceName);
+    const handle = page.getByRole("button", { name: "Drag Door state" });
+    const handleBox = (await handle.boundingBox())!;
+    const target = (await widgets.first().boundingBox())!;
+    await page.mouse.move(
+      handleBox.x + handleBox.width / 2,
+      handleBox.y + handleBox.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(target.x + 30, target.y + 40, { steps: 6 });
+    await page.mouse.up();
+    await expect(widgets.first()).toContainText("Door state");
+    await expect(widgets.first()).toContainText("open");
+    await page.getByRole("button", { name: "Save layout" }).click();
+    await page.reload();
+    await expect(widgets.first()).toContainText("Door state");
+    await expect(widgets).toHaveCount(4);
+
+    await page.getByRole("button", { name: "Edit layout" }).click();
+    await page.getByRole("button", { name: "Remove Door state" }).click();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(widgets.first()).toContainText("Door state");
+    await expect(widgets).toHaveCount(4);
+
     await page.goto(`/tenants/${tenantA}/gateways/${gatewayId}`);
     await page.getByRole("tab", { name: "LoRaWAN frames" }).click();
     await expect(
@@ -248,6 +392,7 @@ test("live views and metrics show a real lab uplink without exposing keys", asyn
     );
     expect([403, 404]).toContain(wrong.status());
   } finally {
+    await apiCall(page, "PATCH", profile, originalDecoder);
     await apiCall(page, "DELETE", `${apiDevices}/${devEui}`, ack);
     await apiCall(
       page,

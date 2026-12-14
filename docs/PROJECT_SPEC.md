@@ -20,7 +20,7 @@ Success: a user can deploy ByteCraft with the underlying network services or con
 
 ## 3. Scope boundaries
 
-Phase 1 includes upstream dashboard/monitoring, existing metrics and gRPC live diagnostics. It does not require new storage of sensor history, direct MQTT consumers in ByteCraft or custom IoT business dashboards. ChirpStack itself requires its MQTT broker in bundled mode. Phase 2 may add MQTT application events and real-time extensible data processing. Phase 3 may add retained history, custom dashboards, alerts, reports and analytics. Neither future phase authorizes additional implementation now.
+Phase 1 includes upstream dashboard/monitoring, existing metrics and gRPC live diagnostics. It does not require new storage of sensor history, direct MQTT consumers in ByteCraft or custom IoT business dashboards. ChirpStack itself requires its MQTT broker in bundled mode. Phase 2 may add MQTT application events and real-time extensible data processing. Phase 3 may add retained history, custom dashboards, alerts, reports and analytics. The owner separately approved a post-RC Tenant Dashboard v1 that rearranges authorized ChirpStack device data and stores layout preferences in the current browser. Shared dashboards, server-side layout storage and new telemetry collection remain separate scope decisions.
 
 Not in Phase 1: custom network server, gateway firmware management, cloud multi-server control plane, billing, independent identity or roles, custom automation engine, mobile application, custom packet codec execution in ByteCraft, arbitrary gRPC browser proxy, direct DB access. One configured ChirpStack server per ByteCraft instance; no UI-driven server switching.
 
