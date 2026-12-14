@@ -41,7 +41,22 @@ test("@both a tenant admin lands on their tenant and no credential reaches the b
   await expect(page.getByText("Tenant administrator").first()).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main" });
   await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Tenants" })).toBeVisible();
+  for (const name of [
+    "Tenants",
+    "Regions",
+    "Profile library",
+    "Network dashboard",
+  ]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: `Tenant ${tenantA.name}` }).click();
+  await expect(
+    page.getByRole("menuitem", { name: tenantA.name }),
+  ).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: tenantB.name })).toHaveCount(
+    0,
+  );
+  await page.keyboard.press("Escape");
 
   const cookies = await context.cookies();
   expect(cookies).toHaveLength(1);
@@ -104,7 +119,9 @@ test("@both a global administrator can browse every tenant", async ({
   await signIn(page, operator);
   // Global administrators land on the M8 network dashboard.
   await expect(page).toHaveURL("/dashboard");
-  await page.getByRole("link", { name: "Tenants", exact: true }).click();
+  const network = page.getByRole("navigation", { name: "Main" });
+  await expect(network.getByText("Network", { exact: true })).toBeVisible();
+  await network.getByRole("link", { name: "Tenants", exact: true }).click();
   await expect(page).toHaveURL("/tenants");
   await expect(
     page.getByText("All tenants on this ChirpStack server."),

@@ -79,6 +79,10 @@ Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
 No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. ByteCraft's own licence awaits the owner (ADR 019).
 
+## Tenant sidebar follow-up
+
+Tenant accounts see the selected tenant's links. The tenant selector remains available, and tenant members can browse the library from Device profiles. Global administrators keep the Network and Administration groups. Browser checks on the rebuilt demo covered global navigation, tenant navigation at desktop and phone widths, and read-only profile-library access. Format, lint, typecheck and 127 unit tests passed.
+
 ## Technical debt
 
 - **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. M6 measured 844.95 kB minified and 252.56 kB gzip. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.
