@@ -103,18 +103,21 @@ export function ProfilesPage() {
         title="Device profiles"
         description="Radio, activation, class and codec settings shared by devices of the same type. Stored by ChirpStack in this tenant."
         actions={
-          access.deviceAdmin && (
+          (access.member || access.globalAdmin) && (
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" asChild>
                 <Link to={`/tenants/${tenantId}/device-profiles/templates`}>
-                  <Library /> Copy from library
+                  <Library />
+                  {access.deviceAdmin ? "Copy from library" : "Profile library"}
                 </Link>
               </Button>
-              <Button asChild>
-                <Link to={`/tenants/${tenantId}/device-profiles/new`}>
-                  <Plus /> Add device profile
-                </Link>
-              </Button>
+              {access.deviceAdmin && (
+                <Button asChild>
+                  <Link to={`/tenants/${tenantId}/device-profiles/new`}>
+                    <Plus /> Add device profile
+                  </Link>
+                </Button>
+              )}
             </div>
           )
         }

@@ -304,7 +304,10 @@ test("a regular member reads profiles and the library but cannot change them @bo
   );
 
   // The library is readable by every user, read-only for members.
-  await nav(page).getByRole("link", { name: "Profile library" }).click();
+  await page.goto(base);
+  await page
+    .getByRole("link", { name: "Profile library", exact: true })
+    .click();
   await expect(
     page.getByRole("cell", { name: /Fixture Climate Sensor/ }).first(),
   ).toBeVisible();

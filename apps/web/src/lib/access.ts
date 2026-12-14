@@ -70,7 +70,7 @@ export type NavItem = {
   visible: (me: MeResponse, access: TenantAccess | undefined) => boolean;
 };
 
-const always = () => true;
+const globalAdmin = (me: MeResponse) => me.user.isAdmin;
 const inTenant = (_me: MeResponse, access: TenantAccess | undefined) =>
   Boolean(access && (access.member || access.globalAdmin));
 
@@ -82,7 +82,7 @@ export const navigation: NavItem[] = [
     milestone: "M8",
     path: () => "/dashboard",
     // Server-wide summaries are IsAdmin upstream.
-    visible: (me) => me.user.isAdmin,
+    visible: globalAdmin,
   },
   {
     id: "tenants",
@@ -90,7 +90,7 @@ export const navigation: NavItem[] = [
     section: "workspace",
     milestone: "M2",
     path: () => "/tenants",
-    visible: always,
+    visible: globalAdmin,
   },
   {
     id: "profile-library",
@@ -98,8 +98,8 @@ export const navigation: NavItem[] = [
     section: "workspace",
     milestone: "M5",
     path: () => "/device-profiles/global",
-    // Global profiles and the vendor catalog are readable by every user.
-    visible: always,
+    // Tenant members browse the library from their Device profiles page.
+    visible: globalAdmin,
   },
   {
     id: "regions",
@@ -107,7 +107,7 @@ export const navigation: NavItem[] = [
     section: "workspace",
     milestone: "M8",
     path: () => "/regions",
-    visible: always,
+    visible: globalAdmin,
   },
 
   {
@@ -173,7 +173,7 @@ export const navigation: NavItem[] = [
     section: "administration",
     milestone: "M3",
     path: () => "/admin/users",
-    visible: (me) => me.user.isAdmin,
+    visible: globalAdmin,
   },
   {
     id: "admin-api-keys",
@@ -181,7 +181,7 @@ export const navigation: NavItem[] = [
     section: "administration",
     milestone: "M3",
     path: () => "/admin/api-keys",
-    visible: (me) => me.user.isAdmin,
+    visible: globalAdmin,
   },
 ];
 

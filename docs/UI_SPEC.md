@@ -23,6 +23,8 @@ Desktop-first for network administration, responsive at tablet/mobile sizes: col
 
 Use explicit tenant selection and breadcrumbs containing authorized context, human-readable labels plus stable resource IDs. Navigation derived from profile and verified permission model; a hidden tab is not security. Direct-link requests are API-authorized and show access denied or not found consistently. Preserve valid filters through URL query parameters without sensitive values. Clear query cache, streams and context on logout/session loss/identity or tenant change.
 
+Global administrators see Network, Tenant and Administration groups where applicable. Tenant accounts see the selected tenant's navigation, with assigned tenants available through the tenant selector. The profile library is accessible from Device profiles, with copying controlled by the existing device-profile permissions.
+
 ## Core page pattern
 
 Header: title, contextual description, primary action permitted by role. Filters/search and refresh; server-paginated table (25 default, 50 and 100 options), total count where available; accessible actions menu and optional selectable rows for supported bulk flows. Table skeleton during first load; stale-data banner if refresh failed, with last successful time; empty explanation plus create action if permitted. No fake counts, "online" guesses, loading forever or blank error screens.
