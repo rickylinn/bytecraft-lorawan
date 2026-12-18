@@ -45,12 +45,19 @@ Without `BYTECRAFT_IMAGE_TAG`, Compose builds and uses `:local` images from the 
 
 ```sh
 sh infra/scripts/init-bundled.sh          # creates ./secrets once, mode 0600
-export LORAWAN_REGION=eu868               # your site's region, never a guess
+export LORAWAN_REGION=as923               # your site's region, never a guess
 docker compose config --quiet
 docker compose up -d --wait
 ```
 
-`init-bundled.sh` never overwrites existing secret files. Choose the region your gateways and devices are certified for. The region files in `infra/chirpstack/regions` are the unmodified upstream ones. Point `BYTECRAFT_REGION_DIR` at your own directory to use others.
+`init-bundled.sh` never overwrites existing secret files. Choose the region your gateways and devices are certified for and your country permits. Two unmodified upstream region files are included:
+
+| `LORAWAN_REGION` | Channel plan | Examples (LoRa Alliance RP002-1.0.3 country table) |
+|---|---|---|
+| `as923` | AS923-1 | Singapore (920–925 MHz), Myanmar (919–924 MHz) |
+| `eu868` | EU863-870 | European Union |
+
+The AS923 file defines only the two mandatory channels, 923.2 and 923.4 MHz, which lie inside both bands above. Configure further channels on your gateways to match your regulator's rules. The UDP gateway bridge publishes under the same region name, so gateways and ChirpStack agree. To use another region, point `BYTECRAFT_REGION_DIR` at a directory with the upstream `region_<id>.toml` file.
 
 Then, before anyone else can reach the installation:
 
@@ -62,6 +69,16 @@ Then, before anyone else can reach the installation:
 3. Take a first backup.
 
 The UDP gateway bridge starts only with `--profile gateway-udp`. Its port is bound to loopback until you set `BYTECRAFT_GATEWAY_UDP_BIND` to a trusted interface on purpose. Basics Station and MQTT-connected gateways are configured in ChirpStack as upstream documents.
+
+### Device catalog (optional)
+
+To offer real devices when creating device profiles, import the official ChirpStack device-profile catalog: 19 vendors such as Dragino, Milesight, RAKwireless, Seeed and Decentlab, with codecs and profiles for AS923, EU868 and other regions.
+
+```sh
+sh infra/scripts/import-device-catalog.sh   # add your usual -p/-f compose arguments
+```
+
+The script fetches one pinned commit from GitHub, checks it, and loads it with ChirpStack's own `import-device-profiles` command. Run it again to update the same entries.
 
 ## Install: standalone
 

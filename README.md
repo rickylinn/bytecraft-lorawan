@@ -45,7 +45,7 @@ You need Docker with the Compose v2 plugin, on Linux (amd64 or arm64) or Docker 
 git clone https://github.com/rickylinn/bytecraft-lorawan.git
 cd bytecraft-lorawan
 sh infra/scripts/init-bundled.sh    # creates ./secrets once
-export LORAWAN_REGION=eu868         # the bundled region; others need BYTECRAFT_REGION_DIR
+export LORAWAN_REGION=as923         # as923 (Singapore, Myanmar) or eu868
 docker compose up -d --build --wait
 ```
 

@@ -18,17 +18,55 @@ import {
 } from "@/components/ui/card";
 import { roleLabels, tenantAccess, tenantCapabilities } from "@/lib/access";
 import { tenantQuery, useMe } from "@/lib/queries";
-import { formatTimestamp } from "@/lib/utils";
+import { cn, formatTimestamp } from "@/lib/utils";
 import { PageSkeleton, QueryFailure } from "@/features/status/states";
 import { NetworkSummary } from "@/features/monitoring/NetworkSummary";
 import { PageHeader } from "@/features/shell/PageHeader";
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+  label,
+  children,
+  wide = false,
+}: {
+  label: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
   return (
-    <div className="grid grid-cols-[minmax(8rem,40%)_1fr] gap-3 py-2 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
+    <div
+      className={cn(
+        "min-w-0 space-y-1 rounded-lg border bg-muted/30 px-3.5 py-3",
+        wide && "sm:col-span-2",
+      )}
+    >
+      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="text-sm break-words">{children}</dd>
     </div>
+  );
+}
+
+function YesNo({ value }: { value: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {value ? (
+        <Check className="size-4 text-success" aria-hidden="true" />
+      ) : (
+        <Minus className="size-4 text-muted-foreground" aria-hidden="true" />
+      )}
+      {value ? "Yes" : "No"}
+    </span>
+  );
+}
+
+function initials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return (
+    words
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase() ?? "")
+      .join("") || "?"
   );
 }
 
@@ -45,7 +83,6 @@ function Timestamp({ value }: { value: string | null }) {
 
 const limit = (value: number) =>
   value === 0 ? "Unlimited" : value.toLocaleString();
-const yesNo = (value: boolean) => (value ? "Yes" : "No");
 
 function CopyId({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
@@ -145,6 +182,14 @@ export function TenantOverviewPage() {
       <PageHeader
         crumbs={[{ label: "Tenants", to: "/tenants" }, { label: data.name }]}
         title={data.name}
+        icon={
+          <span
+            className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#13a896] to-[#1c5fc2] text-sm font-semibold text-white"
+            aria-hidden="true"
+          >
+            {initials(data.name)}
+          </span>
+        }
         description={<CopyId value={data.id} />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -167,26 +212,28 @@ export function TenantOverviewPage() {
       <div className="mb-6">
         <NetworkSummary tenantId={data.id} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Tenant details</CardTitle>
             <CardDescription>As reported by ChirpStack.</CardDescription>
           </CardHeader>
           <CardContent>
-            <dl className="divide-y">
-              <Field label="Description">{data.description || "—"}</Field>
-              <Field label="Can have gateways">
-                {yesNo(data.canHaveGateways)}
-              </Field>
-              <Field label="Private gateways (uplink)">
-                {yesNo(data.privateGatewaysUp)}
-              </Field>
-              <Field label="Private gateways (downlink)">
-                {yesNo(data.privateGatewaysDown)}
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <Field label="Description" wide>
+                {data.description || "—"}
               </Field>
               <Field label="Gateway limit">{limit(data.maxGatewayCount)}</Field>
               <Field label="Device limit">{limit(data.maxDeviceCount)}</Field>
+              <Field label="Can have gateways">
+                <YesNo value={data.canHaveGateways} />
+              </Field>
+              <Field label="Private gateways (uplink)">
+                <YesNo value={data.privateGatewaysUp} />
+              </Field>
+              <Field label="Private gateways (downlink)">
+                <YesNo value={data.privateGatewaysDown} />
+              </Field>
               <Field label="DevAddr prefixes">
                 {data.devAddrPrefixes.length ? (
                   <span className="font-mono text-xs">
@@ -196,7 +243,7 @@ export function TenantOverviewPage() {
                   "—"
                 )}
               </Field>
-              <Field label="Tags">
+              <Field label="Tags" wide>
                 {Object.keys(data.tags).length ? (
                   <span className="flex flex-wrap gap-1">
                     {Object.entries(data.tags).map(([key, value]) => (

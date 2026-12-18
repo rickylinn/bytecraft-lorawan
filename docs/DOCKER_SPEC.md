@@ -44,7 +44,7 @@ For a private CA, set `BYTECRAFT_STANDALONE_CA_DIR` to a directory containing on
 
 ### Device profile catalog (M5)
 
-ChirpStack fills its vendor/device profile catalog only through its own CLI. ByteCraft adds no import path of its own. `infra/scripts/import-fixture-catalog.sh <compose args>` copies the fictional `infra/chirpstack/fixture-catalog` into the ChirpStack container, runs `chirpstack -c /run/chirpstack import-device-profiles` and removes the copy. Use it only for disposable test stacks and local demos (ADR 051). For a real catalog, run the same upstream command against the vendor's published repository. The bundled web entrance accepts request bodies up to 1 MiB (`client_max_body_size`) so codec scripts up to 256 KiB fit (ADR 049).
+ChirpStack fills its vendor/device profile catalog only through its own CLI. ByteCraft adds no import path of its own. `infra/scripts/import-fixture-catalog.sh <compose args>` copies the fictional `infra/chirpstack/fixture-catalog` into the ChirpStack container, runs `chirpstack -c /run/chirpstack import-device-profiles` and removes the copy. Use it only for disposable test stacks and local demos (ADR 051). For real devices, `infra/scripts/import-device-catalog.sh <compose args>` imports the official [chirpstack-device-profiles](https://github.com/chirpstack/chirpstack-device-profiles) catalog (MIT) at one pinned commit, hash-checked, without its placeholder `example-vendor` (ADR 076). It needs `git` and network access to GitHub on the host that runs it; re-running it updates the same entries. The bundled web entrance accepts request bodies up to 1 MiB (`client_max_body_size`) so codec scripts up to 256 KiB fit (ADR 049).
 
 ### Read-only diagnostics
 

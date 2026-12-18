@@ -28,6 +28,7 @@ import {
   QueryFailure,
 } from "@/features/status/states";
 import { api } from "@/lib/api";
+import { regionsQuery } from "@/lib/queries";
 import { GROUP_TYPES } from "./MulticastGroupsPage";
 import { detailQuery, useAppScope } from "./scope";
 
@@ -66,6 +67,10 @@ function GroupForm({
   const path = `${scope.path}/multicast-groups`;
   const [groupType, setGroupType] = useState(current?.groupType ?? "CLASS_C");
   const [errors, setErrors] = useState<string[]>([]);
+  // A new group defaults to the region this ChirpStack server runs.
+  const enabledRegions = useQuery({ ...regionsQuery, enabled: !current });
+  const defaultRegion =
+    current?.region ?? enabledRegions.data?.items[0]?.region ?? "EU868";
   const save = useMutation({
     mutationFn: async (body: object) => {
       if (current) {
@@ -152,9 +157,10 @@ function GroupForm({
             </Field>
             <Field id={id("region")} label="Region" required>
               <NativeSelect
+                key={defaultRegion}
                 id={id("region")}
                 name="region"
-                defaultValue={current?.region ?? "EU868"}
+                defaultValue={defaultRegion}
               >
                 {regions.map((region) => (
                   <option key={region}>{region}</option>
