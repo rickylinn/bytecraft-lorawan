@@ -4,7 +4,7 @@ import { Outlet, useMatch } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Sidebar } from "./Sidebar";
-import { ThemeMenu } from "./ThemeMenu";
+import { ThemeToggle } from "./ThemeToggle";
 import { GlobalSearch } from "@/features/monitoring/GlobalSearch";
 import { UserMenu } from "./UserMenu";
 
@@ -47,7 +47,7 @@ export function AppShell() {
           <div className="flex min-w-0 flex-1 justify-center px-2">
             <GlobalSearch />
           </div>
-          <ThemeMenu />
+          <ThemeToggle />
           <UserMenu />
         </header>
         <main

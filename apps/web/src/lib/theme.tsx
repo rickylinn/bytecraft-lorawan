@@ -21,23 +21,30 @@ function readPreference(): ThemePreference {
 
 const ThemeContext = createContext<{
   preference: ThemePreference;
+  /** The theme actually shown, after "system" is resolved. */
+  resolved: "light" | "dark";
   setPreference: (value: ThemePreference) => void;
 } | null>(null);
 
+const systemDark = () =>
+  window.matchMedia("(prefers-color-scheme: dark)").matches;
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setState] = useState<ThemePreference>(readPreference);
+  const [system, setSystem] = useState(systemDark);
+  const resolved =
+    preference === "system" ? (system ? "dark" : "light") : preference;
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () =>
-      document.documentElement.classList.toggle(
-        "dark",
-        preference === "dark" || (preference === "system" && media.matches),
-      );
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [preference]);
+    const follow = () => setSystem(media.matches);
+    media.addEventListener("change", follow);
+    return () => media.removeEventListener("change", follow);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", resolved === "dark");
+  }, [resolved]);
 
   const setPreference = useCallback((value: ThemePreference) => {
     try {
@@ -50,7 +57,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ThemeContext value={{ preference, setPreference }}>
+    <ThemeContext value={{ preference, resolved, setPreference }}>
       {children}
     </ThemeContext>
   );
