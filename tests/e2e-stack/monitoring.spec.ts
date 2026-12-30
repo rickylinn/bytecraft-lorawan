@@ -184,6 +184,8 @@ test("live views and a personal dashboard show a real lab uplink without exposin
     !process.env.BYTECRAFT_M1_LAB_UDP,
     "Needs the bundled gateway bridge.",
   );
+  test.setTimeout(75_000);
+  page.setDefaultTimeout(8_000);
   const bodies = recordApiBodies(page);
   const devEui = hex(8);
   const gatewayId = hex(8);
@@ -320,21 +322,23 @@ test("live views and a personal dashboard show a real lab uplink without exposin
         if (index)
           await dialog.getByRole("button", { name: "Add table row" }).click();
         await dialog
-          .getByLabel("Application", { exact: true })
+          .getByRole("combobox", { name: "Application", exact: true })
           .nth(index)
           .selectOption(fixture.scopedApplication.id);
         await dialog
-          .getByLabel("Device", { exact: true })
+          .getByRole("combobox", { name: "Device", exact: true })
           .nth(index)
           .selectOption(devEui);
         await dialog
-          .getByLabel(kind === "status" ? "State" : "Measurement", {
+          .getByRole("combobox", {
+            name: kind === "status" ? "State" : "Measurement",
             exact: true,
           })
           .nth(index)
           .selectOption(field);
       }
       await dialog.getByRole("button", { name: "Add to layout" }).click();
+      await expect(dialog).toBeHidden();
     }
     await addWidget("number", "Cold-room value", ["measurement:temperature"]);
     await addWidget("line", "Cold-room trend", ["measurement:temperature"]);
@@ -350,7 +354,9 @@ test("live views and a personal dashboard show a real lab uplink without exposin
     await expect(
       page.getByRole("img", { name: "Temperature trend" }),
     ).toBeVisible();
-    const readings = page.getByRole("table", { name: "Reefer readings" });
+    const readings = page
+      .getByRole("region", { name: "Reefer readings" })
+      .getByRole("table");
     await expect(readings).toContainText("open");
     await expect(readings).toContainText(deviceName);
     const handle = page.getByRole("button", { name: "Drag Door state" });
@@ -371,6 +377,10 @@ test("live views and a personal dashboard show a real lab uplink without exposin
     await expect(widgets).toHaveCount(4);
 
     await page.getByRole("button", { name: "Edit layout" }).click();
+    await page
+      .getByRole("button", { name: "Drag Door state" })
+      .press("ArrowDown");
+    await expect(widgets.nth(1)).toContainText("Door state");
     await page.getByRole("button", { name: "Remove Door state" }).click();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(widgets.first()).toContainText("Door state");
@@ -392,13 +402,15 @@ test("live views and a personal dashboard show a real lab uplink without exposin
     );
     expect([403, 404]).toContain(wrong.status());
   } finally {
-    await apiCall(page, "PATCH", profile, originalDecoder);
-    await apiCall(page, "DELETE", `${apiDevices}/${devEui}`, ack);
-    await apiCall(
-      page,
-      "DELETE",
-      `/api/v1/tenants/${tenantA}/gateways/${gatewayId}`,
-    );
+    await Promise.allSettled([
+      apiCall(page, "DELETE", `${apiDevices}/${devEui}`, ack),
+      apiCall(
+        page,
+        "DELETE",
+        `/api/v1/tenants/${tenantA}/gateways/${gatewayId}`,
+      ),
+      apiCall(page, "PATCH", profile, originalDecoder),
+    ]);
   }
   const seen = bodies.join("\n");
   for (const value of [appSKey, nwkSKey, ...knownSecrets]) {

@@ -83,6 +83,8 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 Approved 2026-12-14. The Dashboard follows Overview within a tenant and lives under `apps/web/src/features/tenant-dashboard/`. It reads native device measurement and link metrics via existing tenant/application/device routes. Its versioned layout stores only widget preferences in local storage per user and tenant. Upstream response values never enter that layout. Reordering supports a pointer grip and move buttons. See ADR 078 and the expanded monitoring browser test.
 
+Local verification passed for 130 unit tests, two browser smoke tests, and 22 focused authorization and monitoring integration tests. The pinned Docker lab passed five bundled and four standalone monitoring browser scenarios. A synthetic loopback uplink populated all four widget types. The checks covered drag and keyboard reordering, canceled edits, reload persistence, and a forged cross-tenant selection. A separate full-stack run stopped on the existing FUOTA probe when a deletion reported not found and a subsequent read succeeded.
+
 ## Technical debt
 
 - **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. M6 measured 844.95 kB minified and 252.56 kB gzip. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.
@@ -98,7 +100,7 @@ Approved 2026-12-14. The Dashboard follows Overview within a tenant and lives un
 
 ## Exact next steps
 
-All MVP milestones (M0–M10) are approved and merged. Nothing further is authorized. Before a final release the owner must decide on the remaining third-party image findings, a software license (with the web third-party notices file), publication and the final version; see the [release readiness report](RELEASE_READINESS.md#open-decisions). Nothing may be published without approval. Phase 2 and 3 need new specifications and separate approval (MVP_PLAN).
+All MVP milestones (M0–M10) are approved and merged. The post-RC tenant Dashboard is awaiting review. Before a final release the owner must decide on the remaining third-party image findings, a software license (with the web third-party notices file), publication and the final version; see the [release readiness report](RELEASE_READINESS.md#open-decisions). Nothing may be published without approval. Phase 2 and 3 need new specifications and separate approval (MVP_PLAN).
 
 ## Local demo deployment
 
