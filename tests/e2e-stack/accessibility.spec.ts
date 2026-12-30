@@ -20,6 +20,7 @@ const app = `/tenants/${tenantA.id}/applications/${scopedApplication.id}`;
 const PAGES = [
   "/dashboard",
   "/tenants",
+  `/tenants/${tenantA.id}/dashboard`,
   `/tenants/${tenantA.id}`,
   `/tenants/${tenantA.id}/gateways`,
   `/tenants/${tenantA.id}/gateways/new`,
@@ -99,6 +100,14 @@ for (const scheme of ["light", "dark"] as const) {
     test.setTimeout(240_000);
     await page.emulateMedia({ colorScheme: scheme });
     await signIn(page, operator);
+    await page.getByRole("button", { name: "Application settings" }).click();
+    await page
+      .getByRole("group", { name: "Theme" })
+      .getByRole("button", { name: "System" })
+      .click();
+    await expect(page.locator("html")).toHaveCSS("color-scheme", scheme);
+    await audit(page, `${scheme} settings`);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     for (const path of PAGES) {
       await page.goto(path);
       await audit(page, `${scheme} ${path}`);

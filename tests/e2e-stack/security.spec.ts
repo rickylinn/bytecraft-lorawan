@@ -127,7 +127,7 @@ test("@both the browser keeps no credentials or data in storage", async ({
     databases: (await indexedDB.databases()).map((d) => d.name),
     caches: "caches" in globalThis ? await caches.keys() : [],
   }));
-  // Only the theme choice may be kept; the session cookie is HttpOnly.
+  // This flow never changes accent, motion or layout. The cookie is HttpOnly.
   expect(stored.local.filter((key) => key !== "bytecraft.theme")).toEqual([]);
   expect(stored).toMatchObject({
     session: [],

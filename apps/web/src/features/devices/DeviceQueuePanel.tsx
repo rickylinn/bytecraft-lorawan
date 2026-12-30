@@ -268,7 +268,7 @@ export function DeviceQueuePanel({ scope }: { scope: DeviceScope }) {
             The downlink queue is empty.
           </p>
         ) : (
-          <div className="overflow-hidden rounded-lg border">
+          <div className="min-w-0">
             <Table label="Downlink queue">
               <TableHeader>
                 <TableRow>

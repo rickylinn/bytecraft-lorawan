@@ -2,7 +2,11 @@
 
 ## Product identity
 
-Brand: ByteCraft LoRaWAN. Repository: bytecraft-lorawan. Tagline (optional): Engineering connected systems. Create a visually distinct design from the upstream UI; functional parity does not mean visual cloning. Use a clean, neutral SaaS dashboard with restrained blue/teal accents, consistent spacing, sidebar navigation, strong typography and compact engineering data tables. Light, dark and system theme; store only non-sensitive theme preference locally. No invented logo assets required for M0.
+Brand: ByteCraft LoRaWAN. Repository: bytecraft-lorawan. Tagline (optional): Engineering connected systems. Create a visually distinct design from the upstream UI; functional parity does not mean visual cloning. Follow the [ByteCraft Design Guide](../DESIGN.md) for all UI changes, including typography, colors, layout, controls and responsive states. This specification defines interaction and data behavior.
+
+Keep dialog headings visible and bodies scrollable. Allow actions to wrap. Keep native selects and use segmented buttons for short choices.
+
+The gear opens **Application settings** on sign-in and within the shell. Appearance offers Light (default), Dark and System, teal (default), indigo or green accents, and System or Reduced motion. Store those choices locally in this browser. Respect system motion reduction in either mode. Theme changes apply immediately to dialogs and do not interrupt live data.
 
 Desktop-first for network administration, responsive at tablet/mobile sizes: collapsible sidebar, horizontally scrollable tables with accessible labels, mobile-friendly forms, no hidden mandatory controls. Use semantic landmarks, keyboard navigation, focus rings, focus restoration on dialogs, proper input labels, descriptions and error associations. Respect reduced motion. Never convey status by color alone.
 
@@ -13,7 +17,7 @@ Desktop-first for network administration, responsive at tablet/mobile sizes: col
 | Authentication | Login, allowed provider(s), profile, password if supported |
 | Overview | Global or tenant dashboard and scoped search |
 | Administration | Tenants, global users, global API keys, profile templates/global profiles, upstream metadata as allowed |
-| Tenant | Overview, users, tenant API keys, tenant config |
+| Tenant | Overview, personal device Dashboard, users, tenant API keys, tenant config |
 | Gateways | List, create, edit, overview, metrics, frames, supported certificate/config controls |
 | Device profiles | List, create/edit, template selection, general, radio, join, class, codec, relay, tags, measurements |
 | Applications | List, create/edit, application overview, devices, integrations, multicast groups, relays |
@@ -22,6 +26,8 @@ Desktop-first for network administration, responsive at tablet/mobile sizes: col
 | Relay | List, attached devices and supported controls |
 
 Use explicit tenant selection and breadcrumbs containing authorized context, human-readable labels plus stable resource IDs. Navigation derived from profile and verified permission model; a hidden tab is not security. Direct-link requests are API-authorized and show access denied or not found consistently. Preserve valid filters through URL query parameters without sensitive values. Clear query cache, streams and context on logout/session loss/identity or tenant change.
+
+The tenant **Dashboard** links from the sidebar below **Overview**. Add a number, line chart, status or table, then select an application, device and available field. Edit layout provides drag handles and keyboard move controls, with Save, Cancel and Reset layout. Widget order becomes the reading order on a phone. Saved choices are per account and tenant in the current browser. Readings use the existing device metrics APIs, and an unavailable or denied source shows its actual state.
 
 ## Core page pattern
 

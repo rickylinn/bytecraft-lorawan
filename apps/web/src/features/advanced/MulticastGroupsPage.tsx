@@ -61,7 +61,7 @@ export function MulticastGroupsPage() {
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border">
+          <div className="min-w-0">
             <Table label="Multicast groups">
               <TableHeader>
                 <TableRow>

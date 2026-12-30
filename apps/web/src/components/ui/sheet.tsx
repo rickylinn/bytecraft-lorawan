@@ -16,7 +16,7 @@ export function SheetContent({
 }: ComponentProps<typeof Primitive.Content> & { title: string }) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-40 bg-black/40" />
+      <Primitive.Overlay className="fixed inset-0 z-40 bg-[#08152a61]" />
       <Primitive.Content
         aria-describedby={undefined}
         className={cn(

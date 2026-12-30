@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -15,42 +14,12 @@ import {
 import {
   MetricChart,
   MetricsSkeleton,
-  RANGES,
+  RangePicker,
   decimal,
 } from "@/features/gateways/GatewayMetrics";
 import { RequestFailed } from "@/features/status/states";
 import { deviceLinkMetricsQuery, deviceMetricsQuery } from "@/lib/queries";
 import type { MetricsRange } from "@/lib/queries";
-
-export function RangePicker({
-  range,
-  onChange,
-}: {
-  range: MetricsRange;
-  onChange: (range: MetricsRange) => void;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label="Metrics period"
-      className="flex rounded-md border p-0.5"
-    >
-      {RANGES.map((option) => (
-        <Button
-          key={option.value}
-          type="button"
-          size="sm"
-          variant={range === option.value ? "secondary" : "ghost"}
-          aria-pressed={range === option.value}
-          className="h-7"
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </Button>
-      ))}
-    </div>
-  );
-}
 
 function Stale({ show }: { show: boolean }) {
   return show ? (

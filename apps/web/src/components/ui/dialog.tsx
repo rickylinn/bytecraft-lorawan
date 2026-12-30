@@ -24,31 +24,30 @@ export function DialogContent({
   const focus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-40 bg-black/40" />
+      <Primitive.Overlay className="fixed inset-0 z-40 bg-[#08152a61]" />
       <Primitive.Content
         {...(!description && { "aria-describedby": undefined })}
-        className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border bg-card p-6 shadow-lg focus:outline-none",
-          className,
-        )}
+        className={cn("modal max-w-lg", className)}
         {...props}
         {...focus}
       >
-        <div className="space-y-1.5 pr-6">
-          <Primitive.Title className="text-lg font-semibold leading-tight">
+        <div className="modal-header">
+          <Primitive.Title className="min-w-0 [overflow-wrap:anywhere]">
             {title}
           </Primitive.Title>
+          <Primitive.Close className="grid size-9 shrink-0 place-items-center rounded-sm text-soft hover:bg-accent">
+            <X className="size-4" />
+            <span className="sr-only">Close</span>
+          </Primitive.Close>
+        </div>
+        <div className="modal-body">
           {description && (
-            <Primitive.Description className="text-sm text-muted-foreground">
+            <Primitive.Description className="text-xs leading-relaxed text-soft">
               {description}
             </Primitive.Description>
           )}
+          {children}
         </div>
-        {children}
-        <Primitive.Close className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          <X className="size-4" />
-          <span className="sr-only">Close</span>
-        </Primitive.Close>
       </Primitive.Content>
     </Primitive.Portal>
   );
@@ -57,10 +56,7 @@ export function DialogContent({
 export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className,
-      )}
+      className={cn("flex flex-wrap justify-end gap-2.5", className)}
       {...props}
     />
   );

@@ -238,7 +238,7 @@ export function DevicesPage() {
       ) : (
         <>
           {list.data.items.length ? (
-            <div className="overflow-hidden rounded-lg border">
+            <div className="min-w-0">
               <Table label="Devices">
                 <TableHeader>
                   <TableRow>

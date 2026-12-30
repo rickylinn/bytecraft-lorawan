@@ -333,7 +333,7 @@ function Members({
           </p>
         ) : (
           <>
-            <div className="overflow-hidden rounded-lg border">
+            <div className="min-w-0">
               <Table label={devices ? "Member devices" : "Member gateways"}>
                 <TableHeader>
                   <TableRow>
@@ -587,7 +587,7 @@ function Queue({
             The multicast queue is empty.
           </p>
         ) : (
-          <div className="overflow-hidden rounded-lg border">
+          <div className="min-w-0">
             <Table label="Multicast queue">
               <TableHeader>
                 <TableRow>

@@ -51,7 +51,7 @@ export function RelaysPage() {
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border">
+          <div className="min-w-0">
             <Table label="Relays">
               <TableHeader>
                 <TableRow>
@@ -188,7 +188,7 @@ export function RelayPage() {
             </p>
           ) : (
             <>
-              <div className="overflow-hidden rounded-lg border">
+              <div className="min-w-0">
                 <Table label="Relayed devices">
                   <TableHeader>
                     <TableRow>

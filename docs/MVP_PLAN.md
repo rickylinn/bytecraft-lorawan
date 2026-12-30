@@ -48,6 +48,12 @@ F15/F16/F21. Complete group CRUD, membership, queue, device and gateway relay wo
 Full regression, performance, accessibility, security, Docker fresh installs in bundled/standalone, backups and upgrade/rollback rehearsal, versioned build artifacts and operator documentation. Review licensing and distribution before any release. Build local images, publish only if owner explicitly authorizes.
 **Acceptance:** T01–T17 as applicable; no unresolved critical/high security issues or unapproved parity gaps; release readiness report, supported version/platform matrix, operator guide, owner approval for deployment or publication.
 
+## Post-RC — Tenant device Dashboard v1
+
+Owner approved the tenant Dashboard on 2026-12-14. Add number, line chart, status, and table widgets backed by existing F14 device measurement and link-metric endpoints. Users arrange widgets and save one browser-local layout per tenant and account. The pinned ChirpStack service remains the data source and authorization boundary.
+
+Acceptance extends T10 with selectable application, device and field, a real lab reading, empty and denied states, pointer and keyboard reordering, and layout recovery after reload. Cross-browser layouts, shared layouts and retained telemetry require separate scope approval.
+
 ## Future plans (not authorized for implementation yet)
 Phase 2: application MQTT events, dynamic data processing, real-time custom monitoring and read-only subscriptions; explicit tenant isolation and topic contract. Phase 3: dedicated data store (separate from ChirpStack), historical charts, configurable dashboards, alarms and analytics. Define architecture, retention and data ownership with new specifications before starting.
 

@@ -20,9 +20,13 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="max-w-56 gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="max-w-56 gap-2 max-sm:size-9 max-sm:px-0"
+        >
           <UserRound />
-          <span className="truncate">{me.user.email}</span>
+          <span className="truncate max-sm:sr-only">{me.user.email}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

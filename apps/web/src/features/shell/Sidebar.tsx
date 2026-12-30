@@ -2,6 +2,7 @@ import {
   Building2,
   KeyRound,
   LayoutDashboard,
+  PanelsTopLeft,
   Network,
   Radio,
   Library,
@@ -26,6 +27,7 @@ const icons: Record<string, ReactNode> = {
   regions: <Globe />,
   tenants: <Building2 />,
   overview: <LayoutDashboard />,
+  "tenant-dashboard": <PanelsTopLeft />,
   gateways: <Radio />,
   "relay-gateways": <Waypoints />,
   "device-profiles": <SlidersHorizontal />,
@@ -54,8 +56,8 @@ export function Sidebar({
   if (!me) return null;
   const items = visibleNavigation(me, tenantId);
   return (
-    <div className="flex h-full flex-col gap-4 p-3">
-      <div className="px-2 pt-1">
+    <div className="flex h-full flex-col gap-4 px-3 pb-3">
+      <div className="-mx-3 flex h-(--bar) shrink-0 items-center border-b px-5">
         <Brand />
       </div>
       <TenantSwitcher tenantId={tenantId} {...(onNavigate && { onNavigate })} />
@@ -68,7 +70,7 @@ export function Sidebar({
           if (entries.length === 0) return null;
           return (
             <div key={section.id}>
-              <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="px-2 pb-1.5 text-xs font-semibold text-muted-foreground">
                 {section.label}
               </p>
               <ul className="space-y-0.5">
@@ -80,9 +82,9 @@ export function Sidebar({
                       onClick={onNavigate}
                       className={({ isActive }) =>
                         cn(
-                          "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:text-muted-foreground",
+                          "flex items-center gap-2.5 min-h-(--control) rounded-md px-2 py-1.5 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:text-muted-foreground",
                           isActive &&
-                            "bg-sidebar-active font-medium text-foreground [&_svg]:text-primary",
+                            "bg-sidebar-active font-semibold text-primary-text [&_svg]:text-primary",
                         )
                       }
                     >

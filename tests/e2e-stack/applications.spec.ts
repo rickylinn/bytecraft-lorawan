@@ -256,8 +256,9 @@ test("all remaining integration forms, MQTT certificate and responsive dark them
     ).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 800 });
-    await page.getByRole("button", { name: /^Theme:/ }).click();
-    await page.getByRole("menuitemradio", { name: "Dark" }).click();
+    await page.getByRole("button", { name: "Application settings" }).click();
+    await page.getByRole("button", { name: "Dark" }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(
       page.getByRole("heading", { name: "Integrations", exact: true }),

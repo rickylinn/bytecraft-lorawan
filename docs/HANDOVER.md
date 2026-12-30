@@ -79,6 +79,22 @@ Use Node 24.24.0 (`nvm install 24.24.0`); pnpm 11.29.0 rejects other versions.
 
 No credentials, keys, tokens, 64-hex secrets, private addresses or secret files in tracked content or history. Two pushed commits (`6e9afac`, `b04c565`) carried a personal author email; the owner chose a squash merge so it does not enter `main`. Upstream licence notices ship with the protos, the EU868 region file and the API image. ByteCraft's own licence awaits the owner (ADR 019).
 
+## Tenant device Dashboard v1
+
+Approved 2026-12-14. The Dashboard follows Overview within a tenant and lives under `apps/web/src/features/tenant-dashboard/`. It reads native device measurement and link metrics via existing tenant/application/device routes. Its versioned layout stores only widget preferences in local storage per user and tenant. Upstream response values never enter that layout. Reordering supports a pointer grip and move buttons. See ADR 078 and the expanded monitoring browser test.
+
+Local verification passed for 130 unit tests, two browser smoke tests, and 22 focused authorization and monitoring integration tests. The pinned Docker lab passed five bundled and four standalone monitoring browser scenarios. A synthetic loopback uplink populated all four widget types. The checks covered drag and keyboard reordering, canceled edits, reload persistence, and a forged cross-tenant selection. The initial FUOTA probe failure cleared on the full rerun. Commit `fae75d4` passed 61 integration, 49 bundled and 28 standalone browser tests locally and [hosted CI](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/52717538117).
+
+## Application-wide appearance
+
+Follow the [ByteCraft Design Guide](../DESIGN.md) for every UI change (ADR 080). The [reference](references/bytecraft-design-guide.md) preserves the original visual examples. The checks below cover the earlier implementation. This guide update changed no running UI.
+
+The owner extended [draft PR #20](https://github.com/rickylinn/bytecraft-lorawan/pull/20) on `milestone/tenant-dashboard` to cover the VPP design guide across ByteCraft. See ADR 079 and [UI specification](UI_SPEC.md). The gear opens application settings on the sign-in page and in the signed-in header. Styles live in `apps/web/src/styles.css` and shared controls in `apps/web/src/components/ui`. Keep initial paint in `apps/web/public/theme.js` consistent with the React provider in `apps/web/src/lib/theme.tsx`. The previous web image can be restored without data migration.
+
+Local checks passed for formatting, lint, types, build, 130 unit tests and three browser smoke tests. The arm64 Docker regression passed 61 integration, 49 bundled browser and 28 standalone browser tests. This includes axe checks for both themes, settings, phone navigation and the tenant Dashboard. Count standalone results starting immediately after the performance baseline in `test-stack.sh`. The first standalone spec runs before the first standalone API restart.
+
+After the final table, search and time-range adjustments, the rebuilt preview at `02c1d79` passed a 31-route width check at 390 px (dark green) and 1440 px (light indigo). The settings smoke test also exercises a 390 × 320 viewport. The PR checks track the full pinned regression on Linux amd64.
+
 ## Technical debt
 
 - **Frontend bundle size** (recorded at the owner's request with M5 approval): the web build is one 816 kB JavaScript chunk (244 kB gzip), up from 762 kB on M4's `main`, above Vite's 500 kB warning. M6 measured 844.95 kB minified and 252.56 kB gzip. Planned fix: route-level code splitting with `React.lazy` for feature pages, then re-measure. Not a functional defect; track size in each milestone report until fixed.
@@ -94,7 +110,7 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 ## Exact next steps
 
-All MVP milestones (M0–M10) are approved and merged. Nothing further is authorized. Before a final release the owner must decide on the remaining third-party image findings, a software license (with the web third-party notices file), publication and the final version; see the [release readiness report](RELEASE_READINESS.md#open-decisions). Nothing may be published without approval. Phase 2 and 3 need new specifications and separate approval (MVP_PLAN).
+All MVP milestones (M0–M10) are approved and merged. The post-RC tenant Dashboard and application-wide appearance update are awaiting review. Before a final release the owner must decide on the remaining third-party image findings, a software license (with the web third-party notices file), publication and the final version; see the [release readiness report](RELEASE_READINESS.md#open-decisions). Nothing may be published without approval. Phase 2 and 3 need new specifications and separate approval (MVP_PLAN).
 
 ## Local demo deployment
 

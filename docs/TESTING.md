@@ -74,7 +74,7 @@ T11/T17 run in the disposable pinned stack (`packages/chirpstack-client/src/adva
 
 The full stack run (`infra/scripts/test-stack.sh`) is the release regression (T01–T17). It installs both deployment modes fresh from new volumes and secrets, then runs every real gRPC suite and every browser spec. Two specs are added:
 - `accessibility.spec.ts` checks WCAG 2.0–2.2 A/AA rules with axe-core on the main pages in both themes, device tabs, an open dialog and the phone layout, and walks the keyboard path through sign-in and the skip link (ADR 072).
-- `security.spec.ts` covers markup in names rendered as text, a member removed mid-session losing access at once, and browser storage that holds only the theme choice.
+- `security.spec.ts` covers markup in names rendered as text, a member removed mid-session losing access at once, and browser storage in an uncustomized session. The browser smoke suite also verifies theme, accent and motion persistence, keyboard focus restoration and short viewports.
 
 `infra/scripts/performance.mjs` (T15, ADR 073) measures a 1,000-device synthetic fleet through the bundled web entrance, prints p50/p95/p99 per endpoint, and fails on errors or a p95 over 1 s. The script records the API's memory before and after.
 

@@ -36,12 +36,10 @@ export function TenantSwitcher({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex w-full items-center gap-2 rounded-lg border bg-card px-2.5 py-2 text-left text-sm shadow-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <DropdownMenuTrigger className="flex w-full items-center gap-2 rounded-md border bg-paper px-2.5 py-2 text-left text-[13px] hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Building2 className="size-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] text-muted-foreground">
-            Tenant
-          </span>
+          <span className="block text-xs text-muted-foreground">Tenant</span>
           <span className="block truncate font-medium">{label}</span>
         </span>
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />

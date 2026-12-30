@@ -8,15 +8,7 @@ export function TabsList({
   className,
   ...props
 }: ComponentProps<typeof Primitive.List>) {
-  return (
-    <Primitive.List
-      className={cn(
-        "inline-flex h-auto flex-wrap items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <Primitive.List className={cn("options", className)} {...props} />;
 }
 
 export function TabsTrigger({
@@ -26,7 +18,7 @@ export function TabsTrigger({
   return (
     <Primitive.Trigger
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+        "inline-flex items-center gap-1.5 rounded-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
       {...props}
