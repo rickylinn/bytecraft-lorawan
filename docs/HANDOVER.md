@@ -87,6 +87,8 @@ Local verification passed for 130 unit tests, two browser smoke tests, and 22 fo
 
 ## Application-wide appearance
 
+Follow the [ByteCraft Design Guide](../DESIGN.md) for every UI change (ADR 080). The [reference](references/bytecraft-design-guide.md) preserves the original visual examples. The checks below cover the earlier implementation. This guide update changed no running UI.
+
 The owner extended [draft PR #20](https://github.com/rickylinn/bytecraft-lorawan/pull/20) on `milestone/tenant-dashboard` to cover the VPP design guide across ByteCraft. See ADR 079 and [UI specification](UI_SPEC.md). The gear opens application settings on the sign-in page and in the signed-in header. Styles live in `apps/web/src/styles.css` and shared controls in `apps/web/src/components/ui`. Keep initial paint in `apps/web/public/theme.js` consistent with the React provider in `apps/web/src/lib/theme.tsx`. The previous web image can be restored without data migration.
 
 Local checks passed for formatting, lint, types, build, 130 unit tests and three browser smoke tests. The arm64 Docker regression passed 61 integration, 49 bundled browser and 28 standalone browser tests. This includes axe checks for both themes, settings, phone navigation and the tenant Dashboard. Count standalone results starting immediately after the performance baseline in `test-stack.sh`. The first standalone spec runs before the first standalone API restart.
