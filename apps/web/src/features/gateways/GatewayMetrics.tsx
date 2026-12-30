@@ -3,7 +3,6 @@ import type { GatewayMetricsRange, Metric } from "@bytecraft/shared";
 import { TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -20,6 +19,29 @@ export const RANGES: { value: GatewayMetricsRange; label: string }[] = [
   { value: "31d", label: "31 days" },
   { value: "1y", label: "12 months" },
 ];
+
+export function RangePicker({
+  range,
+  onChange,
+}: {
+  range: GatewayMetricsRange;
+  onChange: (range: GatewayMetricsRange) => void;
+}) {
+  return (
+    <div role="group" aria-label="Metrics period" className="options">
+      {RANGES.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={range === option.value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const PER: Record<string, string> = {
   minute: "per minute",
@@ -109,7 +131,7 @@ export function MetricChart({
           <svg
             viewBox={`0 0 ${width} ${height}`}
             preserveAspectRatio="none"
-            className="h-16 w-full text-primary"
+            className="trend h-16 w-full rounded-sm"
             role="img"
             aria-label={`${title}: ${summary}`}
           >
@@ -219,25 +241,7 @@ export function GatewayMetrics({
             Packet counts recorded by ChirpStack from this gateway's reports.
           </CardDescription>
         </div>
-        <div
-          role="group"
-          aria-label="Metrics period"
-          className="flex rounded-md border p-0.5"
-        >
-          {RANGES.map((option) => (
-            <Button
-              key={option.value}
-              type="button"
-              size="sm"
-              variant={range === option.value ? "secondary" : "ghost"}
-              aria-pressed={range === option.value}
-              className="h-7"
-              onClick={() => setRange(option.value)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
+        <RangePicker range={range} onChange={setRange} />
       </CardHeader>
       <CardContent className="space-y-3">
         {metrics.isError && data && (

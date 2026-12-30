@@ -230,7 +230,7 @@ function TenantDashboard({
           )}
         </Card>
       ) : (
-        <div ref={grid} className="grid items-start gap-4 md:grid-cols-2">
+        <div ref={grid} className="grid items-start gap-(--gap) md:grid-cols-2">
           {widgets.map((widget, index) => (
             <Card
               data-dashboard-widget={widget.id}

@@ -190,8 +190,9 @@ test("@both theme preference persists and the shell works on a phone", async ({
   page,
 }) => {
   await signIn(page, users.regular);
-  await page.getByRole("button", { name: /^Theme:/ }).click();
-  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await page.getByRole("button", { name: "Application settings" }).click();
+  await page.getByRole("button", { name: "Dark" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);

@@ -103,7 +103,7 @@ export function GlobalSearch() {
         aria-autocomplete="list"
         {...(showList &&
           items[active] && { "aria-activedescendant": `${id}-${active}` })}
-        placeholder="Search name, DevEUI or gateway ID"
+        placeholder="Search by name or ID"
         maxLength={100}
         value={text}
         className="min-w-0 pl-8"

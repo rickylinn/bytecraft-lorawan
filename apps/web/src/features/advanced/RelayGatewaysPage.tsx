@@ -81,7 +81,7 @@ export function RelayGatewaysPage() {
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border">
+          <div className="min-w-0">
             <Table label="Relay gateways">
               <TableHeader>
                 <TableRow>

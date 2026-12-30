@@ -1,59 +1,67 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-export type ThemePreference = "light" | "dark" | "system";
-const STORAGE_KEY = "bytecraft.theme";
+export const themes = ["light", "dark", "system"] as const;
+export const accents = ["teal", "indigo", "green"] as const;
+export const motions = ["system", "reduced"] as const;
 
-function readPreference(): ThemePreference {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === "light" || value === "dark" ? value : "system";
-  } catch {
-    return "system";
+function usePreference<T extends string>(
+  key: string,
+  choices: readonly [T, ...T[]],
+) {
+  const [current, setCurrent] = useState<T>(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return choices.find((choice) => choice === saved) ?? choices[0];
+    } catch {
+      return choices[0];
+    }
+  });
+
+  function select(value: T) {
+    setCurrent(value);
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // The setting still applies until this page is reloaded.
+    }
   }
+  return [current, select] as const;
 }
 
-const ThemeContext = createContext<{
-  preference: ThemePreference;
-  setPreference: (value: ThemePreference) => void;
-} | null>(null);
-
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [preference, setState] = useState<ThemePreference>(readPreference);
+function useAppearance() {
+  const [theme, setTheme] = usePreference("bytecraft.theme", themes);
+  const [accent, setAccent] = usePreference("bytecraft.accent", accents);
+  const [motion, setMotion] = usePreference("bytecraft.motion", motions);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () =>
       document.documentElement.classList.toggle(
         "dark",
-        preference === "dark" || (preference === "system" && media.matches),
+        theme === "dark" || (theme === "system" && media.matches),
       );
     apply();
+    if (theme !== "system") return;
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
-  }, [preference]);
+  }, [theme]);
 
-  const setPreference = useCallback((value: ThemePreference) => {
-    try {
-      if (value === "system") localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, value);
-    } catch {
-      // Preference still applies for this page view.
-    }
-    setState(value);
-  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+    document.documentElement.dataset.motion = motion;
+  }, [accent, motion]);
 
-  return (
-    <ThemeContext value={{ preference, setPreference }}>
-      {children}
-    </ThemeContext>
-  );
+  return { theme, setTheme, accent, setAccent, motion, setMotion };
+}
+
+const ThemeContext = createContext<ReturnType<typeof useAppearance> | null>(
+  null,
+);
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const appearance = useAppearance();
+  return <ThemeContext value={appearance}>{children}</ThemeContext>;
 }
 
 export function useTheme() {

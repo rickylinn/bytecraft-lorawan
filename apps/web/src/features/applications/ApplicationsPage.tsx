@@ -66,6 +66,7 @@ export function ApplicationsPage() {
       >
         <Input
           aria-label="Search applications"
+          placeholder="Search by name"
           type="search"
           value={draft}
           maxLength={100}
@@ -105,7 +106,7 @@ export function ApplicationsPage() {
                 )}
               </div>
             ) : (
-              <div className="overflow-hidden rounded-lg border">
+              <div className="min-w-0">
                 <Table label="Applications">
                   <TableHeader>
                     <TableRow>

@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { ApiError, api, setCsrfToken } from "@/lib/api";
 import { authSettingsQuery, meQuery } from "@/lib/queries";
 import { safeNext } from "@/lib/utils";
-import { ThemeMenu } from "@/features/shell/ThemeMenu";
+import { AppearanceSettings } from "@/features/shell/AppearanceSettings";
 import { Brand } from "@/features/shell/brand";
 
 function loginMessage(error: unknown) {
@@ -59,77 +59,86 @@ export function LoginPage() {
   const errors = form.formState.errors;
 
   return (
-    <div className="flex min-h-svh flex-col bg-[radial-gradient(ellipse_at_top,var(--color-accent),transparent_60%)]">
-      <header className="flex items-center justify-between px-6 py-4">
+    <div className="flex min-h-svh flex-col">
+      <header className="flex h-(--bar) items-center justify-between border-b bg-card px-(--gutter)">
         <Brand />
-        <ThemeMenu />
+        <AppearanceSettings />
       </header>
-      <main className="flex flex-1 items-start justify-center px-4 pt-[8vh]">
-        <Card className="w-full max-w-sm p-6 shadow-sm">
-          <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Use your ChirpStack account. Your permissions come from ChirpStack.
-          </p>
-          <form
-            noValidate
-            className="mt-6 space-y-4"
-            onSubmit={form.handleSubmit((values) => login.mutate(values))}
-          >
-            {login.isError && (
-              <Alert variant="destructive">
-                <CircleAlert />
-                <AlertTitle>{loginMessage(login.error)}</AlertTitle>
+      <main className="flex flex-1 items-start justify-center px-(--gutter) py-[clamp(24px,10vh,112px)]">
+        <Card className="w-full max-w-[440px]">
+          <h1 className="flex min-h-[50px] items-center border-b px-4 text-base font-[650] tracking-[-0.25px]">
+            Sign in
+          </h1>
+          <div className="p-4">
+            <p className="text-xs leading-relaxed text-soft">
+              Use your ChirpStack account. Your permissions come from
+              ChirpStack.
+            </p>
+            <form
+              noValidate
+              className="mt-4 space-y-4"
+              onSubmit={form.handleSubmit((values) => login.mutate(values))}
+            >
+              {login.isError && (
+                <Alert variant="destructive">
+                  <CircleAlert />
+                  <AlertTitle>{loginMessage(login.error)}</AlertTitle>
+                </Alert>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="email">Email or username</Label>
+                <Input
+                  id="email"
+                  autoComplete="username"
+                  autoFocus
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "email-error" : undefined}
+                  {...form.register("email")}
+                />
+                {errors.email && (
+                  <p id="email-error" className="text-xs text-destructive">
+                    Enter your email or username.
+                  </p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={
+                    errors.password ? "password-error" : undefined
+                  }
+                  {...form.register("password")}
+                />
+                {errors.password && (
+                  <p id="password-error" className="text-xs text-destructive">
+                    Enter your password.
+                  </p>
+                )}
+              </div>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={login.isPending}
+              >
+                {login.isPending && <LoaderCircle className="animate-spin" />}
+                Sign in
+              </Button>
+            </form>
+            {federated && (
+              <Alert className="mt-4">
+                <Info />
+                <AlertTitle>Single sign-on is configured upstream</AlertTitle>
+                <AlertDescription>
+                  ByteCraft does not support federated sign-in yet. Use a
+                  ChirpStack password account.
+                </AlertDescription>
               </Alert>
             )}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email or username</Label>
-              <Input
-                id="email"
-                autoComplete="username"
-                autoFocus
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? "email-error" : undefined}
-                {...form.register("email")}
-              />
-              {errors.email && (
-                <p id="email-error" className="text-xs text-destructive">
-                  Enter your email or username.
-                </p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={
-                  errors.password ? "password-error" : undefined
-                }
-                {...form.register("password")}
-              />
-              {errors.password && (
-                <p id="password-error" className="text-xs text-destructive">
-                  Enter your password.
-                </p>
-              )}
-            </div>
-            <Button type="submit" className="w-full" disabled={login.isPending}>
-              {login.isPending && <LoaderCircle className="animate-spin" />}
-              Sign in
-            </Button>
-          </form>
-          {federated && (
-            <Alert className="mt-4">
-              <Info />
-              <AlertTitle>Single sign-on is configured upstream</AlertTitle>
-              <AlertDescription>
-                ByteCraft does not support federated sign-in yet. Use a
-                ChirpStack password account.
-              </AlertDescription>
-            </Alert>
-          )}
+          </div>
         </Card>
       </main>
     </div>

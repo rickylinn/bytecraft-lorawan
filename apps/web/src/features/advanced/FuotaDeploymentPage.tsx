@@ -344,7 +344,7 @@ function Members({
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="min-w-0">
               <Table
                 label={devices ? "Deployment devices" : "Deployment gateways"}
               >

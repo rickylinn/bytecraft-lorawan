@@ -105,7 +105,7 @@ function DataRates({ rates }: { rates: Summary["devices"]["dataRates"] }) {
             <td className="py-1">
               <div className="flex items-center gap-2">
                 <div
-                  className="h-2 rounded-full bg-primary/70"
+                  className="h-2 rounded-full bg-(--blue)"
                   style={{ width: `${(rate.count / peak) * 100}%` }}
                   aria-hidden="true"
                 />
@@ -142,7 +142,10 @@ export function NetworkSummary({ tenantId }: { tenantId: string | null }) {
           </AlertTitle>
         </Alert>
       )}
-      <div className="grid gap-4 lg:grid-cols-3" aria-busy={summary.isFetching}>
+      <div
+        className="grid gap-(--gap) xl:grid-cols-3"
+        aria-busy={summary.isFetching}
+      >
         <Card>
           <CardHeader>
             <CardTitle>Devices</CardTitle>
@@ -159,12 +162,12 @@ export function NetworkSummary({ tenantId }: { tenantId: string | null }) {
                   {
                     label: "Active",
                     value: data.devices.active,
-                    tone: "bg-emerald-500",
+                    tone: "bg-success",
                   },
                   {
                     label: "Inactive",
                     value: data.devices.inactive,
-                    tone: "bg-amber-500",
+                    tone: "bg-warning",
                   },
                   {
                     label: "Never seen",
@@ -194,12 +197,12 @@ export function NetworkSummary({ tenantId }: { tenantId: string | null }) {
                   {
                     label: "Online",
                     value: data.gateways.online,
-                    tone: "bg-emerald-500",
+                    tone: "bg-success",
                   },
                   {
                     label: "Offline",
                     value: data.gateways.offline,
-                    tone: "bg-red-500",
+                    tone: "bg-destructive",
                   },
                   {
                     label: "Never seen",

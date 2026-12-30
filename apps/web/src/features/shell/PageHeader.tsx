@@ -16,14 +16,14 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 space-y-2">
+    <div className="mb-5 space-y-2 [overflow-wrap:anywhere]">
       {crumbs.length > 0 && (
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
             {crumbs.map((crumb, index) => (
               <li
                 key={`${crumb.label}-${index}`}
-                className="flex items-center gap-1"
+                className="flex min-w-0 items-center gap-1"
               >
                 {index > 0 && (
                   <ChevronRight className="size-3" aria-hidden="true" />
@@ -43,11 +43,13 @@ export function PageHeader({
           </ol>
         </nav>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-[clamp(21px,2vw,27px)] leading-tight font-[670] tracking-[-0.85px]">
+            {title}
+          </h1>
           {description && (
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <p className="text-[13px] text-soft">{description}</p>
           )}
         </div>
         {actions}

@@ -4,7 +4,7 @@ import { Outlet, useMatch } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Sidebar } from "./Sidebar";
-import { ThemeMenu } from "./ThemeMenu";
+import { AppearanceSettings } from "./AppearanceSettings";
 import { GlobalSearch } from "@/features/monitoring/GlobalSearch";
 import { UserMenu } from "./UserMenu";
 
@@ -24,11 +24,11 @@ export function AppShell() {
       >
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
+      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
         <Sidebar tenantId={tenantId} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <header className="sticky top-0 z-30 flex h-(--bar) items-center gap-1.5 border-b bg-card px-(--gutter)">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button
@@ -44,16 +44,16 @@ export function AppShell() {
               <Sidebar tenantId={tenantId} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-          <div className="flex min-w-0 flex-1 justify-center px-2">
+          <div className="flex min-w-0 flex-1 pr-2">
             <GlobalSearch />
           </div>
-          <ThemeMenu />
+          <AppearanceSettings />
           <UserMenu />
         </header>
         <main
           id="content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+          className="mx-auto w-full max-w-(--max-width) flex-1 px-(--gutter) py-5 focus:outline-none"
         >
           <Outlet />
         </main>

@@ -163,7 +163,7 @@ function Trend({ reading }: { reading: Reading }) {
       </figcaption>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-28 w-full rounded-md bg-muted/45 text-primary"
+        className="trend h-28 w-full rounded-sm"
         role="img"
         aria-label={`${reading.fieldName} trend`}
       >

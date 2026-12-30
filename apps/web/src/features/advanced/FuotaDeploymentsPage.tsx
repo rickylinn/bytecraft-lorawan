@@ -60,7 +60,7 @@ export function FuotaDeploymentsPage() {
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border">
+          <div className="min-w-0">
             <Table label="FUOTA deployments">
               <TableHeader>
                 <TableRow>

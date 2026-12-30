@@ -47,49 +47,48 @@ export function ConfirmDialog({
       }}
     >
       <Primitive.Portal>
-        <Primitive.Overlay className="fixed inset-0 z-40 bg-black/40" />
-        <Primitive.Content
-          {...focus}
-          className="fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-card p-6 shadow-lg focus:outline-none"
-        >
-          <Primitive.Title className="text-lg font-semibold">
+        <Primitive.Overlay className="fixed inset-0 z-40 bg-[#08152a61]" />
+        <Primitive.Content {...focus} className="modal max-w-[440px]">
+          <Primitive.Title className="modal-header [overflow-wrap:anywhere]">
             {title}
           </Primitive.Title>
-          <Primitive.Description asChild>
-            <div className="space-y-2 text-sm text-muted-foreground">
-              {description}
-            </div>
-          </Primitive.Description>
-          {confirmText && (
-            <div className="space-y-2">
-              <Label htmlFor={inputId}>
-                Type{" "}
-                <span className="font-mono font-semibold">{confirmText}</span>{" "}
-                to confirm
-              </Label>
-              <Input
-                id={inputId}
-                value={typed}
-                autoComplete="off"
-                onChange={(event) => setTyped(event.target.value)}
-              />
-            </div>
-          )}
-          {error}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Primitive.Cancel asChild>
-              <Button variant="outline" disabled={pending}>
-                Cancel
+          <div className="modal-body">
+            <Primitive.Description asChild>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                {description}
+              </div>
+            </Primitive.Description>
+            {confirmText && (
+              <div className="space-y-2">
+                <Label htmlFor={inputId}>
+                  Type{" "}
+                  <span className="font-mono font-semibold">{confirmText}</span>{" "}
+                  to confirm
+                </Label>
+                <Input
+                  id={inputId}
+                  value={typed}
+                  autoComplete="off"
+                  onChange={(event) => setTyped(event.target.value)}
+                />
+              </div>
+            )}
+            {error}
+            <div className="flex flex-wrap justify-end gap-2.5">
+              <Primitive.Cancel asChild>
+                <Button variant="outline" disabled={pending}>
+                  Cancel
+                </Button>
+              </Primitive.Cancel>
+              <Button
+                variant="destructive"
+                disabled={!ready || pending}
+                onClick={onConfirm}
+              >
+                {pending && <LoaderCircle className="animate-spin" />}
+                {confirmLabel}
               </Button>
-            </Primitive.Cancel>
-            <Button
-              variant="destructive"
-              disabled={!ready || pending}
-              onClick={onConfirm}
-            >
-              {pending && <LoaderCircle className="animate-spin" />}
-              {confirmLabel}
-            </Button>
+            </div>
           </div>
         </Primitive.Content>
       </Primitive.Portal>

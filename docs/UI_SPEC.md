@@ -2,7 +2,11 @@
 
 ## Product identity
 
-Brand: ByteCraft LoRaWAN. Repository: bytecraft-lorawan. Tagline (optional): Engineering connected systems. Create a visually distinct design from the upstream UI; functional parity does not mean visual cloning. Use a clean, neutral SaaS dashboard with restrained blue/teal accents, consistent spacing, sidebar navigation, strong typography and compact engineering data tables. Light, dark and system theme; store only non-sensitive theme preference locally. No invented logo assets required for M0.
+Brand: ByteCraft LoRaWAN. Repository: bytecraft-lorawan. Tagline (optional): Engineering connected systems. Create a visually distinct design from the upstream UI; functional parity does not mean visual cloning. Follow the VPP design guide throughout ByteCraft. Use locally bundled Inter Variable, tabular numbers, a 14 px base, 16 px panel titles, 13 px section headings and 12 px labels and supporting text. Use sentence case for interface labels.
+
+Use shared surfaces and spacing from `apps/web/src/styles.css`. Panels use a 12 px radius, thin border, subtle shadow and divided header. Dialogs use a 10 px radius with a fixed heading and scrollable body. Place actions at the right and allow wrapping. Pair labels with controls horizontally when the field has space, stacking them in narrow columns. Keep native selects and use segmented buttons for short choices. Controls are 34 px high on desktop, 32 px on short desktops and 38 px on phones.
+
+The gear opens **Application settings** on sign-in and within the shell. Appearance offers Light (default), Dark and System, teal (default), indigo or green accents, and System or Reduced motion. Store those choices locally in this browser. Respect system motion reduction in either mode. Theme changes apply immediately to dialogs and do not interrupt live data.
 
 Desktop-first for network administration, responsive at tablet/mobile sizes: collapsible sidebar, horizontally scrollable tables with accessible labels, mobile-friendly forms, no hidden mandatory controls. Use semantic landmarks, keyboard navigation, focus rings, focus restoration on dialogs, proper input labels, descriptions and error associations. Respect reduced motion. Never convey status by color alone.
 

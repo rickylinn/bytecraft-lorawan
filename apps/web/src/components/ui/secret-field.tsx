@@ -1,6 +1,7 @@
 import { Check, Copy, Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "./button";
+import { Input } from "./input";
 import { Label } from "./label";
 
 /**
@@ -21,7 +22,7 @@ export function SecretField({
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex gap-2">
-        <input
+        <Input
           id={id}
           readOnly
           type={shown ? "text" : "password"}
@@ -29,7 +30,7 @@ export function SecretField({
           autoComplete="off"
           spellCheck={false}
           onFocus={(event) => event.currentTarget.select()}
-          className="flex h-9 w-full min-w-0 rounded-md border border-input bg-muted px-3 font-mono text-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="font-mono text-xs"
         />
         <Button
           type="button"

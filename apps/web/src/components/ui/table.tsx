@@ -12,10 +12,10 @@ export function Table({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="relative w-full overflow-x-auto rounded-lg border focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="relative w-full overflow-x-auto rounded-xl border bg-card shadow-panel focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <table
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom text-[13px]", className)}
         {...props}
       />
     </div>
@@ -23,7 +23,7 @@ export function Table({
 }
 
 export function TableHeader(props: ComponentProps<"thead">) {
-  return <thead className="bg-muted/50 [&_tr]:border-b" {...props} />;
+  return <thead className="bg-paper [&_tr]:border-b" {...props} />;
 }
 
 export function TableBody(props: ComponentProps<"tbody">) {
@@ -43,7 +43,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "h-10 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground",
+        "h-10 whitespace-nowrap px-3 text-left align-middle text-xs font-semibold text-soft",
         className,
       )}
       {...props}
