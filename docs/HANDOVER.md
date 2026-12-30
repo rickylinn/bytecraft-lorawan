@@ -83,13 +83,15 @@ No credentials, keys, tokens, 64-hex secrets, private addresses or secret files 
 
 Approved 2026-12-14. The Dashboard follows Overview within a tenant and lives under `apps/web/src/features/tenant-dashboard/`. It reads native device measurement and link metrics via existing tenant/application/device routes. Its versioned layout stores only widget preferences in local storage per user and tenant. Upstream response values never enter that layout. Reordering supports a pointer grip and move buttons. See ADR 078 and the expanded monitoring browser test.
 
-Local verification passed for 130 unit tests, two browser smoke tests, and 22 focused authorization and monitoring integration tests. The pinned Docker lab passed five bundled and four standalone monitoring browser scenarios. A synthetic loopback uplink populated all four widget types. The checks covered drag and keyboard reordering, canceled edits, reload persistence, and a forged cross-tenant selection. The initial FUOTA probe failure cleared on the full rerun. Commit `fae75d4` passed 61 integration, 51 bundled and 26 standalone browser tests locally and [hosted CI](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/52717538117).
+Local verification passed for 130 unit tests, two browser smoke tests, and 22 focused authorization and monitoring integration tests. The pinned Docker lab passed five bundled and four standalone monitoring browser scenarios. A synthetic loopback uplink populated all four widget types. The checks covered drag and keyboard reordering, canceled edits, reload persistence, and a forged cross-tenant selection. The initial FUOTA probe failure cleared on the full rerun. Commit `fae75d4` passed 61 integration, 49 bundled and 28 standalone browser tests locally and [hosted CI](https://github.com/rickylinn/bytecraft-lorawan/actions/runs/52717538117).
 
 ## Application-wide appearance
 
 The owner extended [draft PR #20](https://github.com/rickylinn/bytecraft-lorawan/pull/20) on `milestone/tenant-dashboard` to cover the VPP design guide across ByteCraft. See ADR 079 and [UI specification](UI_SPEC.md). The gear opens application settings on the sign-in page and in the signed-in header. Styles live in `apps/web/src/styles.css` and shared controls in `apps/web/src/components/ui`. Keep initial paint in `apps/web/public/theme.js` consistent with the React provider in `apps/web/src/lib/theme.tsx`. The previous web image can be restored without data migration.
 
-The local preview passed keyboard and persistence smoke checks and visual inspection at 1440 and 390 px. The PR checks track the full pinned regression for the latest revision.
+Local checks passed for formatting, lint, types, build, 130 unit tests and three browser smoke tests. The arm64 Docker regression passed 61 integration, 49 bundled browser and 28 standalone browser tests. This includes axe checks for both themes, settings, phone navigation and the tenant Dashboard. Count standalone results starting immediately after the performance baseline in `test-stack.sh`. The first standalone spec runs before the first standalone API restart.
+
+After the final table, search and time-range adjustments, the rebuilt preview at `02c1d79` passed a 31-route width check at 390 px (dark green) and 1440 px (light indigo). The settings smoke test also exercises a 390 × 320 viewport. The PR checks track the full pinned regression on Linux amd64.
 
 ## Technical debt
 
